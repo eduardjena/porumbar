@@ -203,6 +203,25 @@
   "eroare.sex_e_tata": "Porumbelul e deja tatăl unor pui din program, așa că nu i se poate schimba sexul. Schimbă întâi părinții acelor pui.",
   "eroare.sex_e_mama": "Porumbelul e deja mama unor pui din program, așa că nu i se poate schimba sexul. Schimbă întâi părinții acelor pui.",
   "eroare.are_pui": "Porumbelul are pui în program. Schimbă-i starea în loc să-l ștergi.",
+  "eroare.pedigree_blocat": "Pedigree-ul acesta e importat (din poză, cu QR sau cumpărat) și nu se mai schimbă, ca să rămână ca pe fișa originală. Dacă e o greșeală, sună vânzătorul.",
+  "eroare.inel_blocat": "Inelul unui porumbel dintr-un pedigree importat nu se mai schimbă, ca să rămână ca pe fișa originală. Dacă e o greșeală, sună vânzătorul.",
+  "import.conflict_blocat": "{inel} e dintr-un pedigree importat, care nu se mai schimbă: nu i-am adăugat părintele {hartie}.",
+  "blocat.banner_poza": {
+    "text": "Pedigree citit din poză: strămoșii nu se mai schimbă, ca să rămână ca pe fișa originală. Dacă e o greșeală, sună vânzătorul.",
+    "sens": "Sus în fila Pedigree și la Părinții, pentru un porumbel al cărui pedigree a fost citit dintr-o poză sau dintr-un PDF."
+  },
+  "blocat.banner_link": "Pedigree preluat cu QR sau link: strămoșii nu se mai schimbă, ca să rămână ca pe fișa originală. Dacă e o greșeală, sună vânzătorul.",
+  "blocat.banner_vanzare": "Pedigree cumpărat: strămoșii nu se mai schimbă, ca să rămână ca pe fișa originală. Dacă e o greșeală, sună vânzătorul.",
+  "blocat.deblocat_pana": {
+    "text": "Vânzătorul a deblocat pedigree-urile importate până pe {data}: acum poți corecta. Apoi se blochează la loc.",
+    "sens": "Cât timp vânzătorul a dat voie la corecturi (7 zile)."
+  },
+  "blocat.casuta_goala": {
+    "text": "Gol pe fișa originală",
+    "sens": "Căsuța goală dintr-un pedigree importat: nu se poate completa."
+  },
+  "blocat.inel_form": "Inelul nu se mai schimbă: e din pedigree-ul importat, ca pe fișa originală.",
+  "hartie.adaug_blocat": "Pedigree-ul citit din poză nu se mai poate schimba după salvare, ca să rămână ca fișa originală. Verifică acum inelele.",
   "eroare.numar": "„{camp}” trebuie să fie un număr.",
   "eroare.numar_intreg": "„{camp}” trebuie să fie un număr întreg.",
   "eroare.intre": "„{camp}” trebuie să fie între {min} și {max}.",

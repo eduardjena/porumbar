@@ -31,11 +31,13 @@ interface Row {
   /** Citirile din poze în anul curent de abonament: folosite / limită, costul lor în dolari. */
   reads: { used: number; allowed: number; perYear: number; costUsd: number; fullFrom: string | null };
   readsTotal: number;
+  /** Până când pedigree-urile importate ale omului se pot corecta (deblocate de vânzător). */
+  pedigreesUnlockedUntil: string | null;
   reminderSentAt: string | null;
   invited: boolean;
 }
 interface Event {
-  kind: 'subscription' | 'credit' | 'password-link' | 'reminder' | 'created' | 'identity' | 'reads';
+  kind: 'subscription' | 'credit' | 'password-link' | 'reminder' | 'created' | 'identity' | 'reads' | 'unlock';
   amount: number | null;
   note: string | null;
   createdAt: string;
@@ -51,7 +53,7 @@ const FILTERS: { id: '' | Status; label: string }[] = [
 ];
 const STATUS_LABEL: Record<Status, string> = { pending: 'Neactivat', active: 'Activ', expiring: 'Expiră curând', expired: 'Expirat' };
 const EVENT_LABEL: Record<Event['kind'], string> = {
-  subscription: 'Abonament', credit: 'Credit', 'password-link': 'Link parolă nouă', reminder: 'Memento trimis', created: 'Cont făcut', identity: 'Date pe fișă', reads: 'Citiri în plus',
+  subscription: 'Abonament', credit: 'Credit', 'password-link': 'Link parolă nouă', reminder: 'Memento trimis', created: 'Cont făcut', identity: 'Date pe fișă', reads: 'Citiri în plus', unlock: 'Pedigree-uri deblocate',
 };
 
 const iso = (d: Date) => d.toISOString().slice(0, 10);
@@ -204,6 +206,13 @@ function plusOneYear(start: string) {
                 <label class="field grow">Notă <input [(ngModel)]="readsNote" name="readsNote" placeholder="de ex. a cerut mai multe" /></label>
               </div>
               <button type="button" (click)="addReads(d)"><app-icon name="plus" />Dă citiri în plus</button>
+            </section>
+
+            <section class="stack box">
+              <h3>Pedigree importat greșit?</h3>
+              <p class="muted">Pedigree-urile citite din poză, preluate cu QR / link sau cumpărate nu se mai schimbă, ca să rămână ca fișa originală. Dacă citirea a greșit, le deblochezi pe toate ale lui pentru 7 zile (nu vezi porumbeii lui); apoi se blochează singure la loc.</p>
+              @if (unlocked(d)) { <p><strong>Deblocate până pe {{ when(d.pedigreesUnlockedUntil!) }}.</strong></p> }
+              <button type="button" (click)="unlockPedigrees(d)"><app-icon name="editeaza" />{{ unlocked(d) ? 'Mai dă 7 zile de la azi' : 'Deblochează pedigree-urile importate (7 zile)' }}</button>
             </section>
 
             <section class="stack box">
@@ -489,6 +498,25 @@ export default class Consola implements OnInit {
       await this.api.post(`/admin/accounts/${d.id}/reads`, { amount, note: this.readsNote || null });
       await this.refresh(d.id);
       this.readsNote = '';
+    } catch (e) {
+      this.error.set(errorMessage(e));
+    }
+  }
+
+  protected unlocked(d: Row) {
+    return !!d.pedigreesUnlockedUntil && new Date(d.pedigreesUnlockedUntil).getTime() > Date.now();
+  }
+
+  async unlockPedigrees(d: Row) {
+    const ok = await this.confirm.ask({
+      title: `Deblochezi pedigree-urile importate ale lui ${d.name}?`,
+      lines: ['Timp de 7 zile poate schimba părinții și inelele din pedigree-urile citite din poză, preluate sau cumpărate.', 'Apoi se blochează singure la loc.'],
+      confirmLabel: 'Da, deblochează 7 zile',
+    });
+    if (!ok) return;
+    try {
+      await this.api.post(`/admin/accounts/${d.id}/unlock-pedigrees`);
+      await this.refresh(d.id);
     } catch (e) {
       this.error.set(errorMessage(e));
     }

@@ -2,11 +2,12 @@ import { Component, computed, inject, input, output, signal, effect, viewChild, 
 import { Router, RouterLink } from '@angular/router';
 import { Api, errorMessage } from '../../core/api';
 import { CatalogService, percent, ringText, sexShort } from '../../core/catalog';
-import { CoiResult, Pigeon, PigeonSummary, TreeNode } from '../../core/models';
+import { CoiResult, Pigeon, PigeonSummary, TreeNode, lockedNow } from '../../core/models';
+import { AuthService } from '../../core/auth';
 import { Icon } from '../../shared/icon';
 import { ShareButton } from '../../shared/share-button';
 import { PigeonPicker } from '../../shared/pigeon-picker';
-import { TPipe, t } from '../../core/i18n';
+import { TPipe, formatDate, t } from '../../core/i18n';
 import { ConfirmService } from '../../core/confirm';
 import { roleName } from '../retea/arbore-data';
 
@@ -79,6 +80,13 @@ const pathOf = (i: number): ('F' | 'M')[] => {
       </div>
     }
     @if (error()) { <div class="error">{{ error() }}</div> }
+    @if (rootPigeon()?.pedigreeLock; as src) {
+      @if (isLocked(tree())) {
+        <p class="notice" role="note">{{ 'blocat.banner_' + src | t }}</p>
+      } @else if (auth.account()?.pedigreesUnlockedUntil; as until) {
+        <p class="warning" role="note">{{ 'blocat.deblocat_pana' | t: { data: day(until) } }}</p>
+      }
+    }
     @if (tree()) {
       <!-- Așezat ca pe fișa de pedigree: o coloană pe generație, fiecare porumbel în dreptul puiului lui, strâns pe verticală. -->
       <div class="scroll" tabindex="0" [attr.aria-label]="'arbore.aria' | t">
@@ -105,6 +113,9 @@ const pathOf = (i: number): ('F' | 'M')[] => {
                     @if (p.sheet?.text; as tx) { <div class="txt">{{ tx }}</div> }
                   }
                 </div>
+              } @else if (isLocked(c.child)) {
+                <!-- Pedigree importat: căsuța goală de pe fișa originală rămâne goală. -->
+                <div class="box empty locked">{{ 'blocat.casuta_goala' | t }}</div>
               } @else {
                 <button type="button" class="box empty" (click)="openAdd(c)">{{ 'arbore.adauga_rol' | t: { rol: c.role } }}</button>
               }
@@ -128,7 +139,11 @@ const pathOf = (i: number): ('F' | 'M')[] => {
           <h2 id="menu-title">{{ m.role }}</h2>
           <p class="who"><strong class="mono">{{ m.ring }}</strong>@if (m.name) { „{{ m.name }}” }</p>
           <button type="button" (click)="openPigeon(m.id)"><app-icon name="fisa" />{{ 'actiune.deschide_fisa' | t }}</button>
-          <button type="button" class="danger" (click)="removeAncestor()"><app-icon name="sterge" />{{ 'arbore.scoate' | t }}</button>
+          @if (isLocked(m.child)) {
+            <p class="notice" role="note">{{ 'blocat.banner_' + pigeons()[m.child.id].pedigreeLock | t }}</p>
+          } @else {
+            <button type="button" class="danger" (click)="removeAncestor()"><app-icon name="sterge" />{{ 'arbore.scoate' | t }}</button>
+          }
           @if (menuError()) { <div class="error" role="alert">{{ menuError() }}</div> }
         </div>
         <div class="add-actions">
@@ -211,6 +226,7 @@ const pathOf = (i: number): ('F' | 'M')[] => {
     .add-body h2 { margin: 0; font-size: 1.3rem; }
     .add-actions { display: flex; gap: 10px; padding: 12px 20px 20px; border-top: 1px solid var(--border); }
     .add-actions button { flex: 1; }
+    .box.empty.locked { border-style: dotted; color: var(--muted); font-style: italic; }
     .box.tap { cursor: pointer; }
     .box.tap:hover, .box.tap:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
     .who { margin: 0; font-size: 1.1rem; }
@@ -227,6 +243,14 @@ export class Arbore {
   readonly changed = output<Pigeon>();
 
   private readonly confirm = inject(ConfirmService);
+  protected readonly auth = inject(AuthService);
+  protected readonly day = formatDate;
+  protected readonly rootPigeon = computed(() => {
+    const r = this.tree();
+    return r ? (this.pigeons()[r.id] ?? null) : null;
+  });
+  /** Porumbelul din căsuță e dintr-un pedigree importat și blocat: părinții lui nu se schimbă. */
+  protected readonly isLocked = (n: TreeNode | null | undefined) => !!n && lockedNow(this.pigeons()[n.id], this.auth.account());
   private readonly menuDlg = viewChild.required<ElementRef<HTMLDialogElement>>('menuDlg');
   readonly menu = signal<Menu | null>(null);
   readonly menuError = signal('');

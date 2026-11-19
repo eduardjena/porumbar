@@ -214,6 +214,8 @@ export default class PedigreeHartie {
   readonly error = signal('');
   readonly saving = signal(false);
   readonly result = signal<ImportResult | null>(null);
+  /** Căsuțele au fost completate dintr-o citire din poză / PDF: după salvare pedigree-ul nu se mai schimbă. */
+  readonly fromPhoto = signal(false);
   protected readonly count = computed(() => this.d().slots.filter(filled).length);
   protected readonly crumbs = computed(() => [{ label: t('hartie.porumbel_nou'), link: ['/porumbei/nou'] }, { label: t('hartie.titlu') }]);
 
@@ -320,6 +322,7 @@ export default class PedigreeHartie {
     put(root, 1);
     const sex = this.d().sex || (root.sex === 'M' || root.sex === 'F' ? root.sex : '');
     this.d.set({ ...this.d(), sex, slots });
+    this.fromPhoto.set(true);
     this.hints.set({});
     for (let i = 1; i <= SLOTS; i++) if (slots[i].ring) this.check(i);
   }
@@ -353,13 +356,14 @@ export default class PedigreeHartie {
       lines: [
         t(this.d().kind === 'own' ? 'hartie.adaug_al_meu' : 'hartie.adaug_extern', { n: this.count(), inel: root.ring.trim() }),
         t('hartie.adaug_text'),
+        ...(this.fromPhoto() ? [t('hartie.adaug_blocat')] : []),
       ],
       confirmLabel: t('hartie.adaug_da'),
     });
     if (!ok) return;
     this.saving.set(true);
     try {
-      const r = await this.api.post<ImportResult>('/pedigrees/import', { root: this.tree(1), rootKind: this.d().kind });
+      const r = await this.api.post<ImportResult>('/pedigrees/import', { root: this.tree(1), rootKind: this.d().kind, source: this.fromPhoto() ? 'poza' : null });
       this.result.set(r);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (e) {
@@ -375,6 +379,7 @@ export default class PedigreeHartie {
   }
 
   startOver() {
+    this.fromPhoto.set(false);
     this.result.set(null);
     this.hints.set({});
     this.d.set(emptyDraft());

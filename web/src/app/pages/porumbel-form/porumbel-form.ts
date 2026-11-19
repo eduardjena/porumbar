@@ -4,7 +4,8 @@ import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { Api, errorMessage } from '../../core/api';
 import { CatalogService, percent, ringText } from '../../core/catalog';
-import { CoiResult, Kind, Pigeon, PigeonSummary, Sex } from '../../core/models';
+import { CoiResult, Kind, Pigeon, PigeonSummary, Sex, lockedNow } from '../../core/models';
+import { AuthService } from '../../core/auth';
 import { RingInput } from '../../shared/ring-input';
 import { Breadcrumbs, Crumb } from '../../shared/breadcrumbs';
 import { PigeonPicker } from '../../shared/pigeon-picker';
@@ -117,7 +118,15 @@ function writeDraft(id: string | undefined, d: Draft | null) {
             <label class="check"><input type="radio" name="kind" value="own" [(ngModel)]="f.kind" /> {{ 'porumbel.din_porumbarul_meu' | t }}</label>
             <label class="check"><input type="radio" name="kind" value="external" [(ngModel)]="f.kind" /> {{ 'porumbel.nu_e_al_meu' | t }}</label>
           </div>
-          <app-ring-input [(value)]="f.ring" [required]="f.kind === 'own'" />
+          @if (ringLocked()) {
+            <div class="field ring-locked">
+              <strong>{{ 'inel.eticheta' | t }}</strong>
+              <span class="mono">{{ savedRing() }}</span>
+              <span class="hint">{{ 'blocat.inel_form' | t }}</span>
+            </div>
+          } @else {
+            <app-ring-input [(value)]="f.ring" [required]="f.kind === 'own'" />
+          }
           <fieldset class="row sexes">
             <legend>{{ 'porumbel.sexul' | t }}</legend>
             <label class="check"><input type="radio" name="sex" value="M" [(ngModel)]="f.sex" /> {{ 'sex.mascul' | t }}</label>
@@ -208,6 +217,8 @@ function writeDraft(id: string | undefined, d: Draft | null) {
     }
   `,
   styles: `
+    .ring-locked { display: flex; flex-direction: column; gap: 4px; }
+    .ring-locked .mono { font-size: 1.15rem; font-weight: 700; }
     .paper { display: flex; flex-direction: column; gap: 4px; text-decoration: none; color: var(--text); border: 2px dashed var(--accent); margin-bottom: 16px; }
     .paper:hover { background: var(--accent-soft); }
     section h2 { margin-top: 0; }
@@ -242,6 +253,9 @@ export default class PorumbelForm implements OnInit {
   );
   readonly restored = signal(false);
   private readonly confirm = inject(ConfirmService);
+  private readonly auth = inject(AuthService);
+  /** Porumbel dintr-un pedigree importat și blocat: inelul rămâne cel de pe fișa originală. */
+  readonly ringLocked = signal(false);
   /** Fișa salvată (sau goală, la porumbel nou): de aici se văd schimbările de confirmat. */
   private original: Draft = empty();
   readonly busy = signal(false);
@@ -254,7 +268,9 @@ export default class PorumbelForm implements OnInit {
       this.savedRing.set(saved?.ring?.display ?? '');
       const base = saved ? fromPigeon(saved) : empty();
       this.original = structuredClone(base); // copie: formularul modifică obiectul din d()
-      this.d.set(draft ?? base);
+      this.ringLocked.set(lockedNow(saved, this.auth.account()));
+      // O ciornă veche nu poate schimba inelul blocat.
+      this.d.set(this.ringLocked() && draft ? { ...draft, ring: base.ring } : (draft ?? base));
       this.restored.set(!!draft);
     } catch (e) {
       this.error.set(errorMessage(e));

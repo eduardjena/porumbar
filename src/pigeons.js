@@ -41,6 +41,7 @@ export function toPigeon(row) {
     breederText: row.breeder_text,
     pedigreeText: row.pedigree_text,
     sourceNote: row.source_note ?? null,
+    pedigreeLock: row.pedigree_lock ?? null,
     fatherId: row.father_id,
     motherId: row.mother_id,
     evaluation: row.evaluation,
@@ -61,7 +62,27 @@ export const toSummary = (row) => ({
   color: row.color,
   status: row.status,
   year: yearOf(row),
+  pedigreeLock: row.pedigree_lock ?? null,
 });
+
+/** De unde vine un pedigree care nu se mai schimbă: citit din poză / PDF, preluat cu QR / link, cumpărat. */
+export const LOCK_SOURCES = ['poza', 'link', 'vanzare'];
+
+/** Contul e deblocat acum de vânzător (pentru corectarea unei greșeli de citire)? */
+async function unlockedNow(accountId) {
+  const a = await one('SELECT pedigrees_unlocked_until AS until FROM accounts WHERE id = ?', accountId);
+  return !!a?.until && new Date(a.until) > new Date();
+}
+
+/** Strămoșii unui pedigree importat sunt blocați (să rămână ca fișa originală), afară de cât i-a deblocat vânzătorul. */
+export async function isLocked(accountId, row) {
+  return !!row.pedigree_lock && !(await unlockedNow(accountId));
+}
+
+/** 409 cu cheia dată dacă porumbelul e dintr-un pedigree importat și blocat. */
+export async function assertUnlocked(accountId, row, key = 'eroare.pedigree_blocat') {
+  if (await isLocked(accountId, row)) throw new HttpError(409, key);
+}
 
 /** Rândul unui porumbel al contului, sau 404 (și pentru porumbeii altor conturi). */
 export async function getPigeonRow(accountId, id) {
@@ -209,6 +230,11 @@ export async function updatePigeon(accountId, id, input) {
   return tx(async () => {
     const existing = await getPigeon(accountId, id);
     const p = validate(input ?? {}, existing);
+    // Inelul unui strămoș dintr-un pedigree importat e cel de pe fișa originală.
+    const row = await getPigeonRow(accountId, existing.id);
+    if ((ringKey(p.ring) ?? p.ring?.raw ?? null) !== (row.ring_key ?? row.ring_raw ?? null)) {
+      await assertUnlocked(accountId, row, 'eroare.inel_blocat');
+    }
     await checkDuplicate(accountId, p, existing.id);
     if (p.sex !== existing.sex) {
       const column = existing.sex === 'M' ? 'father_id' : existing.sex === 'F' ? 'mother_id' : null;

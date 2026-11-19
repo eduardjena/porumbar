@@ -112,6 +112,7 @@ function row(a) {
     daysLeft: sub.daysLeft,
     // Citirile din poze: în anul curent de abonament (folosite / limită, costul în dolari) și de la început.
     reads: readsOfRow(a),
+    pedigreesUnlockedUntil: a.pedigrees_unlocked_until ?? null,
     pigeons: Number(a.pigeons ?? 0),
     readsTotal: Number(a.reads ?? 0),
     reminderSentAt: a.reminder_sent_for && a.reminder_sent_for === a.subscription_end ? a.reminder_sent_at : null,
@@ -236,6 +237,18 @@ export function adminRouter() {
         .map((k) => `${k}: ${was[k] ?? '—'} → ${now[k] ?? '—'}`)
         .join(' · ');
       await logEvent(acc.id, 'identity', { note: changed || 'date actualizate' });
+      return accountRow(acc.id);
+    });
+    res.json({ account: row(a) });
+  });
+
+  // Pedigree-urile importate (din poză, cu QR / link, cumpărate) nu se schimbă. Vânzătorul nu vede porumbeii omului,
+  // deci le deblochează pe toate ale contului, 7 zile, ca omul să corecteze o greșeală de citire; apoi se blochează singure.
+  r.post('/accounts/:id/unlock-pedigrees', async (req, res) => {
+    const a = await tx(async () => {
+      const acc = await accountRow(req.params.id);
+      await run(`UPDATE accounts SET pedigrees_unlocked_until = now() + interval '7 days' WHERE id = ?`, acc.id);
+      await logEvent(acc.id, 'unlock', { note: 'pedigree-urile importate deblocate 7 zile' }); // i18n: ro
       return accountRow(acc.id);
     });
     res.json({ account: row(a) });

@@ -8,7 +8,10 @@ import { rateLimit } from '../http.js';
 export function pedigreesRouter() {
   const r = express.Router();
   r.post('/pedigrees/import', requireAccount, async (req, res) => {
-    const result = await importPedigree(req.account.id, req.body?.root, req.body?.rootKind ?? 'own');
+    const result = await importPedigree(req.account.id, req.body?.root, req.body?.rootKind ?? 'own', {
+      // Citit din poză / PDF: după salvare nu se mai schimbă (ca fișa originală). Scris de mână: rămâne liber.
+      lock: req.body?.source === 'poza' ? 'poza' : null,
+    });
     res.status(201).json(result);
   });
   // Citirea dintr-o poză / PDF: doar întoarce căsuțele, omul le verifică și salvează cu /import.

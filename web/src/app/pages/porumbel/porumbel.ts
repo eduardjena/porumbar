@@ -4,7 +4,8 @@ import { Router, RouterLink } from '@angular/router';
 import { Api, errorMessage } from '../../core/api';
 import { CatalogService, ringText, sexLabel } from '../../core/catalog';
 import { TPipe, t } from '../../core/i18n';
-import { Family, JournalEntry, Pigeon } from '../../core/models';
+import { Family, JournalEntry, Pigeon, lockedNow } from '../../core/models';
+import { AuthService } from '../../core/auth';
 import { PigeonChip } from '../../shared/pigeon-chip';
 import { ParentsEditor } from '../../shared/parents-editor';
 import { Arbore } from './arbore';
@@ -81,8 +82,16 @@ const TABS: { id: Tab; label: string; icon: IconName }[] = [
             }
           </section>
           <h2>{{ 'porumbel.parintii' | t }}</h2>
+          @if (locked()) {
+            <section class="card stack">
+              <p class="notice" role="note">{{ 'blocat.banner_' + p.pedigreeLock | t }}</p>
+              <h3>{{ 'porumbel.tatal' | t }}</h3><app-pigeon-chip [pigeon]="family()?.father ?? null" />
+              <h3>{{ 'porumbel.mama' | t }}</h3><app-pigeon-chip [pigeon]="family()?.mother ?? null" />
+            </section>
+          } @else {
           <app-parents-editor [pigeonId]="p.id" [initialFather]="family()?.father ?? null" [initialMother]="family()?.mother ?? null"
                               (saved)="parentsSaved($event)" />
+          }
 
           <!-- Ștergerea: doar acest porumbel, cu confirmare; departe de restul butoanelor, ca să nu fie apăsată din greșeală. -->
           <section class="card stack delete-zone">
@@ -172,6 +181,7 @@ export default class Porumbel {
   private readonly router = inject(Router);
   private readonly confirm = inject(ConfirmService);
   protected readonly catalog = inject(CatalogService);
+  private readonly auth = inject(AuthService);
   readonly id = input.required<string>();
   /** De unde a venit omul (?din=arbore|lista; arbore3d = linkuri vechi), ca firimiturile să-l întoarcă acolo. */
   readonly din = input<string>();
@@ -194,6 +204,8 @@ export default class Porumbel {
   protected readonly ring = ringText;
 
   readonly tab = signal<Tab>('fisa');
+  /** Pedigree importat (din poză, cu QR / link, cumpărat): părinții rămân ca pe fișa originală. */
+  protected readonly locked = computed(() => lockedNow(this.p(), this.auth.account()));
   readonly p = signal<Pigeon | null>(null);
   readonly family = signal<Family | null>(null);
   readonly journal = signal<JournalEntry[]>([]);

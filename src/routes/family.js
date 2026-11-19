@@ -2,7 +2,7 @@ import express from 'express';
 import { all, run, tx, lockAccount } from '../db.js';
 import { badRequest } from '../http.js';
 import { requireAccount } from '../accounts.js';
-import { getPigeonRow, getPigeon, loadNodes, toPigeon, toSummary } from '../pigeons.js';
+import { assertUnlocked, getPigeonRow, getPigeon, loadNodes, toPigeon, toSummary } from '../pigeons.js';
 import { parseRing, formatRing, ringKey } from '../rings.js';
 import { buildTree, wrightCoi, coiOf, ancestorIds } from '../genealogy.js';
 import { bloodlines } from '../bloodlines.js';
@@ -85,6 +85,7 @@ export function familyRouter() {
     const pigeon = await tx(async () => {
       await lockAccount(accountId); // două alegeri de părinți deodată nu pot face împreună un ciclu
       const child = await getPigeonRow(accountId, req.params.id);
+      await assertUnlocked(accountId, child); // pedigree importat: părinții rămân ca pe fișa originală
       const father = fatherId ? await getPigeonRow(accountId, fatherId) : null;
       const mother = motherId ? await getPigeonRow(accountId, motherId) : null;
       if (father?.id === child.id || mother?.id === child.id) throw badRequest('eroare.propriul_parinte');

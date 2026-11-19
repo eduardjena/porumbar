@@ -113,3 +113,7 @@ Când se schimbă adresa aplicației (domeniu propriu), se schimbă `APP_URL` ac
   apare pe fișă și pe link.
 - Pozele porumbeilor nu se păstrează pe server; poza unui pedigree se citește și se aruncă.
 - Vederea 3D a arborelui a fost scoasă la cerere: nu se readuce.
+- Pedigree-ul importat (citit din poză / PDF, preluat cu QR / link, cumpărat) nu se mai schimbă, ca să rămână ca fișa
+  originală: părinții (și căsuțele goale) și inelul strămoșilor creați la import sunt blocați și pe server
+  (`pigeons.pedigree_lock`). Cel scris de mână rămâne liber. Vânzătorul deblochează tot contul 7 zile din consolă
+  (`accounts.pedigrees_unlocked_until`), fără să vadă porumbeii omului. Design: `docs/superpowers/specs/2026-11-19-pedigree-blocat-design.md`.

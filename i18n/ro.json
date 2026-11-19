@@ -1169,6 +1169,16 @@
     "sens": "Ce se salvează: {ales} = inelul ales, {inel} = puiul lui."
   },
   "arbore.adaugi_devine_mama": "{ales} devine mama lui {inel}.",
+  "arbore.apasa_casuta": "Apasă: deschizi fișa lui sau îl scoți din pedigree",
+  "arbore.scoate": "Scoate-l din pedigree",
+  "arbore.scoti_titlu": "Scoți {inel} din pedigree?",
+  "arbore.scoti_tata": "{inel} nu mai apare ca tatăl lui {pui}.",
+  "arbore.scoti_mama": "{inel} nu mai apare ca mama lui {pui}.",
+  "arbore.scoti_ramane": {
+    "text": "Porumbelul rămâne în program, cu strămoșii lui. Căsuța rămâne goală și poți adăuga pe altcineva.",
+    "sens": "După „Scoate-l din pedigree”: doar legătura părinte–pui dispare, porumbelul nu se șterge."
+  },
+  "arbore.scoti_da": "Da, scoate-l",
   "arbore.apare_de": {
     "text": "apare de {count} ori.",
     "sens": "După inelul unui strămoș repetat în arbore."

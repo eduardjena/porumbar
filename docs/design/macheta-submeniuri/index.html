@@ -1,0 +1,681 @@
+<title>Porumbar cu submeniuri</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+/*
+ * Macheta: Porumbar cu o bandă de submeniuri sub meniul principal.
+ * Așezare: deasupra, foaia vânzătorului (comutatoare + explicații); dedesubt, aplicația într-o ramă de calculator sau de telefon.
+ * Paleta „Pământ” din web/src/styles.css, temă deschisă (aplicația are doar temă deschisă).
+ */
+:root {
+  --bg: #f5f0e8;
+  --surface: #fffdf9;
+  --surface-2: #efe8dc;
+  --border: #e2d8c8;
+  --border-strong: #c2b39c;
+  --text: #2b2117;
+  --muted: #625345;
+  --accent: #a33d1c;
+  --accent-strong: #7c2c12;
+  --accent-soft: #f8e5da;
+  --ok: #3d5c12;
+  --ok-soft: #eaf0da;
+  --warn: #7d4a00;
+  --warn-soft: #fbefd4;
+  --male: #2b5a86;
+  --female: #8c357f;
+  --band-5: #33501a; --band-5-ink: #fff;
+  --band-4: #567a28; --band-4-ink: #fff;
+  --band-3: #90b256; --band-3-ink: #1e2f08;
+  --band-2: #c8d99c; --band-2-ink: #24350c;
+  --band-1: #e7efd2; --band-1-ink: #34461a;
+  --band-0: #ebe6df; --band-0-ink: #5e5043;
+  --sheet: #e9e1d3;          /* fundalul foii pe care stă macheta */
+  --frame: #3a2e24;          /* rama telefonului / a ferestrei */
+  --radius: 16px;
+  --radius-sm: 12px;
+  --shadow: 0 1px 2px rgb(16 32 48 / 6%), 0 6px 16px -6px rgb(16 32 48 / 10%);
+  --font: 'Atkinson Hyperlegible Next', 'Atkinson Hyperlegible', system-ui, sans-serif;
+  --mono: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  color-scheme: light;
+  accent-color: var(--accent);
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { font-size: 18px; -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--sheet); color: var(--text); font-family: var(--font); line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 20px 40px;
+}
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 8px; }
+svg.i { width: 22px; height: 22px; flex: none; }
+
+/* ---------- Foaia vânzătorului ---------- */
+.sheet { max-width: 1240px; margin: 0 auto; display: grid; gap: 18px; }
+.sheet > *, .stage > * { min-width: 0; }
+.intro { display: grid; gap: 6px; }
+.intro h1 { margin: 0; font-size: 1.7rem; line-height: 1.15; letter-spacing: -0.015em; text-wrap: balance; }
+.intro p { margin: 0; max-width: 70ch; color: var(--muted); }
+.controls { display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center; }
+.ctl { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.ctl > span { font-weight: 700; font-size: 0.9rem; color: var(--muted); }
+.seg { display: inline-flex; padding: 4px; gap: 4px; background: var(--surface-2); border-radius: 999px; border: 1px solid var(--border); }
+.seg button { border: 0; background: none; min-height: 48px; padding: 0 18px; border-radius: 999px; font-weight: 700; color: var(--muted); display: inline-flex; align-items: center; gap: 8px; }
+.seg button[aria-pressed="true"] { background: var(--surface); color: var(--accent-strong); box-shadow: var(--shadow); }
+.legend { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
+.legend div { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 14px; font-size: 0.92rem; }
+.legend b { display: block; }
+.note-variant { background: var(--warn-soft); color: var(--warn); border-radius: var(--radius-sm); padding: 10px 14px; font-size: 0.92rem; }
+
+/* ---------- Ramele ---------- */
+.stage { display: flex; justify-content: center; }
+.desk-wrap { width: 100%; position: relative; }
+.desk { width: 1200px; height: 760px; transform-origin: top left; border-radius: 14px; overflow: hidden; background: var(--frame); padding: 0 0 0; box-shadow: 0 20px 50px -20px rgb(43 33 23 / 45%); display: flex; flex-direction: column; }
+.desk .chrome { height: 34px; flex: none; display: flex; align-items: center; gap: 7px; padding: 0 14px; }
+.desk .chrome i { width: 11px; height: 11px; border-radius: 50%; background: #8a7a68; display: block; }
+.desk .chrome .url { margin-left: 16px; background: #54463a; color: #e6dccd; border-radius: 6px; padding: 2px 14px; font-size: 12px; font-family: var(--mono); }
+.phone-wrap { width: 100%; min-width: 0; display: flex; justify-content: center; }
+.phone { width: 390px; max-width: 100%; min-width: 0; height: 800px; max-height: calc(100vh - 40px); min-height: 560px; border-radius: 44px; background: var(--frame); padding: 12px; box-shadow: 0 20px 50px -20px rgb(43 33 23 / 45%); }
+@media (max-width: 440px) { .phone { padding: 0; border-radius: 18px; height: 740px; } }
+
+/* ---------- Aplicația (aceeași în ambele rame) ---------- */
+.app { flex: 1; min-height: 0; display: flex; flex-direction: column; background: var(--bg); overflow: hidden; }
+.phone .app { height: 100%; border-radius: 34px; }
+@media (max-width: 440px) { .phone .app { border-radius: 18px; } }
+.scroll { flex: 1; min-height: 0; overflow-y: auto; scrollbar-gutter: stable; }
+.page { max-width: 1120px; margin: 0 auto; padding: 22px 24px 40px; }
+.phone .page { padding: 16px 16px 24px; }
+
+/* Antetul și meniul principal (ca în aplicație acum) */
+.top { flex: none; background: var(--surface); border-bottom: 1px solid var(--border); }
+.top-inner { max-width: 1120px; margin: 0 auto; padding: 10px 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.phone .top-inner { padding: 8px 16px; }
+.brand { font-weight: 800; font-size: 1.2rem; display: flex; align-items: center; gap: 10px; min-height: 48px; letter-spacing: -0.01em; background: none; border: 0; padding: 0; }
+.brand svg { width: 40px; height: 40px; }
+.top-nav { display: flex; gap: 4px; align-items: center; margin-right: -16px; }
+.top-nav button { padding: 8px 16px; border-radius: 999px; color: var(--muted); min-height: 48px; display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-size: 1rem; background: none; border: 0; position: relative; }
+.top-nav button:hover { background: var(--surface-2); color: var(--text); }
+.top-nav button.on { background: var(--accent-soft); color: var(--accent-strong); }
+.badge { position: absolute; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 999px; display: grid; place-items: center; background: #c62828; color: #fff; font-size: 0.72rem; font-weight: 800; line-height: 1; box-shadow: 0 0 0 2px var(--surface); }
+.top-nav .badge { top: 2px; left: 28px; }
+.phone .top-title { font-weight: 700; color: var(--muted); font-size: 0.95rem; }
+
+/* NOU: banda de submeniuri, pe calculator */
+.sub-band { flex: none; background: var(--surface); border-bottom: 1.5px solid var(--border-strong); box-shadow: 0 8px 12px -12px rgb(43 33 23 / 30%); }
+.sub-inner { max-width: 1120px; margin: 0 auto; padding: 0 24px; display: flex; align-items: stretch; gap: 6px; min-height: 60px; }
+.sub-where { display: flex; align-items: center; gap: 8px; padding-right: 14px; margin-right: 6px; border-right: 1px solid var(--border); color: var(--muted); font-weight: 700; font-size: 0.9rem; white-space: nowrap; }
+.sub-where svg { width: 20px; height: 20px; }
+.sub-where.back { border: 0; background: none; color: var(--accent-strong); padding-left: 0; font-size: 0.95rem; }
+.sub-where.back:hover { text-decoration: underline; }
+.subnav { display: flex; align-items: stretch; gap: 2px; min-width: 0; }
+.subnav button { border: 0; background: none; display: inline-flex; align-items: center; gap: 8px; padding: 0 16px; min-height: 60px; font-weight: 700; font-size: 1rem; color: var(--muted); position: relative; white-space: nowrap; }
+.subnav button svg { width: 20px; height: 20px; }
+.subnav button:hover { color: var(--text); background: var(--surface-2); }
+.subnav button.on { color: var(--accent-strong); background: var(--accent-soft); }
+.subnav button.on::after { content: ""; position: absolute; left: 10px; right: 10px; bottom: 0; height: 4px; border-radius: 4px 4px 0 0; background: var(--accent); }
+.subnav .badge { position: static; box-shadow: none; margin-left: 2px; }
+.sub-right { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+.sub-note { display: flex; align-items: center; color: var(--muted); font-size: 0.95rem; }
+
+/* NOU: banda de submeniuri, pe telefon (pastile care se derulează cu degetul) */
+.phone .sub-band { box-shadow: none; position: relative; }
+.phone .sub-band.at-bottom { border-bottom: 0; border-top: 1.5px solid var(--border-strong); }
+.pills { display: flex; gap: 8px; overflow-x: auto; padding: 8px 12px; scrollbar-width: none; }
+.pills::-webkit-scrollbar { display: none; }
+.pills button { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 48px; padding: 0 16px; border-radius: 999px; background: var(--surface); border: 1.5px solid var(--border-strong); font-weight: 700; font-size: 0.95rem; white-space: nowrap; }
+.pills button svg { width: 20px; height: 20px; }
+.pills button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+.pills .badge { position: static; box-shadow: none; margin-left: 2px; }
+.pills button.on .badge { background: #fff; color: var(--accent-strong); }
+.pills .back { background: var(--surface-2); border-color: var(--surface-2); padding: 0 12px 0 8px; }
+.pills-fade { pointer-events: none; position: absolute; right: 0; top: 0; bottom: 0; width: 36px; background: linear-gradient(to right, rgb(255 253 249 / 0), var(--surface)); }
+.pills-label { padding: 12px 16px 0; font-size: 0.8rem; font-weight: 700; color: var(--muted); letter-spacing: 0.02em; }
+.sub-band.at-bottom .pills-label { display: none; }
+
+/* Meniul de jos pe telefon (ca acum) */
+.bottom-nav { flex: none; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; background: var(--surface); border-top: 1px solid var(--border); padding: 6px 6px 10px; }
+.bottom-nav button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 64px; min-width: 0; color: var(--muted); font-size: 0.74rem; font-weight: 700; white-space: nowrap; background: none; border: 0; padding: 0; position: relative; }
+.bottom-nav .ico { width: 50px; height: 38px; border-radius: 999px; display: grid; place-items: center; position: relative; }
+.bottom-nav .ico svg { width: 26px; height: 26px; }
+.bottom-nav button.on { color: var(--accent-strong); }
+.bottom-nav button.on .ico { background: var(--accent-soft); }
+.bottom-nav button.add .ico { background: var(--accent); color: #fff; border-radius: 14px; }
+.bottom-nav button.add.on .ico { background: var(--accent-strong); }
+.bottom-nav .badge { top: -4px; right: 0; }
+
+/* ---------- Conținutul de probă ---------- */
+.h { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+.h h1 { margin: 0; font-size: 1.75rem; line-height: 1.15; letter-spacing: -0.015em; }
+.phone .h h1 { font-size: 1.45rem; }
+.h p { margin: 2px 0 0; color: var(--muted); }
+.muted { color: var(--muted); }
+.mono { font-family: var(--mono); font-weight: 600; }
+.btn { font: inherit; font-weight: 700; min-height: 52px; padding: 10px 20px; border-radius: 999px; border: 1.5px solid var(--border-strong); background: var(--surface); color: var(--text); display: inline-flex; align-items: center; justify-content: center; gap: 10px; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn.primary:hover { background: var(--accent-strong); }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow); }
+.phone .card { padding: 14px; }
+.filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+.chip { min-height: 44px; padding: 0 14px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border-strong); font-weight: 700; font-size: 0.9rem; display: inline-flex; align-items: center; gap: 6px; }
+.chip.on { background: var(--text); border-color: var(--text); color: var(--surface); }
+.phone .filters { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+.phone .filters .chip { flex: none; }
+.grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.phone .grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+.pg { text-align: left; border: 1px solid var(--border); background: var(--surface); border-radius: var(--radius); padding: 14px; display: grid; gap: 4px; box-shadow: var(--shadow); min-height: 128px; align-content: start; }
+.pg:hover { border-color: var(--accent); }
+.pg .ring { font-family: var(--mono); font-weight: 700; font-size: 0.85rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.phone .pg { padding: 12px 10px; }
+.phone .pg .ring { font-size: 0.7rem; letter-spacing: -0.02em; }
+.pg .nm { font-weight: 800; font-size: 1.1rem; }
+.pg .meta { font-size: 0.85rem; color: var(--muted); }
+.band { display: inline-flex; align-items: center; gap: 6px; font-size: 0.78rem; font-weight: 800; padding: 2px 10px; border-radius: 999px; width: fit-content; }
+.b5 { background: var(--band-5); color: var(--band-5-ink); } .b4 { background: var(--band-4); color: var(--band-4-ink); }
+.b3 { background: var(--band-3); color: var(--band-3-ink); } .b2 { background: var(--band-2); color: var(--band-2-ink); }
+.b1 { background: var(--band-1); color: var(--band-1-ink); } .b0 { background: var(--band-0); color: var(--band-0-ink); }
+.sM { color: var(--male); font-weight: 800; } .sF { color: var(--female); font-weight: 800; }
+.tbl-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; background: var(--surface); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); }
+th, td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+th { font-size: 0.85rem; color: var(--muted); background: var(--surface-2); }
+tr.click { cursor: pointer; } tr.click:hover td { background: var(--accent-soft); }
+.phone th, .phone td { padding: 10px; font-size: 0.9rem; }
+.mini-seg { display: inline-flex; gap: 6px; margin-bottom: 14px; flex-wrap: wrap; }
+.mini-seg button { min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--border-strong); background: var(--surface); font-weight: 700; font-size: 0.9rem; display: inline-flex; align-items: center; gap: 6px; }
+.mini-seg button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+.form { display: grid; gap: 14px; max-width: 640px; }
+.field { display: grid; gap: 6px; font-weight: 700; }
+.field .in { min-height: 52px; border: 1.5px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--surface); padding: 12px 14px; font-weight: 400; color: var(--muted); }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.phone .two { grid-template-columns: 1fr; }
+.drop { border: 2px dashed var(--border-strong); border-radius: var(--radius); padding: 28px; display: grid; justify-items: center; gap: 10px; text-align: center; background: var(--surface); }
+.drop svg { width: 46px; height: 46px; color: var(--accent); }
+.cam { aspect-ratio: 4 / 3; max-width: 520px; width: 100%; border-radius: var(--radius); background: #2b2117; display: grid; place-items: center; color: #e6dccd; position: relative; }
+.cam::before { content: ""; width: 46%; aspect-ratio: 1; border: 3px solid #f8e5da; border-radius: 16px; }
+.cam span { position: absolute; bottom: 14px; font-size: 0.9rem; }
+.list { display: grid; gap: 10px; }
+.item { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.dl { display: grid; grid-template-columns: max-content 1fr; gap: 8px 18px; margin: 0; }
+.dl dt { color: var(--muted); font-weight: 700; } .dl dd { margin: 0; font-weight: 700; }
+.tree { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; align-items: center; }
+.tree .col { display: grid; gap: 10px; }
+.tree .node { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 12px; font-size: 0.88rem; box-shadow: var(--shadow); min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.tree .node b { display: block; font-family: var(--mono); font-size: 0.8rem; }
+.phone .tree .node { padding: 8px; font-size: 0.75rem; }
+.phone .tree .node b { font-size: 0.68rem; }
+.viz { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 12px; }
+.viz svg { width: 100%; height: auto; display: block; }
+.toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--text); color: var(--surface); padding: 12px 20px; border-radius: 999px; font-weight: 700; box-shadow: var(--shadow); max-width: calc(100% - 32px); text-align: center; z-index: 50; }
+
+/* ---------- Macheta B: meniul mare într-o bară în stânga ---------- */
+.desk .app.left { flex-direction: row; }
+.rail { width: 228px; flex: none; background: var(--surface); border-right: 1px solid var(--border-strong); display: flex; flex-direction: column; gap: 4px; padding: 14px 12px 16px; }
+.rail .brand { padding: 0 8px; margin-bottom: 14px; }
+.drawer .m { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 0 14px; border-radius: 14px; border: 0; background: none; font-weight: 700; font-size: 1.05rem; color: var(--muted); text-align: left; }
+.drawer .m svg { width: 24px; height: 24px; }
+.drawer .m.on { background: var(--accent-soft); color: var(--accent-strong); }
+.drawer .m .badge { position: static; box-shadow: none; margin-left: auto; }
+.drawer .spacer { flex: 1; }
+.rail .m { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 0 14px; border-radius: 14px; border: 0; background: none; font-weight: 700; font-size: 1.05rem; color: var(--muted); text-align: left; position: relative; }
+.rail .m svg { width: 24px; height: 24px; }
+.rail .m:hover { background: var(--surface-2); color: var(--text); }
+.rail .m.on { background: var(--accent-soft); color: var(--accent-strong); }
+.rail .m.on::before { content: ""; position: absolute; left: -12px; top: 10px; bottom: 10px; width: 5px; border-radius: 0 5px 5px 0; background: var(--accent); }
+.rail .m .badge { position: static; box-shadow: none; margin-left: auto; }
+.rail .spacer { flex: 1; }
+.main-col { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.main-col .sub-inner, .main-col .page { max-width: none; margin: 0; }
+.main-col .sub-inner { padding: 0 20px; min-height: 68px; }
+.main-col .subnav { overflow-x: auto; scrollbar-width: none; }
+.main-col .subnav button { min-height: 68px; padding: 0 12px; }
+.main-col .page { padding: 24px 28px 40px; }
+.main-col .sub-where { font-size: 1.15rem; color: var(--text); }
+.main-col .sub-where svg { width: 24px; height: 24px; color: var(--accent); }
+/* Pe telefon, varianta cu butonul „Meniu” */
+.phone .app { position: relative; }
+.menu-btn { border: 1.5px solid var(--border-strong); background: var(--surface); border-radius: 999px; min-height: 48px; padding: 0 16px 0 12px; display: inline-flex; align-items: center; gap: 8px; font-weight: 800; }
+.drawer-back { position: absolute; inset: 0; background: rgb(43 33 23 / 45%); z-index: 20; }
+.drawer { position: absolute; top: 0; bottom: 0; left: 0; width: 78%; z-index: 21; background: var(--surface); display: flex; flex-direction: column; gap: 4px; padding: 14px 12px 18px; box-shadow: 8px 0 24px rgb(43 33 23 / 25%); }
+.drawer .head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.drawer .close { width: 48px; height: 48px; border-radius: 999px; border: 0; background: var(--surface-2); display: grid; place-items: center; }
+
+/* ---------- Ce s-ar schimba ---------- */
+details.changes { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 6px 18px; }
+details.changes summary { min-height: 52px; display: flex; align-items: center; font-weight: 800; cursor: pointer; }
+details.changes ol { margin: 4px 0 16px; padding-left: 1.3em; display: grid; gap: 8px; max-width: 80ch; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<div class="sheet">
+  <header class="intro">
+    <h1>Porumbar: unde stau meniurile</h1>
+    <p>Două machete de probă, pe care se poate apăsa peste tot. <b>A</b>: meniul mare sus, ca acum, iar submeniurile într-o bandă imediat sub el. <b>B</b>: meniul mare într-o bară în stânga, iar submeniurile sus, deasupra conținutului. În amândouă, ce e aprins arată unde ești. Când apeși, meniurile stau pe loc și se schimbă doar conținutul.</p>
+  </header>
+
+  <div class="controls" role="group" aria-label="Ce arată macheta">
+    <div class="ctl"><span>Macheta</span>
+      <div class="seg"><button type="button" data-set="layout:top" id="b-ltop">A · meniu sus</button><button type="button" data-set="layout:left" id="b-lleft">B · meniu în stânga</button></div>
+    </div>
+    <div class="ctl"><span>Ecranul</span>
+      <div class="seg"><button type="button" data-set="device:desk" id="b-desk">Calculator</button><button type="button" data-set="device:phone" id="b-phone">Telefon</button></div>
+    </div>
+    <div class="ctl"><span>Adaugă</span>
+      <div class="seg"><button type="button" data-set="variant:A" id="b-va">ca acum</button><button type="button" data-set="variant:B" id="b-vb">cu 3 feluri</button></div>
+    </div>
+    <div class="ctl" id="ctl-pos"><span>Submeniul pe telefon</span>
+      <div class="seg"><button type="button" data-set="pos:top" id="b-top">Sus</button><button type="button" data-set="pos:bottom" id="b-bottom">Jos</button></div>
+    </div>
+    <div class="ctl" id="ctl-drawer"><span>Bara din stânga, pe telefon</span>
+      <div class="seg"><button type="button" data-set="drawer:bottom" id="b-dbottom">Trece jos</button><button type="button" data-set="drawer:menu" id="b-dmenu">Buton „Meniu”</button></div>
+    </div>
+  </div>
+  <div class="note-variant" id="variant-note"></div>
+
+  <div class="stage" id="stage"></div>
+
+  <div class="legend">
+    <div><b>Meniul mare</b>Panou, Arbore, Perechi, Adaugă, Vânzări, Cont. La A stă sus, la B într-o bară în stânga. Pe telefon stă jos, ca acum.</div>
+    <div><b>Banda de submeniuri</b>Arată ce are meniul ales și stă mereu deasupra conținutului. Pe telefon sunt pastile pe care le derulezi cu degetul.</div>
+    <div><b>Fișa unui porumbel</b>Apasă pe un porumbel din Panou: banda arată filele fișei și un buton „Înapoi”.</div>
+  </div>
+
+  <details class="changes">
+    <summary>Ce ar trebui schimbat în aplicație ca să arate așa</summary>
+    <ol>
+      <li>O bandă de submeniuri comună, pusă o singură dată sub meniul mare (în <span class="mono">app.ts</span>), cu lista de submeniuri pentru fiecare meniu. Stă pe loc când derulezi.</li>
+      <li>Panou: butoanele de acum din antet (Grilă / Listă, Importă pedigree, Rezultate concurs, Scanează cod QR) se mută în bandă. Butonul mic „+ porumbel” dispare, pentru că există deja Adaugă.</li>
+      <li>Rezultate concurs: Listare rezultate / Rezultat nou rămân pastilele mici din pagină, ca acum.</li>
+      <li>Arbore: Carduri / Evantai / Linii de sânge / Rețea trec din bara Arborelui în bandă. „Alege alt porumbel” rămâne în pagină.</li>
+      <li>Perechi, Vânzări și Cont se împart pe submeniuri (de exemplu Perechile sezonului / Pereche nouă / Inelele mele). Până acum erau o singură pagină lungă.</li>
+      <li>Fișa porumbelului: filele (Fișa, Rezultate, Rude, Pedigree, Jurnal, QR) trec în bandă, cu „Înapoi”. Meniul mare rămâne aprins pe Panou.</li>
+      <li>Pe telefon, banda cu pastile stă sus, sub antet, sau jos, deasupra meniului. Asta alegi tu.</li>
+      <li>„Adaugă cu 3 feluri”, în plus: Importă pedigree și Scanează cod QR pleacă din Panou și ajung la Adaugă, lângă „Scriu de mână”.</li>
+      <li>Fiecare submeniu are adresa lui (de exemplu <span class="mono">/vanzari/vandute</span>), ca butonul Înapoi al telefonului să meargă bine.</li>
+    </ol>
+  </details>
+  <details class="changes">
+    <summary>Ce s-ar schimba în plus pentru macheta B (meniu în stânga)</summary>
+    <ol>
+      <li>Antetul de sus dispare pe calculator. Sigla și meniul mare (plus „Ieși”, jos) stau într-o bară îngustă în stânga, mereu pe loc.</li>
+      <li>Banda de submeniuri e prima linie din dreapta, deasupra conținutului, cu numele meniului ales în față.</li>
+      <li>Pagina câștigă spațiu în lățime, nu în înălțime. Pe un laptop mic rămâne loc mai mult pe verticală pentru porumbei.</li>
+      <li>Pe telefon nu încape o bară în stânga. Ori trece jos, ca acum (atunci telefonul arată la fel ca la macheta A), ori se ascunde sub un buton „Meniu”. Pentru oameni în vârstă e mai sigur să treacă jos, pentru că un meniu ascuns trebuie întâi găsit.</li>
+    </ol>
+  </details>
+</div>
+
+<script>
+(() => {
+  /* Iconițele aplicației (aceleași desene ca în web/src/app/shared/icon.ts, setul Lucide). */
+  const P = {
+    panou: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/>',
+    lista: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+    copac: '<path d="M9 21.5h6M12 21.5V7.3M12 15.5 7.2 10.6M12 15.5l4.8-4.9"/><circle cx="5.6" cy="8.9" r="2.3"/><circle cx="18.4" cy="8.9" r="2.3"/><circle cx="12" cy="4.9" r="2.3"/>',
+    ou: '<path d="M12 22c6.2 0 7.9-5.6 7.5-10-.4-4.3-3.9-10-7.5-10S4.9 7.7 4.5 12c-.4 4.4 1.3 10 7.5 10z"/>',
+    plus: '<path d="M5 12h14M12 5v14"/>',
+    vinde: '<path d="M12.6 2.6A2 2 0 0 0 11.2 2H4a2 2 0 0 0-2 2v7.2a2 2 0 0 0 .6 1.4l8.7 8.7a2.4 2.4 0 0 0 3.4 0l6.6-6.6a2.4 2.4 0 0 0 0-3.4z"/><circle cx="7.5" cy="7.5" r=".5"/>',
+    cont: '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+    iesire: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
+    fisa: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v4a2 2 0 0 0 2 2h4M10 9H8M16 13H8M16 17H8"/>',
+    cupa: '<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.7V17c0 .6-.5 1-1 1.2C7.9 18.8 7 20.2 7 22M14 14.7V17c0 .6.5 1 1 1.2 1.1.6 2 2 2 3.8"/><path d="M18 2H6v7a6 6 0 0 0 12 0z"/>',
+    qr: '<rect width="5" height="5" x="3" y="3" rx="1"/><rect width="5" height="5" x="16" y="3" rx="1"/><rect width="5" height="5" x="3" y="16" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3M21 21v.01M12 7v3a2 2 0 0 1-2 2H7M3 12h.01M12 3h.01M12 16v.01M16 12h1M21 12v.01M12 21v-1"/>',
+    porumbel: '<path d="M16 7h.01M3.4 18H12a8 8 0 0 0 8-8V7a4 4 0 0 0-7.3-2.3L2 20M20 7l2 .5-2 .5M10 18v3M14 17.8V21M7 18a6 6 0 0 0 3.8-10.6"/>',
+    rotire: '<path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/>',
+    ramificare: '<circle cx="5" cy="12" r="2.5"/><circle cx="19" cy="5" r="2.5"/><circle cx="19" cy="19" r="2.5"/><path d="M7.5 12h3.5a2 2 0 0 0 2-2V7a2 2 0 0 1 2-2h1.5M11 12a2 2 0 0 1 2 2v3a2 2 0 0 0 2 2h1.5"/>',
+    retea: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>',
+    rude: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>',
+    jurnal: '<path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>',
+    inapoi: '<path d="m15 18-6-6 6-6"/>',
+    editeaza: '<path d="M21.2 6.8a1 1 0 0 0-4-4L3.8 16.2a2 2 0 0 0-.5.8l-1.3 4.4a.5.5 0 0 0 .6.6l4.4-1.3a2 2 0 0 0 .8-.5z"/><path d="m15 5 4 4"/>',
+    poze: '<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/>',
+    bifa: '<path d="M20 6 9 17l-5-5"/>',
+    cautare: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+    trimite: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>',
+    sterge: '<path d="M3 6h18M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>',
+    meniu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
+    inchide: '<path d="M18 6 6 18M6 6l12 12"/>',
+    alerta: '<path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3M12 9v4M12 17h.01"/>',
+  };
+  const ic = (n) => `<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n] || ''}</svg>`;
+  const LOGO = '<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="50" fill="#a33d1c"/><path fill="#fff" d="M52.78 30.19 A 20 20 0 0 1 69.70 46.53 Q 94.81 42.10 92.46 38.46 Q 87.24 35.40 75.86 38.27 Q 89.03 32.29 85.96 29.57 Q 80.30 28.15 71.41 32.78 Q 81.34 24.80 77.85 23.10 Q 72.22 23.33 65.91 28.74 Q 72.51 19.91 68.91 19.27 Q 63.76 21.02 59.77 26.31 Q 63.31 17.70 59.89 18.06 Q 55.62 21.10 53.44 25.54 Z"/><path fill="#fff" d="M69.81 52.78 A 20 20 0 0 1 53.47 69.70 Q 57.90 94.81 61.54 92.46 Q 64.60 87.24 61.73 75.86 Q 67.71 89.03 70.43 85.96 Q 71.85 80.30 67.22 71.41 Q 75.20 81.34 76.90 77.85 Q 76.67 72.22 71.26 65.91 Q 80.09 72.51 80.73 68.91 Q 78.98 63.76 73.69 59.77 Q 82.30 63.31 81.94 59.89 Q 78.90 55.62 74.46 53.44 Z"/><path fill="#fff" d="M47.22 69.81 A 20 20 0 0 1 30.30 53.47 Q 5.19 57.90 7.54 61.54 Q 12.76 64.60 24.14 61.73 Q 10.97 67.71 14.04 70.43 Q 19.70 71.85 28.59 67.22 Q 18.66 75.20 22.15 76.90 Q 27.78 76.67 34.09 71.26 Q 27.49 80.09 31.09 80.73 Q 36.24 78.98 40.23 73.69 Q 36.69 82.30 40.11 81.94 Q 44.38 78.90 46.56 74.46 Z"/><path fill="#fff" d="M30.19 47.22 A 20 20 0 0 1 46.53 30.30 Q 42.10 5.19 38.46 7.54 Q 35.40 12.76 38.27 24.14 Q 32.29 10.97 29.57 14.04 Q 28.15 19.70 32.78 28.59 Q 24.80 18.66 23.10 22.15 Q 23.33 27.78 28.74 34.09 Q 19.91 27.49 19.27 31.09 Q 21.02 36.24 26.31 40.23 Q 17.70 36.69 18.06 40.11 Q 21.10 44.38 25.54 46.56 Z"/></svg>';
+
+  /* Porumbei de probă (inventați). */
+  const PIGEONS = [
+    { id: 1, ring: 'RO-2023-0412871', name: 'Fulger', sex: 'M', color: 'albastru solzat', band: 5, best: 'loc 3 · Arad 310 km' },
+    { id: 2, ring: 'RO-2022-0398144', name: 'Stela', sex: 'F', color: 'roșu', band: 4, best: 'loc 11 · Lugoj 260 km' },
+    { id: 3, ring: 'RO-2024-0715230', name: 'Viteazul', sex: 'M', color: 'albastru bandat', band: 3, best: 'loc 27 · Deva 180 km' },
+    { id: 4, ring: 'RO-2023-0412890', name: 'Mira', sex: 'F', color: 'pestriț', band: 3, best: 'loc 40 · Arad 310 km' },
+    { id: 5, ring: 'RO-2021-0288105', name: 'Bătrânul', sex: 'M', color: 'negru', band: 2, best: 'reproducător' },
+    { id: 6, ring: 'HU-2023-29-14530', name: 'Kati', sex: 'F', color: 'albastru solzat', band: 1, best: 'adusă din Ungaria' },
+    { id: 7, ring: 'RO-2024-0715244', name: 'fără nume', sex: 'M', color: 'roșu', band: 0, best: 'fără rezultate încă' },
+    { id: 8, ring: 'RO-2024-0715248', name: 'Lia', sex: 'F', color: 'albastru bandat', band: 2, best: 'loc 58 · Deva 180 km' },
+  ];
+  const sexTxt = (s) => (s === 'M' ? '<span class="sM">♂ mascul</span>' : '<span class="sF">♀ femelă</span>');
+
+  /* Meniul mare (ca acum) și submeniurile propuse pentru fiecare. */
+  const MAIN = [
+    { id: 'panou', label: 'Panou', icon: 'panou' },
+    { id: 'arbore', label: 'Arbore', icon: 'copac' },
+    { id: 'perechi', label: 'Perechi', icon: 'ou' },
+    { id: 'adauga', label: 'Adaugă', icon: 'plus' },
+    { id: 'vanzari', label: 'Vânzări', icon: 'vinde', badge: 2 },
+    { id: 'cont', label: 'Cont', icon: 'cont' },
+  ];
+  const SUBS = (variant) => ({
+    panou: variant === 'A'
+      ? [['grila', 'Grilă', 'panou'], ['lista', 'Listă', 'lista'], ['rezultate', 'Rezultate concurs', 'cupa'], ['import', 'Importă pedigree', 'fisa'], ['scan', 'Scanează cod QR', 'qr']]
+      : [['grila', 'Grilă', 'panou'], ['lista', 'Listă', 'lista'], ['rezultate', 'Rezultate concurs', 'cupa']],
+    arbore: [['carduri', 'Carduri', 'panou'], ['evantai', 'Evantai', 'rotire'], ['sange', 'Linii de sânge', 'ramificare'], ['retea', 'Rețea', 'retea']],
+    perechi: [['sezon', 'Perechile sezonului', 'ou'], ['noua', 'Pereche nouă', 'plus'], ['inele', 'Inelele mele', 'lista']],
+    adauga: variant === 'A'
+      ? [['mana', 'Porumbel nou', 'porumbel']]
+      : [['mana', 'Scriu de mână', 'editeaza'], ['import', 'Din poza pedigree-ului', 'poze'], ['scan', 'Din cod QR', 'qr']],
+    vanzari: [['vin', 'Vin la tine', 'porumbel', 2], ['vandute', 'Vândute de tine', 'vinde']],
+    cont: [['abonament', 'Abonament', 'bifa'], ['fisa', 'Datele de pe fișă', 'fisa'], ['apare', 'Ce apare pe fișă', 'editeaza'], ['cod', 'Codul de crescător', 'cupa'], ['limba', 'Limba', 'lista'], ['iesire', 'Ieșire și ștergere', 'iesire']],
+  });
+  const FISA_TABS = [['fisa', 'Fișa', 'porumbel'], ['rezultate', 'Rezultate', 'cupa'], ['nou', 'Rezultat nou', 'plus'], ['rude', 'Rude', 'rude'], ['pedigree', 'Pedigree', 'fisa'], ['jurnal', 'Jurnal', 'jurnal'], ['qr', 'QR', 'qr'], ['arbore', 'Vezi în arbore', 'copac']];
+
+  const store = {
+    get(k) { try { return localStorage.getItem('macheta-sub:' + k); } catch { return null; } },
+    set(k, v) { try { localStorage.setItem('macheta-sub:' + k, v); } catch { /* fără memorie, merge și așa */ } },
+  };
+  const S = {
+    device: store.get('device') || (window.innerWidth < 760 ? 'phone' : 'desk'),
+    variant: store.get('variant') || 'A',
+    pos: store.get('pos') || 'top',
+    layout: store.get('layout') || 'top',
+    drawer: store.get('drawer') || 'bottom',
+    drawerOpen: false,
+    main: 'panou',
+    sub: { panou: 'grila', arbore: 'carduri', perechi: 'sezon', adauga: 'mana', vanzari: 'vin', cont: 'abonament' },
+    pigeon: null,     // fișa deschisă (id), sau null
+    ftab: 'fisa',
+    rez: 'lista',     // Rezultate concurs: Listare rezultate / Rezultat nou
+    treeRoot: 1,
+  };
+
+  /* ---------- Conținutul paginilor (scurt, de probă) ---------- */
+  const H = (title, line, right = '') => `<div class="h"><div><h1>${title}</h1>${line ? `<p>${line}</p>` : ''}</div>${right}</div>`;
+  const filters = () => `<div class="filters"><span class="chip on">Toți</span><span class="chip">♂ Masculi</span><span class="chip">♀ Femele</span><span class="chip">Anul: toți</span><span class="chip">Stare: în porumbar</span><span class="chip">${ic('cautare')}Caută</span></div>`;
+  const pgCard = (p) => `<button type="button" class="pg" data-open="${p.id}"><span class="ring">${p.ring}</span><span class="nm">${p.name}</span><span class="meta">${sexTxt(p.sex)} · ${p.color}</span><span class="band b${p.band}">${p.band ? 'Valoare ' + p.band : 'Fără date'}</span><span class="meta">${p.best}</span></button>`;
+  const pigeonTable = () => `<div class="tbl-wrap"><table><thead><tr><th>Inel</th><th>Nume</th><th>Sex</th><th>Culoare</th><th>Valoare</th></tr></thead><tbody>${PIGEONS.map((p) => `<tr class="click" data-open="${p.id}"><td class="mono">${p.ring}</td><td><b>${p.name}</b></td><td>${sexTxt(p.sex)}</td><td>${p.color}</td><td><span class="band b${p.band}">${p.band || '–'}</span></td></tr>`).join('')}</tbody></table></div>`;
+  const resultsTable = (only) => {
+    const rows = [
+      [1, 'Arad', '12.07.2026', '310 km', '3 / 820', '0,3659'], [2, 'Arad', '12.07.2026', '310 km', '11 / 820', '1,3415'],
+      [4, 'Arad', '12.07.2026', '310 km', '40 / 820', '4,8780'], [1, 'Lugoj', '28.06.2026', '260 km', '5 / 640', '0,7813'],
+      [3, 'Deva', '14.06.2026', '180 km', '27 / 590', '4,5763'],
+    ].filter((r) => !only || r[0] === only);
+    return `<div class="tbl-wrap"><table><thead><tr>${only ? '' : '<th>Porumbel</th>'}<th>Concurs</th><th>Data</th><th>Distanța</th><th>Locul</th><th>Coeficient</th></tr></thead><tbody>${rows.map((r) => { const p = PIGEONS.find((x) => x.id === r[0]); return `<tr>${only ? '' : `<td class="mono">${p.ring}</td>`}<td><b>${r[1]}</b></td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td><td class="mono">${r[5]}</td></tr>`; }).join('')}</tbody></table></div>`;
+  };
+  const resultForm = (pigeon) => `<div class="card form">${pigeon ? '' : '<div class="field">Concursul<div class="in">Arad · 12.07.2026 · 310 km</div></div>'}<div class="two"><div class="field">${pigeon ? 'Concursul' : 'Porumbelul'}<div class="in">${pigeon ? 'Arad · 12.07.2026' : 'Scrie inelul, de ex. 0412871'}</div></div><div class="field">Locul<div class="in">de ex. 3</div></div></div><div class="field">Sau lipește clasamentul de la club<div class="in">Ține apăsat aici și alege „Lipește”</div></div><div><button type="button" class="btn primary" data-toast="Aici s-ar salva rezultatul.">${ic('bifa')}Salvează rezultatul</button></div></div>`;
+  const importBox = () => `${H('Importă pedigree', 'Faci o poză la pedigree-ul de hârtie și programul îl citește pentru tine.')}<div class="drop">${ic('poze')}<b>Fă o poză sau alege una din telefon</b><span class="muted">Poza se citește și apoi se aruncă. Îți mai rămân 97 de citiri anul acesta.</span><button type="button" class="btn primary" data-toast="Aici s-ar deschide camera.">${ic('poze')}Fă o poză</button></div>`;
+  const scanBox = () => `${H('Scanează cod QR', 'Ține telefonul deasupra codului de pe pedigree.')}<div class="cam"><span>Camera e pornită</span></div>`;
+  const tree = (root) => {
+    const p = PIGEONS.find((x) => x.id === root) || PIGEONS[0];
+    const n = (r, t) => `<div class="node"><b>${r}</b>${t}</div>`;
+    return `<div class="tree"><div class="col">${n(p.ring, p.name)}</div><div class="col">${n('RO-2021-0288105', 'Tatăl: Bătrânul')}${n('RO-2020-0155023', 'Mama: Brândușa')}</div><div class="col">${n('BE-2018-6012345', 'Bunic')}${n('RO-2018-0101442', 'Bunică')}${n('NL-2017-1780220', 'Bunic')}${n('RO-2017-0099871', 'Bunică')}</div></div>`;
+  };
+  const treeHead = (title) => {
+    const p = PIGEONS.find((x) => x.id === S.treeRoot);
+    return H(`${title}: ${p.name}`, `<span class="mono">${p.ring}</span> · 6 pui`, `<button type="button" class="btn primary" data-toast="Aici s-ar deschide lista cu porumbeii tăi.">${ic('lista')}Alege alt porumbel</button>`);
+  };
+  const fan = () => {
+    let s = '<svg viewBox="0 0 400 210" role="img" aria-label="Evantai de probă">';
+    const cx = 200, cy = 200, rings = [[0, 50, 1], [52, 100, 2], [102, 150, 4], [152, 195, 8]];
+    const shades = ['#a33d1c', '#c2603a', '#d99a7c', '#efcdb9'];
+    rings.forEach(([r0, r1, k], ri) => {
+      for (let i = 0; i < k; i++) {
+        const a0 = Math.PI + (Math.PI * i) / k, a1 = Math.PI + (Math.PI * (i + 1)) / k;
+        const pt = (r, a) => `${(cx + r * Math.cos(a)).toFixed(1)} ${(cy + r * Math.sin(a)).toFixed(1)}`;
+        s += r0 === 0
+          ? `<path d="M${cx} ${cy} L${pt(r1, a0)} A${r1} ${r1} 0 0 1 ${pt(r1, a1)} Z" fill="${shades[ri]}" stroke="#fffdf9" stroke-width="2"/>`
+          : `<path d="M${pt(r0, a0)} L${pt(r1, a0)} A${r1} ${r1} 0 0 1 ${pt(r1, a1)} L${pt(r0, a1)} A${r0} ${r0} 0 0 0 ${pt(r0, a0)} Z" fill="${shades[ri]}" stroke="#fffdf9" stroke-width="2"/>`;
+      }
+    });
+    return s + '</svg>';
+  };
+  const lines = () => `<div class="list">${[['Linia Janssen (prin Bătrânul)', '#33501a', 62], ['Linia Van Loon (prin Brândușa)', '#567a28', 25], ['Linia din Ungaria (prin Kati)', '#90b256', 13]].map(([t, c, w]) => `<div class="card"><div class="item"><b>${t}</b><span class="mono">${w}%</span></div><div style="height:14px;border-radius:999px;background:var(--surface-2);margin-top:8px"><div style="width:${w}%;height:100%;border-radius:999px;background:${c}"></div></div></div>`).join('')}</div>`;
+  const net = () => {
+    const nodes = [[200, 110, 'Fulger', 1], [90, 50, 'Bătrânul'], [90, 170, 'Brândușa'], [310, 40, 'Mira'], [330, 120, 'Viteazul'], [300, 190, 'Lia']];
+    let s = '<svg viewBox="0 0 400 220" role="img" aria-label="Rețea de rude de probă">';
+    nodes.slice(1).forEach(([x, y]) => { s += `<line x1="200" y1="110" x2="${x}" y2="${y}" stroke="#c2b39c" stroke-width="2.5"/>`; });
+    nodes.forEach(([x, y, t, main]) => { s += `<circle cx="${x}" cy="${y}" r="${main ? 26 : 20}" fill="${main ? '#a33d1c' : '#fffdf9'}" stroke="#a33d1c" stroke-width="2.5"/><text x="${x}" y="${y + (main ? 44 : 36)}" text-anchor="middle" font-size="14" font-weight="700" fill="#2b2117" font-family="inherit">${t}</text>`; });
+    return s + '</svg>';
+  };
+
+  const pages = {
+    panou: {
+      grila: () => `${H('Porumbeii tăi', '8 porumbei · 4 masculi, 4 femele')}${filters()}<div class="grid">${PIGEONS.map(pgCard).join('')}</div>`,
+      lista: () => `${H('Porumbeii tăi', '8 porumbei · 4 masculi, 4 femele')}${filters()}${pigeonTable()}`,
+      rezultate: () => `${H('Rezultate concurs', '5 rezultate în sezonul 2026')}<div class="mini-seg" role="group" aria-label="Rezultate concurs"><button type="button" data-rez="lista" class="${S.rez === 'lista' ? 'on' : ''}">${ic('lista')}Listare rezultate</button><button type="button" data-rez="nou" class="${S.rez === 'nou' ? 'on' : ''}">${ic('plus')}Rezultat nou</button></div>${S.rez === 'lista' ? resultsTable() : resultForm()}`,
+      import: importBox,
+      scan: scanBox,
+    },
+    arbore: {
+      carduri: () => `${treeHead('Carduri')}${tree(S.treeRoot)}`,
+      evantai: () => `${treeHead('Evantai')}<div class="viz">${fan()}</div>`,
+      sange: () => `${treeHead('Linii de sânge')}${lines()}`,
+      retea: () => `${treeHead('Rețea')}<div class="viz">${net()}</div>`,
+    },
+    perechi: {
+      sezon: () => `${H('Perechile sezonului 2026', 'Perechile, ouăle și puii din acest sezon.')}<div class="list">${[['RO-2021-0288105', 'RO-2022-0398144', 'cuibul 4', '2 ponte · 3 pui inelați'], ['RO-2023-0412871', 'RO-2023-0412890', 'cuibul 7', '1 pontă · 2 pui inelați'], ['RO-2024-0715230', 'HU-2023-29-14530', 'cuibul 9', 'doar plănuită']].map(([m, f, c, d]) => `<div class="card item"><div><span class="sM">♂</span> <span class="mono">${m}</span> &nbsp; <span class="sF">♀</span> <span class="mono">${f}</span><div class="muted">${c} · ${d}</div></div><button type="button" class="btn" data-toast="Aici s-ar deschide perechea.">Deschide</button></div>`).join('')}</div>`,
+      noua: () => `${H('Pereche nouă', 'Alegi masculul și femela. Programul îți spune cât de înrudiți sunt.')}<div class="card form"><div class="two"><div class="field"><span class="sM">♂ Masculul</span><div class="in">Scrie inelul sau numele</div></div><div class="field"><span class="sF">♀ Femela</span><div class="in">Scrie inelul sau numele</div></div></div><div class="field">Cuibul (nu e obligatoriu)<div class="in">de ex. 12</div></div><div><button type="button" class="btn primary" data-toast="Aici s-ar salva perechea.">${ic('bifa')}Salvează perechea</button></div></div>`,
+      inele: () => `${H('Inelele mele', 'Seria primită de la federație. La inelarea puilor, programul îți propune următorul inel liber.')}<div class="card item"><div><b class="mono">RO-2026-0815001 … 0815040</b><div class="muted">40 de inele · 12 folosite · următorul: <span class="mono">0815013</span></div></div><button type="button" class="btn" data-toast="Aici ai adăuga altă serie.">${ic('plus')}Adaugă seria</button></div>`,
+    },
+    adauga: {
+      mana: () => `${H('Porumbel nou', 'Scrii datele de mână. Doar inelul e obligatoriu.')}<div class="card form"><div class="field">Inelul<div class="in">de ex. RO-2026-0815013</div></div><div class="two"><div class="field">Numele<div class="in">nu e obligatoriu</div></div><div class="field">Sexul<div class="in">♂ mascul / ♀ femelă</div></div></div><div class="two"><div class="field">Culoarea<div class="in">alege din listă</div></div><div class="field">Tatăl și mama<div class="in">alege din porumbarul tău</div></div></div><div><button type="button" class="btn primary" data-toast="Aici s-ar salva porumbelul.">${ic('bifa')}Salvează porumbelul</button></div></div>`,
+      import: importBox,
+      scan: scanBox,
+    },
+    vanzari: {
+      vin: () => `${H('Vin la tine', '2 porumbei trimiși de alți crescători. Îi verifici și îi primești.')}<div class="list">${[['RO-2025-0533120', 'de la Ion P., Arad'], ['RO-2025-0533131', 'de la Ion P., Arad']].map(([r, d]) => `<div class="card item"><div><b class="mono">${r}</b><div class="muted">${d} · de verificat</div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn primary" data-toast="Aici l-ai primi în porumbar.">${ic('bifa')}Primesc</button><button type="button" class="btn" data-toast="Aici l-ai refuza.">Nu primesc</button></div></div>`).join('')}</div>`,
+      vandute: () => `${H('Vândute de tine', 'Porumbeii trimiși altor crescători.')}<div class="list"><div class="card item"><div><b class="mono">RO-2024-0715251</b><div class="muted">trimis lui Gheorghe M. pe 03.11.2026 · primit</div></div><button type="button" class="btn" data-toast="Aici s-ar deschide fișa.">Deschide fișa</button></div></div>`,
+    },
+    cont: {
+      abonament: () => `${H('Abonament', '')}<div class="card"><p style="margin:0"><b>Activ până pe 16.11.2027</b> · 362 de zile rămase</p><p class="muted" style="margin:6px 0 0">Citiri din poze incluse: 3 folosite din 100.</p></div>`,
+      fisa: () => `${H('Datele de pe fișă', 'Le pune vânzătorul. Dacă ceva e greșit, îl suni.')}<div class="card"><dl class="dl"><dt>Numele</dt><dd>Crescător de probă</dd><dt>Telefonul</dt><dd>07xx xxx xxx</dd><dt>Adresa</dt><dd>Arad, jud. Arad</dd></dl></div>`,
+      apare: () => `${H('Ce apare pe fișă', 'Alegi ce se vede lângă nume, pe fișa tipărită și pe link.')}<div class="card list"><label style="display:flex;gap:12px;align-items:center;min-height:48px"><input type="checkbox" checked style="width:26px;height:26px"> Telefonul</label><label style="display:flex;gap:12px;align-items:center;min-height:48px"><input type="checkbox" style="width:26px;height:26px"> Adresa</label></div>`,
+      cod: () => `${H('Codul de crescător', 'Codul de pe clasament. Cu el, programul îți găsește rândurile când lipești clasamentul.')}<div class="card form"><div class="field">Codul tău<div class="in">de exemplu 0412</div></div></div>`,
+      limba: () => `${H('Limba', '')}<div class="mini-seg"><button type="button" class="on">Română</button><button type="button" data-toast="Aici s-ar schimba limba.">Magyar</button></div>`,
+      iesire: () => `${H('Ieșire și ștergere', '')}<div class="list"><div class="card item"><div><b>Ieși din cont</b><div class="muted">Pe acest telefon sau calculator.</div></div><button type="button" class="btn" data-toast="Aici ai ieși din cont.">${ic('iesire')}Ieși</button></div><div class="card item"><div><b>Ștergerea contului</b><div class="muted">Se șterg definitiv toți porumbeii tăi.</div></div><button type="button" class="btn" style="color:#9a1a34" data-toast="Aici s-ar cere confirmarea.">${ic('sterge')}Șterge contul</button></div></div>`,
+    },
+  };
+  const fisaPages = {
+    fisa: (p) => `<div class="card"><div class="item" style="margin-bottom:12px"><span class="band b${p.band}">${p.band ? 'Valoare ' + p.band : 'Fără date'}</span><button type="button" class="btn" data-toast="Aici ai schimba datele.">${ic('editeaza')}Schimbă</button></div><dl class="dl"><dt>Inelul</dt><dd class="mono">${p.ring}</dd><dt>Sexul</dt><dd>${sexTxt(p.sex)}</dd><dt>Culoarea</dt><dd>${p.color}</dd><dt>Ochii</dt><dd>perlați</dd><dt>Tatăl</dt><dd class="mono">RO-2021-0288105</dd><dt>Mama</dt><dd class="mono">RO-2020-0155023</dd></dl></div>`,
+    rezultate: (p) => resultsTable(p.id === 1 || p.id === 2 || p.id === 3 || p.id === 4 ? p.id : -1),
+    nou: () => resultForm(true),
+    rude: () => `<div class="list"><div class="card"><b>Părinții</b><div class="muted"><span class="sM">♂</span> <span class="mono">RO-2021-0288105</span> Bătrânul · <span class="sF">♀</span> <span class="mono">RO-2020-0155023</span> Brândușa</div></div><div class="card"><b>Frați</b><div class="muted"><span class="mono">RO-2023-0412890</span> Mira</div></div><div class="card"><b>Pui</b><div class="muted"><span class="mono">RO-2026-0815004</span>, <span class="mono">RO-2026-0815005</span></div></div></div>`,
+    pedigree: (p) => `${tree(p.id)}<div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn" data-toast="Aici s-ar deschide tipărirea pe A4.">Tipărește pe A4</button></div>`,
+    jurnal: () => `<div class="list"><div class="card"><b>02.11.2026 · Vaccin</b><div class="muted">Paramixo, doza a doua.</div></div><div class="card"><b>15.09.2026 · Notă</b><div class="muted">Năpârlire terminată.</div></div></div>`,
+    qr: () => `<div class="card item"><div><b>Codul QR al pedigree-ului</b><div class="muted">Cine îl scanează vede pedigree-ul, fără cont.</div></div><button type="button" class="btn primary" data-toast="Aici ai trimite linkul.">${ic('trimite')}Trimite linkul</button></div>`,
+  };
+
+  /* ---------- Desenarea ---------- */
+  const subItems = () => {
+    if (S.pigeon) return FISA_TABS.map(([id, label, icon]) => ({ act: `data-ftab="${id}"`, on: S.ftab === id, label, icon }));
+    const list = SUBS(S.variant)[S.main];
+    return list.map(([id, label, icon, badge]) => ({ act: `data-sub="${id}"`, on: S.sub[S.main] === id, label, icon, badge }));
+  };
+  const contentHtml = () => {
+    if (S.pigeon) {
+      const p = PIGEONS.find((x) => x.id === S.pigeon);
+      const tabLabel = FISA_TABS.find((t) => t[0] === S.ftab)[1];
+      return `${H(`${p.name}`, `<span class="mono">${p.ring}</span> · ${sexTxt(p.sex)} · ${tabLabel}`)}${fisaPages[S.ftab](p)}`;
+    }
+    const sub = S.sub[S.main];
+    return (pages[S.main][sub] || (() => ''))();
+  };
+  const badge = (n) => (n ? `<span class="badge" aria-hidden="true">${n}</span>` : '');
+
+  function deskHtml() {
+    const m = MAIN.find((x) => x.id === S.main);
+    const items = subItems();
+    const where = S.pigeon
+      ? `<button type="button" class="sub-where back" data-back>${ic('inapoi')}Înapoi la Panou</button>`
+      : `<span class="sub-where">${ic(m.icon)}${m.label}</span>`;
+    const onlyOne = !S.pigeon && items.length === 1;
+    return `<div class="desk" id="desk"><div class="chrome"><i></i><i></i><i></i><span class="url">porumbar.ro${S.pigeon ? '/porumbei/' + S.pigeon : '/' + S.main + '/' + S.sub[S.main]}</span></div>
+      <div class="app">
+        <header class="top"><div class="top-inner">
+          <button type="button" class="brand" data-main="panou">${LOGO}Porumbar</button>
+          <nav class="top-nav" aria-label="Meniul mare">${MAIN.map((x) => `<button type="button" data-main="${x.id}" class="${S.main === x.id ? 'on' : ''}">${ic(x.icon)}${badge(x.badge)}${x.label}</button>`).join('')}<button type="button" data-toast="Aici ai ieși din cont.">${ic('iesire')}Ieși</button></nav>
+        </div></header>
+        <div class="sub-band"><div class="sub-inner">${where}
+          ${onlyOne ? `<span class="sub-note">Adaugă are o singură pagină: banda arată doar unde ești.</span>` : `<nav class="subnav" aria-label="Submeniuri">${items.map((it) => `<button type="button" ${it.act} class="${it.on ? 'on' : ''}" ${it.on ? 'aria-current="page"' : ''}>${ic(it.icon)}${it.label}${badge(it.badge)}</button>`).join('')}</nav>`}
+        </div></div>
+        <div class="scroll" id="scroll"><div class="page">${contentHtml()}</div></div>
+      </div></div>`;
+  }
+
+  function phoneHtml() {
+    const m = MAIN.find((x) => x.id === S.main);
+    const items = subItems();
+    const onlyOne = !S.pigeon && items.length === 1;
+    const label = S.pigeon ? 'Fișa porumbelului' : m.label;
+    const band = `<div class="sub-band ${S.pos === 'bottom' ? 'at-bottom' : ''}">${S.pos === 'top' ? `<div class="pills-label">${label}</div>` : ''}
+      <div class="pills" id="pills">${S.pigeon ? `<button type="button" class="back" data-back aria-label="Înapoi la Panou">${ic('inapoi')}Înapoi</button>` : ''}${onlyOne ? `<button type="button" class="on" aria-current="page">${ic(items[0].icon)}${items[0].label}</button>` : items.map((it) => `<button type="button" ${it.act} class="${it.on ? 'on' : ''}" ${it.on ? 'aria-current="page"' : ''}>${ic(it.icon)}${it.label}${badge(it.badge)}</button>`).join('')}</div>
+      <div class="pills-fade"></div></div>`;
+    return `<div class="phone"><div class="app">
+      <header class="top"><div class="top-inner"><button type="button" class="brand" data-main="panou">${LOGO}Porumbar</button><span class="top-title"></span></div></header>
+      ${S.pos === 'top' ? band : ''}
+      <div class="scroll" id="scroll"><div class="page">${contentHtml()}</div></div>
+      ${S.pos === 'bottom' ? band : ''}
+      <nav class="bottom-nav" aria-label="Meniul mare">${MAIN.map((x) => `<button type="button" data-main="${x.id}" class="${S.main === x.id ? 'on' : ''} ${x.id === 'adauga' ? 'add' : ''}"><span class="ico">${ic(x.icon)}${badge(x.badge)}</span>${x.label}</button>`).join('')}</nav>
+    </div></div>`;
+  }
+
+  /* Macheta B: bara din stânga + submeniurile sus. */
+  function deskLeftHtml() {
+    const m = MAIN.find((x) => x.id === S.main);
+    const items = subItems();
+    const where = S.pigeon
+      ? `<button type="button" class="sub-where back" data-back>${ic('inapoi')}Înapoi la Panou</button>`
+      : `<span class="sub-where">${ic(m.icon)}${m.label}</span>`;
+    const onlyOne = !S.pigeon && items.length === 1;
+    return `<div class="desk" id="desk"><div class="chrome"><i></i><i></i><i></i><span class="url">porumbar.ro${S.pigeon ? '/porumbei/' + S.pigeon : '/' + S.main + '/' + S.sub[S.main]}</span></div>
+      <div class="app left">
+        <nav class="rail" aria-label="Meniul mare">
+          <button type="button" class="brand" data-main="panou">${LOGO}Porumbar</button>
+          ${MAIN.map((x) => `<button type="button" data-main="${x.id}" class="m ${S.main === x.id ? 'on' : ''}" ${S.main === x.id ? 'aria-current="page"' : ''}>${ic(x.icon)}${x.label}${badge(x.badge)}</button>`).join('')}
+          <span class="spacer"></span>
+          <button type="button" class="m" data-toast="Aici ai ieși din cont.">${ic('iesire')}Ieși</button>
+        </nav>
+        <div class="main-col">
+          <div class="sub-band"><div class="sub-inner">${where}
+            ${onlyOne ? `<span class="sub-note">Adaugă are o singură pagină: banda arată doar unde ești.</span>` : `<nav class="subnav" aria-label="Submeniuri">${items.map((it) => `<button type="button" ${it.act} class="${it.on ? 'on' : ''}" ${it.on ? 'aria-current="page"' : ''}>${ic(it.icon)}${it.label}${badge(it.badge)}</button>`).join('')}</nav>`}
+          </div></div>
+          <div class="scroll" id="scroll"><div class="page">${contentHtml()}</div></div>
+        </div>
+      </div></div>`;
+  }
+
+  function phoneLeftHtml() {
+    const m = MAIN.find((x) => x.id === S.main);
+    const items = subItems();
+    const onlyOne = !S.pigeon && items.length === 1;
+    const label = S.pigeon ? 'Fișa porumbelului' : m.label;
+    const menuMode = S.drawer === 'menu';
+    const band = `<div class="sub-band"><div class="pills-label">${label}</div>
+      <div class="pills" id="pills">${S.pigeon ? `<button type="button" class="back" data-back aria-label="Înapoi la Panou">${ic('inapoi')}Înapoi</button>` : ''}${onlyOne ? `<button type="button" class="on" aria-current="page">${ic(items[0].icon)}${items[0].label}</button>` : items.map((it) => `<button type="button" ${it.act} class="${it.on ? 'on' : ''}" ${it.on ? 'aria-current="page"' : ''}>${ic(it.icon)}${it.label}${badge(it.badge)}</button>`).join('')}</div>
+      <div class="pills-fade"></div></div>`;
+    const drawer = menuMode && S.drawerOpen
+      ? `<div class="drawer-back" data-drawer="close"></div><nav class="drawer" aria-label="Meniul mare"><div class="head"><span class="brand">${LOGO}Porumbar</span><button type="button" class="close" data-drawer="close" aria-label="Închide meniul">${ic('inchide')}</button></div>
+         ${MAIN.map((x) => `<button type="button" data-main="${x.id}" class="m ${S.main === x.id ? 'on' : ''}">${ic(x.icon)}${x.label}${badge(x.badge)}</button>`).join('')}<span class="spacer"></span><button type="button" class="m" data-toast="Aici ai ieși din cont.">${ic('iesire')}Ieși</button></nav>`
+      : '';
+    return `<div class="phone"><div class="app">
+      <header class="top"><div class="top-inner"><button type="button" class="brand" data-main="panou">${LOGO}Porumbar</button>${menuMode ? `<button type="button" class="menu-btn" data-drawer="open" aria-expanded="${S.drawerOpen}">${ic('meniu')}Meniu${S.main === 'vanzari' ? '' : badge(0)}</button>` : ''}</div></header>
+      ${band}
+      <div class="scroll" id="scroll"><div class="page">${contentHtml()}</div></div>
+      ${menuMode ? '' : `<nav class="bottom-nav" aria-label="Meniul mare">${MAIN.map((x) => `<button type="button" data-main="${x.id}" class="${S.main === x.id ? 'on' : ''} ${x.id === 'adauga' ? 'add' : ''}"><span class="ico">${ic(x.icon)}${badge(x.badge)}</span>${x.label}</button>`).join('')}</nav>`}
+      ${drawer}
+    </div></div>`;
+  }
+
+  const stage = document.getElementById('stage');
+  let ro;
+  function fitDesk() {
+    const wrap = document.getElementById('desk-wrap'), desk = document.getElementById('desk');
+    if (!wrap || !desk) return;
+    const k = Math.min(1, wrap.clientWidth / 1200);
+    desk.style.transform = `scale(${k})`;
+    wrap.style.height = `${760 * k}px`;
+  }
+  function render(keepScroll) {
+    const old = document.getElementById('scroll');
+    const top = keepScroll && old ? old.scrollTop : 0;
+    const left = S.layout === 'left';
+    stage.innerHTML = S.device === 'desk'
+      ? `<div class="desk-wrap" id="desk-wrap">${left ? deskLeftHtml() : deskHtml()}</div>`
+      : `<div class="phone-wrap">${left ? phoneLeftHtml() : phoneHtml()}</div>`;
+    const sc = document.getElementById('scroll');
+    if (sc) sc.scrollTop = top;
+    if (S.device === 'desk') {
+      fitDesk();
+      if (!ro) { ro = new ResizeObserver(fitDesk); }
+      ro.disconnect(); ro.observe(document.getElementById('desk-wrap'));
+    }
+    const pills = document.getElementById('pills');
+    const on = pills && pills.querySelector('button.on');
+    if (on) pills.scrollLeft = on.offsetLeft - (pills.clientWidth - on.clientWidth) / 2;
+    // Comutatoarele de sus
+    const pressed = {
+      'b-ltop': !left, 'b-lleft': left, 'b-desk': S.device === 'desk', 'b-phone': S.device === 'phone', 'b-va': S.variant === 'A', 'b-vb': S.variant === 'B',
+      'b-top': S.pos === 'top', 'b-bottom': S.pos === 'bottom', 'b-dbottom': S.drawer === 'bottom', 'b-dmenu': S.drawer === 'menu',
+    };
+    Object.entries(pressed).forEach(([id, v]) => document.getElementById(id).setAttribute('aria-pressed', String(v)));
+    document.getElementById('ctl-pos').hidden = S.device !== 'phone' || left;
+    document.getElementById('ctl-drawer').hidden = S.device !== 'phone' || !left;
+    const layoutTxt = !left
+      ? 'Macheta A: meniul mare sus (pe telefon jos), ca acum. Submeniurile stau într-o bandă imediat sub el.'
+      : S.device === 'desk'
+        ? 'Macheta B: meniul mare stă într-o bară în stânga, iar submeniurile sus, deasupra conținutului.'
+        : S.drawer === 'bottom'
+          ? 'Macheta B pe telefon: bara din stânga nu încape, așa că trece jos, ca acum. Submeniurile rămân sus. Așa, telefonul arată la fel ca la macheta A.'
+          : 'Macheta B pe telefon: bara din stânga se ascunde sub butonul „Meniu” din colț. Apeși pe el și meniul iese din stânga. Submeniurile rămân sus.';
+    const addTxt = S.variant === 'A'
+      ? 'Adaugă ca acum: Panou păstrează tot ce are (Grilă, Listă, Rezultate concurs, Importă pedigree, Scanează cod QR), iar Adaugă e un singur buton.'
+      : 'Adaugă cu 3 feluri: Scriu de mână, Din poza pedigree-ului și Din cod QR stau împreună la Adaugă. Panou rămâne cu Grilă, Listă și Rezultate concurs.';
+    document.getElementById('variant-note').textContent = `${layoutTxt} ${addTxt}`;
+  }
+
+  let toastTimer;
+  function toast(text) {
+    let t = document.querySelector('.toast');
+    if (!t) { t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
+    t.textContent = `Doar în machetă: ${text}`;
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => t.remove(), 2600);
+  }
+
+  document.addEventListener('click', (e) => {
+    const el = e.target.closest('button, tr[data-open], [data-drawer]');
+    if (!el) return;
+    const d = el.dataset;
+    if (d.set) {
+      const [k, v] = d.set.split(':');
+      S[k] = v; store.set(k, v);
+      const subs = SUBS(S.variant);
+      Object.keys(subs).forEach((m) => { if (!subs[m].some((x) => x[0] === S.sub[m])) S.sub[m] = subs[m][0][0]; });
+      render(true); return;
+    }
+    if (d.drawer) { S.drawerOpen = d.drawer === 'open'; render(true); return; }
+    if (d.main) { S.main = d.main; S.pigeon = null; S.drawerOpen = false; render(); return; }
+    if (d.sub) { S.sub[S.main] = d.sub; render(); return; }
+    if (d.rez) { S.rez = d.rez; render(true); return; }
+    if (d.open) { S.main = 'panou'; S.pigeon = Number(d.open); S.ftab = 'fisa'; render(); return; }
+    if ('back' in d) { S.pigeon = null; render(); return; }
+    if (d.ftab) {
+      if (d.ftab === 'arbore') { S.treeRoot = S.pigeon; S.pigeon = null; S.main = 'arbore'; S.sub.arbore = 'carduri'; render(); return; }
+      S.ftab = d.ftab; render(); return;
+    }
+    if (d.toast) toast(d.toast);
+  });
+
+  render();
+})();
+</script>

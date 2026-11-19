@@ -107,7 +107,7 @@ const TABS: { id: Tab; label: string; icon: IconName }[] = [
           }
         }
         @case ('arbore') {
-          <app-arbore [pigeonId]="p.id" [version]="version()" (addParent)="openParent($event.id)" />
+          <app-arbore [pigeonId]="p.id" [version]="version()" (changed)="ancestorAdded()" />
         }
         @case ('rezultate') {
           <app-rezultate [pigeonId]="p.id" />
@@ -239,9 +239,10 @@ export default class Porumbel {
     this.version.update((v) => v + 1);
   }
 
-  openParent(id: number) {
-    if (id === this.p()?.id) this.tab.set('fisa');
-    else this.router.navigate(['/porumbei', id]);
+  /** Un strămoș adăugat din fila Pedigree: fișa (părinții) și arborele se reîncarcă. */
+  async ancestorAdded() {
+    await this.load(this.id());
+    this.version.update((v) => v + 1);
   }
 
   async addEntry() {

@@ -100,6 +100,8 @@ export class PigeonPicker {
   readonly busy = signal(false);
   readonly error = signal('');
   private timer: ReturnType<typeof setTimeout> | undefined;
+  /** Strămoșul notat chiar acum aici (cu ce s-a scris pentru el): la „Schimbă” se corectează, nu se dublează. */
+  private created: { id: number; ring: string; name: string; color: string; text: string } | null = null;
 
   protected readonly wrongSex = (c: HistoryCard) => c.pigeon.sex != null && c.pigeon.sex !== this.sex();
 
@@ -128,22 +130,46 @@ export class PigeonPicker {
     this.result.set(null);
   }
 
-  clear() {
+  /**
+   * „Schimbă”: căsuța rămâne cu inelul de până acum, ca să corectezi doar cifra greșită (crescătorul o lua de la capăt).
+   * Dacă strămoșul tocmai fusese notat aici, revin și numele, culoarea, textul, iar notarea greșită se șterge, ca să nu
+   * rămână doi porumbei. Serverul nu șterge un porumbel care e deja părintele cuiva (după „Confirmă”): acela rămâne.
+   */
+  async clear() {
+    const sel = this.selected();
+    const mine = sel && this.created?.id === sel.id ? this.created : null;
     this.picked.emit(null);
+    this.ring = mine?.ring ?? sel?.ring?.raw ?? '';
+    if (mine) {
+      this.newName = mine.name;
+      this.newColor = mine.color;
+      this.newText = mine.text;
+      await this.discardCreated();
+    }
+    this.search();
+  }
+
+  /** Strămoșul notat aici și nefolosit (de ex. la „Renunță”) nu rămâne în cont. */
+  async discardCreated() {
+    const c = this.created;
+    this.created = null;
+    if (c) await this.api.delete(`/pigeons/${c.id}`).catch(() => undefined);
   }
 
   async addExternal() {
     this.busy.set(true);
     this.error.set('');
     try {
+      const typed = { ring: this.ring.trim(), name: this.newName, color: this.newColor, text: this.newText };
       const r = await this.api.post<{ pigeon: Pigeon }>('/pigeons', {
         kind: 'external',
-        ring: this.ring.trim(),
+        ring: typed.ring,
         sex: this.sex(),
-        name: this.newName || null,
-        colorText: this.newColor || null,
-        pedigreeText: this.newText || null,
+        name: typed.name || null,
+        colorText: typed.color || null,
+        pedigreeText: typed.text || null,
       });
+      this.created = { id: r.pigeon.id, ...typed };
       this.newName = this.newColor = this.newText = '';
       this.pick(r.pigeon);
     } catch (e) {

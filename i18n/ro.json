@@ -1154,8 +1154,21 @@
   },
   "arbore.aria": "Arborele genealogic; se poate derula în lateral",
   "arbore.dublu_clic": "Dublu clic: deschide fișa",
-  "arbore.adauga_tatal": "+ Adaugă tatăl",
-  "arbore.adauga_mama": "+ Adaugă mama",
+  "arbore.adauga_rol": {
+    "text": "+ Adaugă: {rol}",
+    "sens": "Butonul din căsuța goală a arborelui (fila Pedigree). {rol} = cine lipsește: „Tatăl”, „Tatăl tatălui”, „Străbunic · linia mamei”."
+  },
+  "arbore.adaugi_titlu": {
+    "text": "Adaugi: {rol}",
+    "sens": "Titlul ferestrei de adăugare a unui strămoș lipsă. {rol} = de ex. „Mama tatălui”."
+  },
+  "arbore.adaugi_tatal_lui": "Tatăl lui {inel}",
+  "arbore.adaugi_mama_lui": "Mama lui {inel}",
+  "arbore.adaugi_devine_tata": {
+    "text": "{ales} devine tatăl lui {inel}.",
+    "sens": "Ce se salvează: {ales} = inelul ales, {inel} = puiul lui."
+  },
+  "arbore.adaugi_devine_mama": "{ales} devine mama lui {inel}.",
   "arbore.apare_de": {
     "text": "apare de {count} ori.",
     "sens": "După inelul unui strămoș repetat în arbore."

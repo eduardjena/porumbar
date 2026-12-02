@@ -117,7 +117,7 @@ const NAV: NavItem[] = [
         @for (n of nav(); track n.path) {
           <a [routerLink]="n.path" [class.on]="isOn(n)" [attr.aria-current]="isOn(n) ? 'page' : null" [class.add]="n.icon === 'plus'" [attr.aria-label]="ariaOf(n)">
             <span class="ico"><app-icon [name]="n.icon" [size]="n.icon === 'plus' ? 30 : 28" />@if (badgeOf(n); as b) { <span class="badge" aria-hidden="true">{{ b }}</span> }</span>
-            <span class="lbl">{{ n.label | t }}</span>
+            <span class="lbl" [attr.data-l]="n.label | t">{{ n.label | t }}</span>
           </a>
         }
       </nav>
@@ -202,24 +202,32 @@ const NAV: NavItem[] = [
       .top-nav { display: none; }
       main { padding: 16px 16px 24px; }
       main.with-bottom { padding-bottom: calc(108px + env(safe-area-inset-bottom)); }
+      /* Coloanele după lungimea cuvântului (în maghiară și engleză unele sunt lungi), ca etichetele să nu se atingă. */
       .bottom-nav {
-        display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; position: fixed; bottom: 0; left: 0; right: 0; z-index: 10;
+        display: grid; grid-auto-flow: column; grid-auto-columns: auto; position: fixed; bottom: 0; left: 0; right: 0; z-index: 10;
         background: rgb(255 253 249 / 97%); border-top: 1px solid var(--border); backdrop-filter: saturate(1.4) blur(10px);
         padding: 0 0 env(safe-area-inset-bottom);
       }
       .bottom-nav a {
         display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
-        min-height: 72px; padding: 4px 0; min-width: 0; color: var(--muted); text-decoration: none; font-size: 0.8rem; font-weight: 500; white-space: nowrap;
+        min-height: 72px; padding: 4px 2px; min-width: 0; color: var(--muted); text-decoration: none; font-size: 0.8rem; font-weight: 500;
       }
+      /* Pe ecran îngust, „Family tree” trece pe două rânduri. Sub cuvânt stă ascuns același cuvânt îngroșat și mai mare,
+         ca fiecare coloană să aibă de la început lățimea lui de „ales”: meniul nu se mișcă de la o pagină la alta. */
+      .bottom-nav .lbl { display: flex; flex-direction: column; align-items: center; text-align: center; line-height: 1.1; word-break: keep-all; }
+      .bottom-nav .lbl::after { content: attr(data-l); font-weight: 800; font-size: 0.9rem; height: 0; visibility: hidden; overflow: hidden; }
       .bottom-nav .badge { top: -4px; right: 2px; min-width: 22px; height: 22px; font-size: 0.8rem; }
       .bottom-nav .ico { width: 52px; height: 40px; display: grid; place-items: center; }
       /* Și jos: doar litera (îngroșată, mai mare, neagră). */
       .bottom-nav a.on { color: var(--text); font-weight: 800; font-size: 0.9rem; }
       .bottom-nav a.add .ico { width: 52px; height: 40px; background: var(--accent); color: #fff; border-radius: 14px; }
       .bottom-nav a.add.on .ico { background: var(--accent-strong); }
-      /* Japoneza: „アカウント” e mai lat decât o șesime de ecran; coloane după text, cu aceeași mărime a literei. */
-      :host-context(html[lang="ja"]) .bottom-nav { grid-auto-columns: auto; }
-      :host-context(html[lang="ja"]) .bottom-nav a .ico { width: 44px; }
+    }
+    /* Telefon mic: literă puțin mai mică și iconițe mai înguste, ca șase cuvinte să încapă cu loc între ele. */
+    @media (max-width: 400px) {
+      .bottom-nav a { font-size: 0.75rem; }
+      .bottom-nav a.on, .bottom-nav .lbl::after { font-size: 0.82rem; }
+      .bottom-nav .ico, .bottom-nav a.add .ico { width: 44px; }
     }
   `,
 })

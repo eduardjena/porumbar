@@ -103,16 +103,18 @@ test('propozițiile din cutii au învelișul `.flow`', () => {
 });
 
 // Meniul de jos pe telefon, în japoneză: coloane după text, iconiță de 44px. Un semn japonez are lățimea literei (1em).
-test('meniul de jos: etichetele japoneze încap la 320px, cu literele de 14,4 / 16,2px', () => {
+// În toate limbile: coloane după cuvânt, fiecare cu lățimea cuvântului îngroșat (ascuns sub el), ca meniul să nu se
+// miște; sub 400px literă de 0,75 / 0,82rem și iconițe de 44px. Japoneza (un semn ≈ 1em) încape la 320px.
+test('meniul de jos: coloane după cuvânt în toate limbile; etichetele japoneze încap la 320px', () => {
   const app = fs.readFileSync(path.join(ROOT, 'web', 'src', 'app', 'app.ts'), 'utf8');
-  assert.match(app, /:host-context\(html\[lang="ja"\]\) \.bottom-nav \{ grid-auto-columns: auto; \}/);
-  assert.match(app, /:host-context\(html\[lang="ja"\]\) \.bottom-nav a \.ico \{ width: 44px; \}/);
+  assert.match(app, /\.bottom-nav \{\s*display: grid; grid-auto-flow: column; grid-auto-columns: auto;/);
+  assert.match(app, /\.bottom-nav \.lbl::after \{ content: attr\(data-l\); font-weight: 800;/);
+  assert.match(app, /\[attr\.data-l\]="n\.label \| t"/);
+  assert.match(app, /@media \(max-width: 400px\) \{[^}]*font-size: 0\.75rem;[^}]*\}\s*\.bottom-nav a\.on, \.bottom-nav \.lbl::after \{ font-size: 0\.82rem; \}\s*\.bottom-nav \.ico, \.bottom-nav a\.add \.ico \{ width: 44px; \}/);
   const ja = JSON.parse(fs.readFileSync(path.join(ROOT, 'i18n', 'ja.json'), 'utf8'));
   const labels = ['panou', 'arbore', 'perechi', 'adauga', 'vanzari', 'cont'].map((k) => [...ja[`meniu.${k}`]].length);
-  for (let on = 0; on < labels.length; on++) {
-    const total = labels.reduce((sum, n, i) => sum + Math.max(44, n * 18 * (i === on ? 0.9 : 0.8)), 0);
-    assert.ok(total <= 320, `${total}px cu butonul ${on} aprins`);
-  }
+  const total = labels.reduce((sum, n) => sum + Math.max(44, n * 18 * 0.82) + 4, 0);
+  assert.ok(total <= 320, `${total}px`);
 });
 
 // Eticheta pentru cititoarele de ecran a codului QR vine din i18n, nu din româna scrisă în cod.

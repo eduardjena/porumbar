@@ -414,13 +414,9 @@
   "parola_noua.salveaza": "Jelszó mentése",
   "cont.titlu": "A fiókom",
   "cont.abonament": "Előfizetés",
-  "cont.activ": "Aktív",
-  "cont.expirat": "Lejárt",
-  "cont.de_pe": ": ",
-  "cont.pana_pe": " – ",
   "cont.zile_ramase": {
-    "one": "(még {count} nap)",
-    "other": "(még {count} nap)"
+    "one": "(még {count} nap van hátra)",
+    "other": "(még {count} nap van hátra)"
   },
   "cont.neactivat": "A fiókod még nincs aktiválva. Az aktiválásig csak megnézheted a galambjaidat.",
   "cont.plata_contact": "Fizetés, aktiválás és egyenleg: {contact}",
@@ -1199,7 +1195,6 @@
   "eroare.lipsa_concurs": "Hiányoznak a verseny adatai.",
   "eroare.citire_epuizate": "Felhasználtad az előfizetésedben idénre járó mind a(z) {numar} beolvasást. Kitöltheted a mezőket kézzel (a már meglévő gyűrűszámok maguktól kitöltődnek), vagy kérj további beolvasásokat attól, akitől a programot kaptad.",
   "cont.citiri": "Az előfizetésben foglalt fényképes beolvasások:",
-  "cont.citiri_explicatie": "(évente {numar}, naponta legfeljebb 20)",
   "cititor.citiri": "Beolvasások az előfizetésből:",
   "cititor.citiri_din": "{folosite} / {total}",
   "cititor.fara_citiri": "Felhasználtad az előfizetésedben idénre járó mind a(z) {numar} beolvasást. Töltsd ki kézzel a mezőket (a már meglévő gyűrűszámok maguktól kitöltődnek), vagy kérj további beolvasásokat attól, akitől a programot kaptad.",
@@ -1212,7 +1207,6 @@
     "other": "{count} gyűrűszám nem lett egyértelmű: mentés előtt ellenőrizd a mezőkben."
   },
   "eroare.citire_primele_zile": "Az előfizetés első {zile} napjában {numar} fényképet olvashatsz be; {data} naptól az összes beolvasásod elérhető. Addig töltsd ki kézzel a mezőket (a már meglévő gyűrűszámok maguktól kitöltődnek), vagy kérj további beolvasásokat attól, akitől a programot kaptad.",
-  "cont.citiri_inceput": "Az előfizetés első 14 napjában 3 beolvasásod van; mind a(z) {total} {data} naptól elérhető.",
   "cititor.fara_citiri_inceput": "Az előfizetés első 14 napjában {numar} fényképet olvashatsz be; {data} naptól az összes beolvasásod elérhető. Addig töltsd ki kézzel a mezőket (a már meglévő gyűrűszámok maguktól kitöltődnek).",
   "cititor.cere_contact": "Ha most többre van szükséged: {contact}.",
   "cititor.atentie": "Ha a fénykép rossz minőségű, a kézírás nehezen olvasható vagy a lapon hibák vannak, a beolvasás hibás lehet, és az eredmény eltérhet a várttól. Ez normális. Ilyenkor használd a QR-kód beolvasását vagy a kézi kitöltést.",
@@ -1718,6 +1712,11 @@
   "plata.spre_panou": "Vissza a Főoldalra",
   "titlu.plata": "Fizetés · Pigeonrama",
   "cont.plata_online": "Bankkártyával fizetsz, a Polar oldalán (a Pigeonrama hivatalos értékesítője). A nyugtát és a számlát e-mailben kapod. Az előfizetés nem újul meg magától.",
+  "cont.abonament_activ": "Az előfizetésed {de} és {pana} között aktív",
+  "cont.abonament_expirat": "Az előfizetésed {de} és {pana} között volt aktív.",
+  "cont.citiri_primele": "az első 14 napban (amíg elállhatsz az előfizetéstől): {folosite}/{total}",
+  "cont.citiri_dupa": "az első 14 nap után: {folosite}/{total} (naponta legfeljebb 20)",
+  "cont.citiri_proba": "a 30 napos próbaidő alatt: {folosite}/{total}",
   "proba.alege_titlu": "Ezt a galambot választod a próbaidő származási lapjához?",
   "proba.alege_titlu_inel": "Ezt a galambot ({inel}) választod a próbaidő származási lapjához?",
   "proba.alege_rand1": "A 30 napos próbaidő alatt egyetlen galamb származási lapját nyomtathatod ki (PDF-ben is), és teheted rá a QR-kódot.",

@@ -552,24 +552,11 @@
   "parola_noua.salveaza": "Salvează parola",
   "cont.titlu": "Contul meu",
   "cont.abonament": "Abonament",
-  "cont.activ": {
-    "text": "Activ",
-    "sens": "Starea abonamentului; urmează „: de pe <data> până pe <data>”."
-  },
-  "cont.expirat": "Expirat",
-  "cont.de_pe": {
-    "text": ": de pe ",
-    "sens": "Între stare și data de început (cu spațiile din jur)."
-  },
-  "cont.pana_pe": {
-    "text": " până pe ",
-    "sens": "Între data de început și cea de sfârșit (cu spațiile din jur)."
-  },
   "cont.zile_ramase": {
-    "one": "(mai sunt {count} zile)",
-    "few": "(mai sunt {count} zile)",
-    "other": "(mai sunt {count} zile)",
-    "sens": "Câte zile mai are abonamentul."
+    "one": "(a mai rămas {count} zi)",
+    "few": "(au mai rămas {count} zile)",
+    "other": "(au mai rămas {count} de zile)",
+    "sens": "Câte zile mai are abonamentul sau proba."
   },
   "cont.neactivat": "Contul nu este activ încă. Până la activare poți doar să vezi porumbeii.",
   "cont.plata_contact": "Plată, activare și credit: {contact}",
@@ -1799,10 +1786,6 @@
     "text": "Citiri din poze incluse în abonament:",
     "sens": "Urmează „37 din 200” (îngroșat)."
   },
-  "cont.citiri_explicatie": {
-    "text": "({numar} pe an, cel mult 20 pe zi)",
-    "sens": "Câte citiri din poze intră în abonament pe an (implicit 100)."
-  },
   "cititor.citiri": "Citiri din abonament:",
   "cititor.citiri_din": {
     "text": "{folosite} din {total}",
@@ -1831,10 +1814,6 @@
   "eroare.citire_primele_zile": {
     "text": "În primele {zile} zile de abonament poți face {numar} citiri din poze; de pe {data} le ai pe toate. Până atunci completează căsuțele de mână (inelele pe care le ai deja se completează singure) sau cere citiri în plus de la cel de la care ai primit programul.",
     "sens": "Limita din primele 14 zile de abonament (cât ține dreptul de retragere) e atinsă; {data} = ziua de la care are toate citirile pe an."
-  },
-  "cont.citiri_inceput": {
-    "text": "În primele 14 zile de abonament ai 3 citiri; pe toate cele {total} le ai de pe {data}.",
-    "sens": "Sub contorul de citiri, cât ține dreptul de retragere (primele 14 zile)."
   },
   "cititor.fara_citiri_inceput": {
     "text": "În primele 14 zile de abonament poți face {numar} citiri din poze; de pe {data} le ai pe toate. Până atunci completează căsuțele de mână (inelele pe care le ai deja se completează singure).",
@@ -3311,6 +3290,26 @@
   "plata.spre_panou": "Spre Panou",
   "titlu.plata": "Plata · Pigeonrama",
   "cont.plata_online": "Plătești cu cardul, pe pagina Polar (vânzătorul autorizat al Pigeonrama). Chitanța și factura vin pe email. Abonamentul nu se reînnoiește singur.",
+  "cont.abonament_activ": {
+    "text": "Abonamentul tău este activ de pe {de} până pe {pana}",
+    "sens": "Cont → Abonament, cu abonament plătit. {de}, {pana} = datele."
+  },
+  "cont.abonament_expirat": {
+    "text": "Abonamentul tău a fost activ de pe {de} până pe {pana}.",
+    "sens": "Cont → Abonament, abonamentul a expirat."
+  },
+  "cont.citiri_primele": {
+    "text": "în primele 14 zile (perioada în care poți renunța la abonament): {folosite}/{total}",
+    "sens": "Rând din lista citirilor din poze; {folosite}/{total} = câte a folosit din câte are."
+  },
+  "cont.citiri_dupa": {
+    "text": "după primele 14 zile: {folosite}/{total} (se aplică limita de 20 pe zi)",
+    "sens": "Rând din lista citirilor din poze, pentru restul anului de abonament."
+  },
+  "cont.citiri_proba": {
+    "text": "în proba de 30 de zile: {folosite}/{total}",
+    "sens": "Rând din lista citirilor din poze, în probă."
+  },
   "proba.alege_titlu": "Alegi acest porumbel pentru pedigree-ul din probă?",
   "proba.alege_titlu_inel": {
     "text": "Alegi porumbelul {inel} pentru pedigree-ul din probă?",

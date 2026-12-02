@@ -253,9 +253,8 @@ export class App {
       ['/panou', 'panou.sub_porumbei', 'panou', path === '/panou'],
       ['/porumbar', 'vedere.lista', 'lista', path === '/porumbar'],
       ['/concursuri', 'panou.rezultate_concurs', 'cupa', path.startsWith('/concursuri')],
-      // Excelul e una din cele patru căi de la „Importă pedigree” (nu mai are punct separat în submeniu).
-      ['/porumbei/pedigree', 'panou.importa_pedigree', 'fisa', path.startsWith('/porumbei/pedigree') || path === '/porumbei/excel'],
-      ['/scaneaza', 'panou.scaneaza_qr', 'qr', path === '/scaneaza'],
+      // Excelul și scanarea codului QR sunt două din cele patru căi de la „Importă pedigree” (fără puncte separate în submeniu).
+      ['/porumbei/pedigree', 'panou.importa_pedigree', 'fisa', path.startsWith('/porumbei/pedigree') || path === '/porumbei/excel' || path === '/scaneaza'],
       ['/tratamente', 'meniu.tratamente', 'tratament', path === '/tratamente' || path.startsWith('/tratamente/')],
     ];
     if (panou.some(([, , , on]) => on)) return { items: panou.map(([link, label, icon, on]) => ({ link: [link], label, icon, on })) };

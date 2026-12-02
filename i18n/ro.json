@@ -736,7 +736,6 @@
   "panou.tipareste_fisele_aria": "Tipărește fișele porumbeilor care se văd acum, câte una pe pagină",
   "panou.prea_multe_fise": "Sunt {count} de porumbei; tipărește cel mult {max} deodată – pune un filtru (de exemplu anul).",
   "panou.importa_pedigree": "Importă pedigree",
-  "panou.scaneaza_qr": "Scanează cod QR",
   "panou.gol_titlu": "Porumbarul e gol deocamdată",
   "panou.gol_text": "Adaugă primul porumbel. Durează un minut.",
   "panou.adauga_primul": "Adaugă primul porumbel",

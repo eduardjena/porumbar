@@ -531,7 +531,6 @@
   "panou.tipareste_fisele_aria": "A most látható galambok lapjainak nyomtatása, oldalanként egy",
   "panou.prea_multe_fise": "{count} galamb van; egyszerre legfeljebb {max} nyomtatható – szűrj (például évre).",
   "panou.importa_pedigree": "Származási lap importálása",
-  "panou.scaneaza_qr": "QR-kód beolvasása",
   "panou.gol_titlu": "A dúc egyelőre üres",
   "panou.gol_text": "Add hozzá az első galambot. Egy percig tart.",
   "panou.adauga_primul": "Az első galamb hozzáadása",

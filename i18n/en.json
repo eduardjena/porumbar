@@ -516,7 +516,6 @@
   "panou.tipareste_fisele_aria": "Print the sheets of the pigeons shown now, one per page",
   "panou.prea_multe_fise": "There are {count} pigeons; you can print at most {max} at a time – add a filter (for example the year).",
   "panou.importa_pedigree": "Import pedigree",
-  "panou.scaneaza_qr": "Scan QR code",
   "panou.gol_titlu": "Your loft is empty for now",
   "panou.gol_text": "Add your first pigeon. It only takes a minute.",
   "panou.adauga_primul": "Add your first pigeon",

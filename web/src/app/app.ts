@@ -253,8 +253,8 @@ export class App {
       ['/panou', 'panou.sub_porumbei', 'panou', path === '/panou'],
       ['/porumbar', 'vedere.lista', 'lista', path === '/porumbar'],
       ['/concursuri', 'panou.rezultate_concurs', 'cupa', path.startsWith('/concursuri')],
-      ['/porumbei/pedigree', 'panou.importa_pedigree', 'fisa', path === '/porumbei/pedigree'],
-      ['/porumbei/excel', 'panou.din_excel', 'tabel', path === '/porumbei/excel'],
+      // Excelul e una din cele patru căi de la „Importă pedigree” (nu mai are punct separat în submeniu).
+      ['/porumbei/pedigree', 'panou.importa_pedigree', 'fisa', path.startsWith('/porumbei/pedigree') || path === '/porumbei/excel'],
       ['/scaneaza', 'panou.scaneaza_qr', 'qr', path === '/scaneaza'],
       ['/tratamente', 'meniu.tratamente', 'tratament', path === '/tratamente' || path.startsWith('/tratamente/')],
     ];

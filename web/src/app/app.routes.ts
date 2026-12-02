@@ -16,6 +16,8 @@ export const routes: Routes = [
       { path: 'panou', canActivate: [sellerHomeGuard], title: title('titlu.panou'), loadComponent: () => import('./pages/panou/panou') },
       { path: 'porumbar', title: title('titlu.porumbar'), loadComponent: () => import('./pages/porumbar/porumbar') },
       { path: 'porumbei/pedigree', title: title('titlu.pedigree_hartie'), loadComponent: () => import('./pages/pedigree-hartie/pedigree-hartie') },
+      { path: 'porumbei/pedigree/poza', title: title('titlu.pedigree_hartie'), data: { mod: 'poza' }, loadComponent: () => import('./pages/pedigree-hartie/pedigree-hartie') },
+      { path: 'porumbei/pedigree/manual', title: title('titlu.pedigree_hartie'), data: { mod: 'manual' }, loadComponent: () => import('./pages/pedigree-hartie/pedigree-hartie') },
       // „Adu porumbeii din Excel” (tabel lipit sau fișier); authGuard vine de la cadru.
       { path: 'porumbei/excel', canActivate: [authGuard], title: title('titlu.excel'), loadComponent: () => import('./pages/import-excel/import-excel') },
       { path: 'scaneaza', title: title('titlu.scaneaza'), loadComponent: () => import('./pages/scaneaza/scaneaza') },

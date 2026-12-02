@@ -18,6 +18,8 @@ const yes = (v: boolean | undefined) => t(v ? 'text.da' : 'text.nu');
   styles: `
     .subs { margin-bottom: 20px; } .subs h2 { margin: 0; } .subs p { margin: 0; }
     .reads ul { margin: 4px 0 0; padding-left: 22px; } .reads li { margin: 2px 0; }
+    /* Notificări: casetele una sub alta, cu aer între ele. */
+    .notif { gap: 16px; } .notif h2 { margin: 0; }
     .h { margin: 0; }
     .sheet { display: flex; flex-direction: column; padding: 12px 14px; border: 1px dashed var(--border); border-radius: 12px; background: #fff; color: #263343; line-height: 1.35; }
     .sheet strong { font-size: 1.2rem; }
@@ -150,6 +152,7 @@ const yes = (v: boolean | undefined) => t(v ? 'text.da' : 'text.nu');
     }
 
     @if (section() === 'amintiri') {
+    <div class="stack notif">
       <h2>{{ 'amintiri.titlu' | t }}</h2>
       <app-install-app />
       @if (pushState() !== 'nokeys') {
@@ -191,6 +194,7 @@ const yes = (v: boolean | undefined) => t(v ? 'text.da' : 'text.nu');
         @if (emailError()) { <div class="error" role="alert">{{ emailError() }}</div> }
       </div>
       }
+    </div>
     }
 
     @if (section() === 'iesire') {

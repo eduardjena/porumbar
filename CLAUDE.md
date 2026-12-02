@@ -153,7 +153,7 @@ src/            serverul (Node 24, ESM, Express 5, PostgreSQL prin `pg`)
 web/            interfața: Angular 22, componente standalone, semnale, zoneless; build în web/dist (îl servește Express)
   src/app/core/   api (interceptor, errorMessage), auth, catalog, i18n, confirm, share-pdf, models
   src/app/app.ts  meniul mare (sus pe calculator, jos pe telefon) și, sub el, banda de submeniuri (macheta A, 2026-11-19):
-                  Panou → Grilă / Listă / Rezultate concurs / Importă pedigree (patru casete: din poză / PDF → /porumbei/pedigree/poza, cod QR → /scaneaza, Excel → /porumbei/excel, de mână → /porumbei/pedigree/manual) / Scanează / Tratamente; fișa porumbelului → filele
+                  Panou → Grilă / Listă / Rezultate concurs / Importă pedigree (patru casete: din poză / PDF → /porumbei/pedigree/poza, cod QR → /scaneaza, Excel → /porumbei/excel, de mână → /porumbei/pedigree/manual) / Tratamente; fișa porumbelului → filele
                   ei (?fila=) / Vezi în arbore; Arbore → vederile (?vedere=); Perechi → Perechile sezonului /
                   Pereche nouă / Inelele mele, Vânzări → Cumpărați / Vânduți, Cont → Abonament / Datele de pe
                   fișă / Ce apare pe fișă / Codul de crescător / Limba / Ieșire și ștergere (toate ?sec=). Fiecare submeniu

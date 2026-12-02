@@ -403,7 +403,6 @@
   "panou.tipareste_fisele_aria": "いま表示している鳩の血統書を、1羽ごとに1ページで印刷します",
   "panou.prea_multe_fise": "{count}羽の鳩が表示されています。一度に印刷できるのは{max}羽までです。フィルター（たとえば年）で絞り込んでください。",
   "panou.importa_pedigree": "血統書を取り込む",
-  "panou.scaneaza_qr": "QRコードを読み取る",
   "panou.gol_titlu": "鳩舎はまだ空です",
   "panou.gol_text": "最初の鳩を追加しましょう。1分ほどでできます。",
   "panou.adauga_primul": "最初の鳩を追加",

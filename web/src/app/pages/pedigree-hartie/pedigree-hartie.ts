@@ -114,8 +114,10 @@ function forgetOldDraft() {
       } @else {
         @if (mod() === 'poza') { <app-cititor-poza (read)="fillFromReading($event)" /> }
 
+        <!-- La „din poză”, căsuțele apar abia după citire, ca să verifici și să corectezi; de mână e caseta a patra. -->
+        @if (mod() === 'manual' || readDone()) {
         <section class="card top-fields">
-          <h2>{{ (mod() === 'poza' ? 'hartie.sau_de_mana' : 'hartie.card_manual') | t }}</h2>
+          <h2>{{ (mod() === 'poza' ? 'hartie.verifica_citirea' : 'hartie.card_manual') | t }}</h2>
           <fieldset class="kind">
             <!-- Pentru cititoarele de ecran; pe ecran titlul de mai sus și textul butoanelor spun destul. -->
             <legend class="vh">{{ 'hartie.porumbelul_este' | t }}</legend>
@@ -170,6 +172,7 @@ function forgetOldDraft() {
           </button>
           <button type="button" class="link" (click)="clearAll()">{{ 'hartie.goleste_tot' | t }}</button>
         </div>
+        }
       }
       }
     </div>
@@ -252,6 +255,8 @@ export default class PedigreeHartie {
 
   /** Din rută: '' = alegerea (patru casete), 'poza' = citirea din poză / PDF și căsuțele, 'manual' = doar căsuțele. */
   readonly mod = input<'' | 'poza' | 'manual'>('');
+  /** La „din poză”: căsuțele se arată după ce s-a citit un pedigree (pentru verificare). */
+  readonly readDone = signal(false);
   readonly d = signal<Draft>(emptyDraft());
   readonly hints = signal<Record<number, Hint>>({});
   readonly openGen = signal<Record<number, boolean>>({});
@@ -406,6 +411,7 @@ export default class PedigreeHartie {
       put(n.mother, 2 * i + 1);
     };
     put(root, 1);
+    this.readDone.set(true);
     const sex = this.d().sex || (root.sex === 'M' || root.sex === 'F' ? root.sex : '');
     this.d.set({ ...this.d(), sex, slots });
     this.hints.set({});
@@ -463,6 +469,7 @@ export default class PedigreeHartie {
   }
 
   startOver() {
+    this.readDone.set(false);
     this.result.set(null);
     this.hints.set({});
     this.d.set(emptyDraft());

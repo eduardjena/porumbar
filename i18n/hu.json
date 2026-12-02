@@ -1199,7 +1199,6 @@
   "cititor.fara_citiri": "Felhasználtad az előfizetésedben idénre járó mind a(z) {numar} beolvasást. Töltsd ki kézzel a mezőket (a már meglévő gyűrűszámok maguktól kitöltődnek), vagy kérj további beolvasásokat attól, akitől a programot kaptad.",
   "cititor.fara_citiri_contact": "Felhasználtad az előfizetésedben idénre járó mind a(z) {numar} beolvasást. Töltsd ki kézzel a mezőket (a már meglévő gyűrűszámok maguktól kitöltődnek), vagy kérj további beolvasásokat: {contact}.",
   "eroare.inel_hu_asociatie": "A magyar gyűrűknél írd be a szervezet számát is, ahogy a gyűrűn áll: HU-2023-29-14530.",
-  "hartie.sau_de_mana": "Vagy add meg kézzel az összes adatot",
   "eroare.citire_plafon": "Felhasználtad az előfizetésedben idénre járó fényképes beolvasásokat. Kitöltheted a mezőket kézzel (a már meglévő gyűrűszámok maguktól kitöltődnek), vagy kérj további beolvasásokat attól, akitől a programot kaptad.",
   "cititor.neclar": {
     "one": "{count} gyűrűszám nem lett egyértelmű: mentés előtt ellenőrizd a mezőkben.",
@@ -1725,6 +1724,7 @@
   "hartie.card_manual": "Származási lap kézzel",
   "hartie.card_manual_text": "Kitöltöd a mezőket, nemzedékről nemzedékre.",
   "hartie.alte_variante": "Más lehetőségek",
+  "hartie.verifica_citirea": "Ellenőrizd a beolvasott adatokat, és javítsd ki mentés előtt",
   "proba.alege_titlu": "Ezt a galambot választod a próbaidő származási lapjához?",
   "proba.alege_titlu_inel": "Ezt a galambot ({inel}) választod a próbaidő származási lapjához?",
   "proba.alege_rand1": "A 30 napos próbaidő alatt egyetlen galamb származási lapját nyomtathatod ki (PDF-ben is), és teheted rá a QR-kódot.",

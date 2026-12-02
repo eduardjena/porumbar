@@ -1796,10 +1796,6 @@
     "text": "La inelele ungurești scrie și numărul asociației, ca pe inel: HU-2023-29-14530.",
     "sens": "Inel maghiar scris fără numărul organizatorului regional (cele două cifre după an)."
   },
-  "hartie.sau_de_mana": {
-    "text": "Sau introdu toate datele de mână",
-    "sens": "Titlul celei de-a doua variante de la „Importă pedigree” (după citirea din poză)."
-  },
   "eroare.citire_plafon": {
     "text": "Ai folosit toate citirile din poze incluse în abonament pentru anul acesta. Poți completa căsuțele de mână (inelele pe care le ai deja se completează singure) sau ceri citiri în plus de la cel de la care ai primit programul.",
     "sens": "Plafonul de bani pe an (implicit 3 $) e atins; omului nu i se spune de bani, doar că s-au terminat citirile."
@@ -3315,6 +3311,10 @@
   "hartie.card_manual": "Scrie pedigree-ul de mână",
   "hartie.card_manual_text": "Completezi căsuțele, generație cu generație.",
   "hartie.alte_variante": "Alte variante",
+  "hartie.verifica_citirea": {
+    "text": "Verifică ce s-a citit și corectează înainte să salvezi",
+    "sens": "Titlul căsuțelor de sub citirea din poză, după citire."
+  },
   "proba.alege_titlu": "Alegi acest porumbel pentru pedigree-ul din probă?",
   "proba.alege_titlu_inel": {
     "text": "Alegi porumbelul {inel} pentru pedigree-ul din probă?",

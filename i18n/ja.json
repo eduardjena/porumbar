@@ -1229,7 +1229,6 @@
   "hartie.golesti_text": "ここに入力した内容は消えます。",
   "hartie.golesti_da": "はい、消去する",
   "tiparire.limba_fisei": "血統書の言語",
-  "hartie.sau_de_mana": "または、すべて手で入力する",
   "toate.numar": {
     "one": "レース結果{count}件",
     "other": "レース結果{count}件"
@@ -1731,6 +1730,7 @@
   "hartie.card_manual": "手入力で血統書を作る",
   "hartie.card_manual_text": "世代ごとにマスを埋めていきます。",
   "hartie.alte_variante": "ほかの方法",
+  "hartie.verifica_citirea": "読み取った内容を確認し、保存する前に直してください",
   "proba.alege_titlu": "この鳩をお試し期間の血統書に選びますか？",
   "proba.alege_titlu_inel": "{inel}の鳩をお試し期間の血統書に選びますか？",
   "proba.alege_rand1": "30日間のお試し期間中は、1羽の鳩だけ血統書の印刷（PDFも）とQRコードの追加ができます。",

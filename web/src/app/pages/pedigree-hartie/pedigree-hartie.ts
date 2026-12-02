@@ -1,4 +1,4 @@
-import { Component, DestroyRef, ElementRef, computed, effect, inject, signal, viewChild } from '@angular/core';
+import { Component, DestroyRef, ElementRef, computed, effect, inject, input, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { Api, errorMessage } from '../../core/api';
@@ -68,6 +68,33 @@ function forgetOldDraft() {
     <!-- În cadrul Panoului: titlul și explicația („hartie.intro”) le pune cadrul; totul stă în lățimea site-ului. -->
     <div class="wide">
 
+      <!-- Fără mod: alegerea, patru casete (din poză / PDF, cod QR, Excel, de mână), fiecare spre pagina ei. -->
+      @if (!mod()) {
+        <p class="lead">{{ 'hartie.alege' | t }}</p>
+        <div class="choices">
+          <a class="choice" routerLink="/porumbei/pedigree/poza">
+            <span class="ic"><app-icon name="poze" [size]="40" /></span>
+            <strong>{{ 'hartie.card_poza' | t }}</strong>
+            <span class="muted">{{ 'hartie.card_poza_text' | t }}</span>
+          </a>
+          <a class="choice" routerLink="/scaneaza">
+            <span class="ic"><app-icon name="qr" [size]="40" /></span>
+            <strong>{{ 'hartie.card_qr' | t }}</strong>
+            <span class="muted">{{ 'hartie.card_qr_text' | t }}</span>
+          </a>
+          <a class="choice" routerLink="/porumbei/excel">
+            <span class="ic"><app-icon name="tabel" [size]="40" /></span>
+            <strong>{{ 'hartie.card_excel' | t }}</strong>
+            <span class="muted">{{ 'hartie.card_excel_text' | t }}</span>
+          </a>
+          <a class="choice" routerLink="/porumbei/pedigree/manual">
+            <span class="ic"><app-icon name="editeaza" [size]="40" /></span>
+            <strong>{{ 'hartie.card_manual' | t }}</strong>
+            <span class="muted">{{ 'hartie.card_manual_text' | t }}</span>
+          </a>
+        </div>
+      } @else {
+      <a class="back" routerLink="/porumbei/pedigree"><app-icon name="inapoi" />{{ 'hartie.alte_variante' | t }}</a>
       @if (result(); as r) {
         <section class="card done" role="status">
           <h2><app-icon name="bifa" />{{ 'hartie.e_in_program' | t }}</h2>
@@ -85,10 +112,10 @@ function forgetOldDraft() {
           </div>
         </section>
       } @else {
-        <app-cititor-poza (read)="fillFromReading($event)" />
+        @if (mod() === 'poza') { <app-cititor-poza (read)="fillFromReading($event)" /> }
 
         <section class="card top-fields">
-          <h2>{{ 'hartie.sau_de_mana' | t }}</h2>
+          <h2>{{ (mod() === 'poza' ? 'hartie.sau_de_mana' : 'hartie.card_manual') | t }}</h2>
           <fieldset class="kind">
             <!-- Pentru cititoarele de ecran; pe ecran titlul de mai sus și textul butoanelor spun destul. -->
             <legend class="vh">{{ 'hartie.porumbelul_este' | t }}</legend>
@@ -144,9 +171,23 @@ function forgetOldDraft() {
           <button type="button" class="link" (click)="clearAll()">{{ 'hartie.goleste_tot' | t }}</button>
         </div>
       }
+      }
     </div>
   `,
   styles: `
+    /* Alegerea: patru casete înalte, una lângă alta; pe telefon câte două pe rând. */
+    .lead { margin: 0 0 14px; font-size: 1.05rem; }
+    .choices { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+    @media (max-width: 760px) { .choices { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } }
+    .choice { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 12px; min-height: 260px;
+      padding: 24px 14px; border: 1.5px solid var(--border-strong); border-radius: var(--radius); background: var(--surface);
+      color: var(--text); text-decoration: none; box-shadow: var(--shadow); transition: border-color .15s, transform .15s; }
+    @media (max-width: 760px) { .choice { min-height: 220px; padding: 18px 10px; } }
+    .choice:hover, .choice:focus-visible { border-color: var(--accent); transform: translateY(-2px); }
+    .choice strong { font-size: 1.1rem; }
+    .choice .muted { font-size: .92rem; }
+    .choice .ic { display: grid; place-items: center; width: 72px; height: 72px; border-radius: 50%; background: var(--surface-2); color: var(--accent); }
+    .back { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 12px; font-weight: 600; }
     .wide { width: 100%; }
     .top-fields { display: flex; flex-wrap: wrap; gap: 12px 32px; align-items: flex-end; margin: 12px 0; }
     .kind { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 6px 24px; }
@@ -209,6 +250,8 @@ export default class PedigreeHartie {
   protected readonly genName = generationName;
   protected readonly role = (i: number) => roleName(pathOf(i));
 
+  /** Din rută: '' = alegerea (patru casete), 'poza' = citirea din poză / PDF și căsuțele, 'manual' = doar căsuțele. */
+  readonly mod = input<'' | 'poza' | 'manual'>('');
   readonly d = signal<Draft>(emptyDraft());
   readonly hints = signal<Record<number, Hint>>({});
   readonly openGen = signal<Record<number, boolean>>({});

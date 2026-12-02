@@ -2800,10 +2800,6 @@
     "text": "Adu porumbeii din Excel · Pigeonrama",
     "sens": "Titlul ferestrei pe pagina de import din Excel."
   },
-  "panou.din_excel": {
-    "text": "Adu porumbeii din Excel",
-    "sens": "Submeniul Panoului, după „Importă pedigree”: pagina care aduce porumbeii dintr-un tabel Excel."
-  },
   "excel.intro": {
     "text": "Ai porumbeii într-un tabel Excel sau în alt program? Adu-i aici pe toți odată. Inelele pe care le ai deja nu se dublează, iar arborele se leagă singur după tată și mamă.",
     "sens": "Rândul de sub titlul Panoului pe pagina „Adu porumbeii din Excel”."
@@ -3310,6 +3306,16 @@
     "text": "în proba de 30 de zile: {folosite}/{total}",
     "sens": "Rând din lista citirilor din poze, în probă."
   },
+  "hartie.alege": "De unde aduci pedigree-ul?",
+  "hartie.card_poza": "Dintr-o poză sau un PDF",
+  "hartie.card_poza_text": "Faci o poză foii sau încarci un PDF. Programul citește inelele și numele, tu verifici.",
+  "hartie.card_qr": "Scanează un cod QR",
+  "hartie.card_qr_text": "De pe pedigree-ul tipărit de alt crescător cu Pigeonrama: îl preiei cu toți strămoșii.",
+  "hartie.card_excel": "Dintr-un Excel",
+  "hartie.card_excel_text": "Lista porumbeilor tăi, cu tatăl și mama: se leagă singuri în pedigree-uri.",
+  "hartie.card_manual": "Scrie pedigree-ul de mână",
+  "hartie.card_manual_text": "Completezi căsuțele, generație cu generație.",
+  "hartie.alte_variante": "Alte variante",
   "proba.alege_titlu": "Alegi acest porumbel pentru pedigree-ul din probă?",
   "proba.alege_titlu_inel": {
     "text": "Alegi porumbelul {inel} pentru pedigree-ul din probă?",

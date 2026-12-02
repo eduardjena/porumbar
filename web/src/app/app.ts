@@ -299,7 +299,8 @@ export class App {
       const admin = !!this.auth.account()?.isAdmin;
       const all: [string, string, IconName][] = [
         ...(admin ? [] : [['abonament', 'cont.abonament', 'bifa'] as [string, string, IconName]]),
-        ['fisa', 'cont.date_fisa', 'fisa'],
+        // Datele de pe fișă le schimbă doar vânzătorul: crescătorul le vede sus, la „Ce apare pe fișă”.
+        ...(admin ? [['fisa', 'cont.date_fisa', 'fisa'] as [string, string, IconName]] : []),
         ['apare', 'cont.sub_apare', 'editeaza'],
         ['cod', 'cont.sub_cod', 'cupa'],
         ['limba', 'cont.limba', 'lista'],

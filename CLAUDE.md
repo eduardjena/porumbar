@@ -1,7 +1,7 @@
 # Pigeonrama (Porumbar): harta proiectului și regulile
 
 Evidența porumbeilor voiajori pentru columbofili: fișa porumbelului, pedigree pe 5 generații (tipărit A4, PDF, link public
-și cod QR), arbore / rețea de rude / consangvinizare, perechi și pui, rezultate, vânzare prin copie, citirea pedigree-ului
+și cod QR), arbore (carduri, evantai, linii de sânge) / rude / consangvinizare, perechi și pui, rezultate, vânzare prin copie, citirea pedigree-ului
 din poză. Pentru cine și cum trebuie să arate: `PRODUCT.md`. Cum se pornește local: `README.md`.
 
 **Acest fișier se ține la zi** la fiecare schimbare de structură, regulă sau legătură (o funcție nouă, o limbă nouă, o
@@ -160,7 +160,7 @@ web/            interfața: Angular 22, componente standalone, semnale, zoneless
                   are adresa lui. Banda pornește sub butonul părinte din meniul mare; dacă nu încape, butoanele se fac mai
                   mici și rândul se trage spre stânga (alignBand). Meniul mare stă la mijlocul spațiului dintre siglă și
                   margine; evidențierea e doar din font (îngroșat, mai mare, negru); fără „Înapoi” și fără „Ieși” în bare.
-  src/app/pages/  panou, porumbar, porumbel, porumbel-form, retea (arbore, evantai, linii, rețea), perechi, vanzari,
+  src/app/pages/  panou, porumbar, porumbel, porumbel-form, retea (arbore: carduri, evantai, linii de sânge; vederea „Rețea” scoasă în 2026-12, endpoint-ul /api/network a rămas), perechi, vanzari,
                   (Arbore → Carduri: pe lățimea sitului, porumbelul în stânga și strămoșii spre dreapta, fișa celui ales
                   sub arbore; Importă pedigree: linii de descendență albastre spre tată, roz spre mamă, ca în Carduri)
                   (Grilă /panou, Listă /porumbar, Importă pedigree /porumbei/pedigree, Rezultate concurs /concursuri și Scanează

@@ -42,7 +42,7 @@ function writeDraft(id: string | undefined, d: Draft | null) {
   template: `
     <app-breadcrumbs [items]="crumbs()" />
     <h1>{{ (id() ? 'form.titlu_editeaza' : 'porumbel.nou') | t }}</h1>
-    <!-- Porumbel nou: două casete cu contur punctat. 1 = cele patru căi de a aduce un pedigree; 2 = formularul. -->
+    <!-- Porumbel nou: doi pași. 1 = cele patru căi de a aduce un pedigree; 2 = formularul. -->
     @if (!id()) {
       <section class="step">
         <h2>{{ 'form.pas_pedigree' | t }}</h2>
@@ -176,10 +176,9 @@ function writeDraft(id: string | undefined, d: Draft | null) {
     </div>
   `,
   styles: `
-    /* Pașii de pe „Adaugă”: casete cu contur punctat, ca înainte casetele de import. */
-    .step { border: 2px dashed var(--accent); border-radius: var(--radius); padding: 16px; margin-bottom: 20px; }
+    /* Pașii de pe „Adaugă” (1. pedigree, 2. alte detalii): fără chenar, doar titlul și spațiu între ei. */
+    .step { margin-bottom: 28px; }
     .step > h2 { margin: 0 0 14px; }
-    @media (max-width: 760px) { .step { padding: 12px; } }
     section h2 { margin-top: 0; }
     fieldset { border: 0; padding: 0; margin: 0; }
     legend { font-weight: 600; margin-bottom: 6px; }

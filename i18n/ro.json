@@ -3311,8 +3311,8 @@
     "text": "Verifică ce s-a citit și corectează înainte să salvezi",
     "sens": "Titlul căsuțelor de sub citirea din poză, după citire."
   },
-  "form.pas_pedigree": "1 – Adaugă pedigree",
-  "form.pas_detalii": "2 – Adaugă alte detalii",
+  "form.pas_pedigree": "1. Adaugă pedigree",
+  "form.pas_detalii": "2. Adaugă alte detalii",
   "proba.alege_titlu": "Alegi acest porumbel pentru pedigree-ul din probă?",
   "proba.alege_titlu_inel": {
     "text": "Alegi porumbelul {inel} pentru pedigree-ul din probă?",

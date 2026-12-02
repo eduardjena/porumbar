@@ -74,7 +74,8 @@ const yes = (v: boolean | undefined) => t(v ? 'text.da' : 'text.nu');
         <label class="field">{{ 'cont.adresa' | t }}
           <textarea name="address" [(ngModel)]="address" autocomplete="street-address" rows="3" [placeholder]="'cont.adresa_exemplu' | t"></textarea>
         </label>
-      } @else if (section() === 'fisa' && auth.account(); as a) {
+      }
+      @if (section() === 'apare' && !auth.account()?.isAdmin && auth.account(); as a) {
         <h2 class="h">{{ 'cont.date_fisa' | t }}</h2>
         <p class="muted">{{ 'cont.date_fisa_explicatie' | t }}{{ a.sellerContact ? (' (' | glue) + a.sellerContact + (')' | glue) : '' }}{{ '.' | glue }}</p>
         <div class="sheet">
@@ -198,8 +199,11 @@ export default class Cont {
   protected readonly section = computed(() => {
     const all = ['abonament', 'fisa', 'apare', 'cod', 'limba', 'amintiri', 'iesire'];
     const s = this.sec();
+    const admin = !!this.auth.account()?.isAdmin;
+    // Crescătorul n-are pagina „Datele de pe fișă” (le vede la „Ce apare pe fișă”); un link vechi ?sec=fisa duce acolo.
+    if (s === 'fisa' && !admin) return 'apare';
     if (s && all.includes(s)) return s;
-    return this.auth.account()?.isAdmin ? 'fisa' : 'abonament';
+    return admin ? 'fisa' : 'abonament';
   });
   private readonly api = inject(Api);
   private readonly router = inject(Router);

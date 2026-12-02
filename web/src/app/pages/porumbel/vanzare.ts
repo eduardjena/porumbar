@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import { Component, computed, effect, inject, input, output, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Api, errorMessage } from '../../core/api';
 import { ConfirmService } from '../../core/confirm';
@@ -35,7 +35,7 @@ interface Outgoing {
       } @else if (inTrial()) {
         <p class="muted">{{ 'vanzare.doar_cu_abonament' | t }}</p>
       } @else {
-        <p class="muted">{{ 'vanzare.explicatie' | t }}</p>
+        <p class="muted">{{ (inSales() ? 'vanzare.explicatie_vanzari' : 'vanzare.explicatie') | t }}</p>
         <form class="stack" (ngSubmit)="sell()">
           <label class="field">{{ 'vanzare.email_cumparator' | t }}
             <input type="email" name="email" [(ngModel)]="email" autocomplete="off" required [placeholder]="'vanzare.email_exemplu' | t" />
@@ -61,6 +61,10 @@ export class Vanzare {
   /** În proba de 30 de zile vânzarea e oprită (merge cu abonamentul plătit). */
   protected readonly inTrial = computed(() => this.auth.account()?.subscription?.status === 'trial' && !this.auth.account()?.isAdmin);
   readonly pigeon = input.required<Pigeon>();
+  /** După o vânzare trimisă sau anulată (Vânzări își reîncarcă lista). */
+  readonly changed = output<void>();
+  /** Deschisă din Vânzări („Vinde un porumbel”), nu din fișă: textul nu trimite la „pedigree-ul de mai sus”. */
+  readonly inSales = input(false);
   readonly mine = signal<Outgoing[]>([]);
   readonly busy = signal(false);
   readonly error = signal('');
@@ -106,6 +110,7 @@ export class Vanzare {
       await this.api.post(`/pigeons/${p.id}/transfers`, { email, includePrivate: this.includePrivate });
       this.email = '';
       await this.load(p.id);
+      this.changed.emit();
     } catch (e) {
       this.error.set(errorMessage(e));
     } finally {
@@ -119,6 +124,7 @@ export class Vanzare {
     try {
       await this.api.post(`/transfers/${s.id}/cancel`);
       await this.load(this.pigeon().id);
+      this.changed.emit();
     } catch (e) {
       this.error.set(errorMessage(e));
     }

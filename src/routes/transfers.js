@@ -15,6 +15,9 @@ import { pedigreeV1, toImportNode } from '../pedigree-format.js';
  * plus notele și jurnalul dacă vânzătorul a bifat; la vânzător porumbelul rămâne, cu starea „Vândut”.
  */
 
+/** Câte vânzări pe o pagină din Vânzări → Vândute. */
+const OUT_PAGE = 20;
+
 const today = () => new Date().toLocaleDateString('ro-RO', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'Europe/Bucharest' });
 
 /** Vânzarea în așteptare, blocată până la sfârșitul tranzacției (două apăsări pe „Primesc” nu fac două copii). */
@@ -58,11 +61,17 @@ export function transfersRouter() {
          FROM transfers t JOIN pigeons p ON p.id = t.pigeon_id JOIN accounts a ON a.id = t.from_account
         WHERE t.to_account = ? AND t.status = 'pending' ORDER BY t.created_at DESC`, me,
     );
+    // Vânzările tale: cele mai noi sus (după ziua primirii sau, în așteptare / anulate, a trimiterii), câte o pagină
+    // de OUT_PAGE (Vânzări → Vândute); pentru un singur porumbel (fila QR) toate ale lui.
+    const pigeonId = Number(req.query.pigeon) || null;
+    const page = Math.max(1, Math.floor(Number(req.query.page)) || 1);
+    const { n: outgoingTotal } = await one('SELECT count(*)::int AS n FROM transfers WHERE from_account = ? AND (?::bigint IS NULL OR pigeon_id = ?::bigint)', me, pigeonId, pigeonId);
     const outgoing = await all(
-      `SELECT t.id, t.pigeon_id, t.status, t.include_private, t.created_at, t.decided_at, a.email AS buyer
-         FROM transfers t JOIN accounts a ON a.id = t.to_account
-        WHERE t.from_account = ? AND (?::bigint IS NULL OR t.pigeon_id = ?::bigint) ORDER BY t.created_at DESC LIMIT 100`,
-      me, Number(req.query.pigeon) || null, Number(req.query.pigeon) || null,
+      `SELECT t.id, t.pigeon_id, t.status, t.include_private, t.created_at, t.decided_at, a.email AS buyer, p.ring_raw, p.name
+         FROM transfers t JOIN accounts a ON a.id = t.to_account LEFT JOIN pigeons p ON p.id = t.pigeon_id
+        WHERE t.from_account = ? AND (?::bigint IS NULL OR t.pigeon_id = ?::bigint)
+        ORDER BY coalesce(t.decided_at, t.created_at) DESC, t.id DESC LIMIT ? OFFSET ?`,
+      me, pigeonId, pigeonId, pigeonId ? 1000 : OUT_PAGE, pigeonId ? 0 : (page - 1) * OUT_PAGE,
     );
     const { parseRing, formatRing } = await import('../rings.js');
     const ring = (raw) => {
@@ -71,7 +80,10 @@ export function transfersRouter() {
     };
     res.json({
       incoming: incoming.map((t) => ({ id: t.id, ring: ring(t.ring_raw), name: t.name, sellerName: t.seller, includePrivate: t.include_private, createdAt: t.created_at })),
-      outgoing: outgoing.map((t) => ({ id: t.id, pigeonId: t.pigeon_id, status: t.status, buyerEmail: t.buyer, includePrivate: t.include_private, createdAt: t.created_at, decidedAt: t.decided_at })),
+      outgoing: outgoing.map((t) => ({ id: t.id, pigeonId: t.pigeon_id, ring: ring(t.ring_raw), name: t.name, status: t.status, buyerEmail: t.buyer, includePrivate: t.include_private, createdAt: t.created_at, decidedAt: t.decided_at })),
+      outgoingTotal,
+      page,
+      pageSize: OUT_PAGE,
     });
   });
 

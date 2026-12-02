@@ -118,3 +118,24 @@ test('vânzarea de la un cont ro către un cont ja păstrează inelul cum e scri
     assert.equal(e.data.pigeon.ring.raw, '25-AB-01234');
   }
 });
+
+test('Vânzări → Vândute: cele mai noi sus, cu inelul și numele, câte 20 pe pagină', async () => {
+  const s = await newAccount(call, 'Vânzător mare');
+  const buyer = await emailOf(await newAccount(call, 'Cumpărător'));
+  for (let i = 1; i <= 23; i++) {
+    const p = await call('/api/pigeons', { method: 'POST', cookie: s, body: { kind: 'own', ring: `RO-26-7770${String(i).padStart(2, '0')}`, name: `V${i}` } });
+    assert.equal(p.status, 201, JSON.stringify(p.data));
+    assert.equal((await sell(s, p.data.pigeon.id, buyer)).status, 201);
+  }
+  const p1 = (await call('/api/transfers?page=1', { cookie: s })).data;
+  assert.equal(p1.outgoingTotal, 23);
+  assert.equal(p1.pageSize, 20);
+  assert.equal(p1.outgoing.length, 20);
+  assert.equal(p1.outgoing[0].name, 'V23'); // ultima vânzare, sus
+  assert.equal(p1.outgoing[0].ring, 'RO-26-777023');
+  const p2 = (await call('/api/transfers?page=2', { cookie: s })).data;
+  assert.deepEqual(p2.outgoing.map((o) => o.name), ['V3', 'V2', 'V1']);
+  // Pentru un singur porumbel (fila QR): doar ale lui, fără paginare.
+  const one = (await call(`/api/transfers?pigeon=${p2.outgoing[0].pigeonId}`, { cookie: s })).data;
+  assert.equal(one.outgoing.length, 1);
+});

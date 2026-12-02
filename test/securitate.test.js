@@ -169,7 +169,7 @@ test('IDOR: vânzările altora (accept / anulare) dau 404 ca o vânzare inexiste
   assert.ok(t, 'vânzarea e încă în așteptare la cumpărător');
   // Cumpărătorul vede doar inelul, numele, vânzătorul (nimic din restul contului vânzătorului).
   assert.deepEqual(Object.keys(t).sort(), ['createdAt', 'id', 'includePrivate', 'name', 'ring', 'sellerName']);
-  assert.deepEqual((await call('/api/transfers', { cookie: B })).data, { incoming: [], outgoing: [] });
+  assert.deepEqual((await call('/api/transfers', { cookie: B })).data, { incoming: [], outgoing: [], outgoingTotal: 0, page: 1, pageSize: 20 });
 });
 
 test('IDOR: consola adminului e refuzată unui crescător (orice metodă, orice formă a căii)', async () => {

@@ -11,6 +11,7 @@ import { PigeonPicker } from '../../shared/pigeon-picker';
 import { ConfirmService } from '../../core/confirm';
 import { Draft, draftBody, draftChanges, draftOf, emptyDraft } from './pigeon-draft';
 import { TPipe, t, GluePipe } from '../../core/i18n';
+import { ImportChoices } from '../../shared/import-choices';
 import { DateField } from '../../shared/date-field';
 
 const empty = emptyDraft;
@@ -37,20 +38,19 @@ function writeDraft(id: string | undefined, d: Draft | null) {
 
 @Component({
   selector: 'app-porumbel-form',
-  imports: [DateField, FormsModule, RouterLink, RingInput, Breadcrumbs, PigeonPicker, TPipe, GluePipe],
+  imports: [DateField, FormsModule, RouterLink, RingInput, Breadcrumbs, PigeonPicker, TPipe, GluePipe, ImportChoices],
   template: `
     <app-breadcrumbs [items]="crumbs()" />
     <h1>{{ (id() ? 'form.titlu_editeaza' : 'porumbel.nou') | t }}</h1>
+    <!-- Porumbel nou: doi pași. 1 = cele patru căi de a aduce un pedigree; 2 = formularul. -->
     @if (!id()) {
-      <a class="paper card" routerLink="/porumbei/pedigree">
-        <strong>{{ 'form.import_titlu' | t }}</strong>
-        <span class="muted">{{ 'form.import_text' | t }}</span>
-      </a>
-      <a class="paper card" routerLink="/scaneaza">
-        <strong>{{ 'form.qr_titlu' | t }}</strong>
-        <span class="muted">{{ 'form.qr_text' | t }}</span>
-      </a>
+      <section class="step">
+        <h2>{{ 'form.pas_pedigree' | t }}</h2>
+        <app-import-choices [compact]="true" />
+      </section>
     }
+    <div [class.step]="!id()">
+    @if (!id()) { <h2>{{ 'form.pas_detalii' | t }}</h2> }
     @if (restored()) {
       <div class="notice row" role="status">
         {{ 'form.ciorna_pastrata' | t }}
@@ -173,10 +173,12 @@ function writeDraft(id: string | undefined, d: Draft | null) {
         </div>
       </form>
     }
+    </div>
   `,
   styles: `
-    .paper { display: flex; flex-direction: column; gap: 4px; text-decoration: none; color: var(--text); border: 2px dashed var(--accent); margin-bottom: 16px; }
-    .paper:hover { background: var(--accent-soft); }
+    /* Pașii de pe „Adaugă” (1. pedigree, 2. alte detalii): fără chenar, doar titlul și spațiu între ei. */
+    .step { margin-bottom: 28px; }
+    .step > h2 { margin: 0 0 14px; }
     section h2 { margin-top: 0; }
     fieldset { border: 0; padding: 0; margin: 0; }
     legend { font-weight: 600; margin-bottom: 6px; }

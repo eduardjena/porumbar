@@ -17,6 +17,7 @@ const yes = (v: boolean | undefined) => t(v ? 'text.da' : 'text.nu');
   imports: [FormsModule, TPipe, GluePipe, InstallApp, PayButton],
   styles: `
     .subs { margin-bottom: 20px; } .subs h2 { margin: 0; } .subs p { margin: 0; }
+    .reads ul { margin: 4px 0 0; padding-left: 22px; } .reads li { margin: 2px 0; }
     .h { margin: 0; }
     .sheet { display: flex; flex-direction: column; padding: 12px 14px; border: 1px dashed var(--border); border-radius: 12px; background: #fff; color: #263343; line-height: 1.35; }
     .sheet strong { font-size: 1.2rem; }
@@ -46,10 +47,27 @@ const yes = (v: boolean | undefined) => t(v ? 'text.da' : 'text.nu');
           } @else if (s.status === 'trial-ended') {
             <p>{{ 'cont.proba_gata' | t: { data: day(s.trialEnd ?? null) } }}</p>
           } @else if (s.start) {
-            <p>{{ (s.active ? 'cont.activ' : 'cont.expirat') | t }}{{ 'cont.de_pe' | t }}<strong>{{ day(s.start) }}</strong>{{ 'cont.pana_pe' | t }}<strong>{{ day(s.end) }}</strong>@if (s.active) {<ng-container>{{ ' ' | glue }}{{ 'cont.zile_ramase' | t: { count: s.daysLeft } }}{{ ' ' | glue }}</ng-container>}{{ '.' | glue }}</p>
+            @if (s.active) {
+              <p>{{ 'cont.abonament_activ' | t: { de: day(s.start), pana: day(s.end) } }}{{ ' ' | glue }}{{ 'cont.zile_ramase' | t: { count: s.daysLeft } }}{{ '.' | glue }}</p>
+            } @else {
+              <p>{{ 'cont.abonament_expirat' | t: { de: day(s.start), pana: day(s.end) } }}</p>
+            }
           }
-          @if (a.reads; as r) { <p>{{ 'cont.citiri' | t }}{{ ' ' | glue }}<strong>{{ 'cititor.citiri_din' | t: { folosite: r.used, total: r.allowed } }}</strong>{{ '&nbsp;' | glue }}<span class="muted">{{ 'cont.citiri_explicatie' | t: { numar: r.perYear } }}</span></p>
-            @if (r.fullFrom) { <p class="muted">{{ 'cont.citiri_inceput' | t: { total: r.perYear, data: day(r.fullFrom) } }}</p> }
+          <!-- Citirile: în probă una singură; cu abonament plătit, primele 14 zile (cât se poate renunța) și apoi tot anul. -->
+          @if (a.reads; as r) {
+            <div class="reads">
+              <p>{{ 'cont.citiri' | t }}</p>
+              <ul>
+                @if (!s.end) {
+                  <li>{{ 'cont.citiri_proba' | t: { folosite: r.used, total: r.allowed } }}</li>
+                } @else if (r.fullFrom) {
+                  <li>{{ 'cont.citiri_primele' | t: { folosite: r.used, total: r.allowed } }}</li>
+                  <li>{{ 'cont.citiri_dupa' | t: { folosite: r.used, total: r.perYear } }}</li>
+                } @else {
+                  <li>{{ 'cont.citiri_dupa' | t: { folosite: r.used, total: r.allowed } }}</li>
+                }
+              </ul>
+            </div>
           }
           @if (plata.state()?.canPay) {
             <app-pay-button />

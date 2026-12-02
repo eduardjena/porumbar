@@ -1239,10 +1239,6 @@
     "text": "Porumbel",
     "sens": "Firimitura, când porumbelul n-are inel."
   },
-  "form.import_titlu": "Importă pedigree: îl ai pe hârtie, în PDF sau în poză?",
-  "form.import_text": "Trece-l tot dintr-o dată (porumbelul și strămoșii), sau lasă programul să-l citească din poză.",
-  "form.qr_titlu": "Are cod QR de la Pigeonrama?",
-  "form.qr_text": "Scanează-l: se deschide pedigree-ul crescătorului și îl preiei cu tot cu strămoși.",
   "form.ciorna_pastrata": "Am păstrat ce scriseseși data trecută.",
   "form.de_la_zero": "Începe de la zero",
   "form.parinti_text": "Scrie seria de inel a tatălui și a mamei. Vezi pe loc istoricul lor; dacă nu sunt încă în program, îi notezi.",
@@ -3315,6 +3311,8 @@
     "text": "Verifică ce s-a citit și corectează înainte să salvezi",
     "sens": "Titlul căsuțelor de sub citirea din poză, după citire."
   },
+  "form.pas_pedigree": "1 – Adaugă pedigree",
+  "form.pas_detalii": "2 – Adaugă alte detalii",
   "proba.alege_titlu": "Alegi acest porumbel pentru pedigree-ul din probă?",
   "proba.alege_titlu_inel": {
     "text": "Alegi porumbelul {inel} pentru pedigree-ul din probă?",

@@ -35,7 +35,6 @@ const TREE_VIEWS: { id: string; label: string; icon: IconName }[] = [
   { id: 'carduri', label: 'arbore.vedere_carduri', icon: 'panou' },
   { id: 'evantai', label: 'arbore.vedere_evantai', icon: 'rotire' },
   { id: 'sange', label: 'arbore.vedere_sange', icon: 'ramificare' },
-  { id: 'retea', label: 'arbore.vedere_retea', icon: 'retea' },
 ];
 const PIGEON_TABS: { id: string; label: string; icon: IconName }[] = [
   { id: 'fisa', label: 'porumbel.fila_fisa', icon: 'porumbel' },

@@ -13,25 +13,23 @@ import { ArborePanou } from './arbore-panou';
 import { VedereCarduri } from './vedere-carduri';
 import { VedereEvantai } from './vedere-evantai';
 import { VedereSange } from './vedere-sange';
-import Retea from './retea';
 
-type View = 'carduri' | 'evantai' | 'sange' | 'retea';
+type View = 'carduri' | 'evantai' | 'sange';
 const VIEWS: { id: View; /** cheia din dicționar */ label: string; icon: IconName }[] = [
   { id: 'carduri', label: 'arbore.vedere_carduri', icon: 'panou' },
   { id: 'evantai', label: 'arbore.vedere_evantai', icon: 'rotire' },
   { id: 'sange', label: 'arbore.vedere_sange', icon: 'ramificare' },
-  { id: 'retea', label: 'arbore.vedere_retea', icon: 'retea' },
 ];
 const isView = (v: unknown): v is View => VIEWS.some((x) => x.id === v);
 
 
 /**
- * Pagina Arbore: alegi porumbelul, apoi vederea (Carduri, Evantai, Linii de sânge, Rețea). Fără `?vedere`, se
+ * Pagina Arbore: alegi porumbelul, apoi vederea (Carduri, Evantai, Linii de sânge; „Rețea” a fost scoasă în 2026-12). Fără `?vedere`, se
  * deschide vederea de pornire a contului. Datele pentru Carduri / Evantai / Linii se aduc o singură dată aici.
  */
 @Component({
   selector: 'app-arbore',
-  imports: [FormsModule, NgTemplateOutlet, Icon, TPipe, GluePipe, ArborePanou, VedereCarduri, VedereEvantai, VedereSange, Retea],
+  imports: [FormsModule, NgTemplateOutlet, Icon, TPipe, GluePipe, ArborePanou, VedereCarduri, VedereEvantai, VedereSange],
   template: `
     <div [class.wide]="view() !== 'carduri'">
       <!-- Stânga barei: titlul. -->
@@ -88,9 +86,6 @@ const isView = (v: unknown): v is View => VIEWS.some((x) => x.id === v);
         </div>
 
         @switch (view()) {
-          @case ('retea') {
-            <app-retea [porumbel]="porumbel()" [tot]="tot()" />
-          }
           @default {
             @if (data(); as d) {
               <div class="layout" [class.stacked]="view() === 'carduri'">
@@ -194,7 +189,7 @@ export default class Arbore {
   protected readonly title = computed(() => {
     const d = this.data();
     const r = d?.pigeons[d.rootId];
-    return r && this.view() !== 'retea' ? t('arbore.titlu_lui', { nume: r.name || r.ring?.display || '' }) : t('arbore.titlu_porumbar');
+    return r ? t('arbore.titlu_lui', { nume: r.name || r.ring?.display || '' }) : t('arbore.titlu_porumbar');
   });
   protected readonly from = computed(() => ({ din: 'arbore', radacina: this.rootId() ?? undefined, vedere: this.view() }));
 
@@ -208,7 +203,6 @@ export default class Arbore {
   }
 
   private async load(view: View, id: number | null, all: boolean) {
-    if (view === 'retea') return; // rețeaua își aduce singură datele
     const req = ++this.request;
     try {
       if (!id) {

@@ -21,7 +21,8 @@ export function validatePassword(password) {
 }
 
 /** Vederile Arborelui; prima e cea implicită. */
-export const TREE_VIEWS = ['carduri', 'evantai', 'sange', 'retea'];
+// „retea” a fost scoasă (2026-12): un cont care o avea ca vedere de pornire primește Carduri.
+export const TREE_VIEWS = ['carduri', 'evantai', 'sange'];
 
 export const publicAccount = (a) => ({
   id: a.id,

@@ -1331,24 +1331,6 @@
   },
   "text.nume": "Nume",
   "text.se_salveaza": "Se salvează…",
-  "retea.intro": "Fiecare porumbel apare o singură dată. Chenarul gros: porumbel cu mai mulți urmași aici, unde se întâlnesc liniile. Atinge un porumbel ca să-i vezi ramurile.",
-  "retea.tot_porumbarul": "Tot porumbarul",
-  "retea.doar_cei_mai_tineri": "Arăt doar cei mai tineri {n} porumbei. Alege un porumbel ca să vezi rudele lui.",
-  "retea.adauga_primul": "Adaugă primul porumbel, apoi îl vezi aici cu strămoșii și urmașii lui.",
-  "retea.pornind_de_la": {
-    "text": "Pornind de la",
-    "sens": "Urmează inelul porumbelului (îngroșat), apoi „retea.pornind_rest”."
-  },
-  "retea.pornind_rest": {
-    "text": ": strămoșii pe 5 generații și urmașii pe 3.",
-    "sens": "Vine după inelul porumbelului de pornire."
-  },
-  "retea.graf_gol": "Niciun porumbel de arătat încă.",
-  "retea.legenda_tm": {
-    "text": "T+M = strămoș al porumbelului, și la tată, și la mamă",
-    "sens": "Legenda de sub graful rudelor; „T+M” e semnul din casetă (tată + mamă)."
-  },
-  "retea.arata_tot": "Arată tot arborele",
   "arbore.vedere_carduri": {
     "text": "Carduri",
     "sens": "Vederea arborelui cu carduri, ca pe pedigree."
@@ -1358,10 +1340,6 @@
     "sens": "Vederea circulară a arborelui (pedigree în evantai)."
   },
   "arbore.vedere_sange": "Linii de sânge",
-  "arbore.vedere_retea": {
-    "text": "Rețea",
-    "sens": "Vederea cu toată rețeaua de rudenie."
-  },
   "arbore.n_pui": {
     "text": "{n} pui",
     "sens": "Câți pui (urmași) are porumbelul."

@@ -11,7 +11,7 @@ const read = (lang) => JSON.parse(fs.readFileSync(path.join(DIR, `${lang}.json`)
 export const GROUPS = [
   { nume: 'domeniu', prefixe: ['catalog', 'culori', 'genetica', 'sex', 'camp', 'inel'] },
   { nume: 'shell', prefixe: ['cont', 'cont_nou', 'intra', 'parola_noua', 'parola_uitata', 'parola_camp', 'meniu', 'titlu', 'actiune', 'mail', 'banda', 'trimite', 'auth', 'push', 'instalare', 'confirma', 'proba', 'plata'] },
-  { nume: 'panou', prefixe: ['panou', 'retea', 'text', 'vedere', 'drum'] },
+  { nume: 'panou', prefixe: ['panou', 'text', 'vedere', 'drum'] },
   { nume: 'porumbel', prefixe: ['porumbel', 'form', 'parinti', 'cuib', 'amintiri', 'amintire', 'data', 'cip'] },
   { nume: 'perechi', prefixe: ['perechi', 'arbore', 'rezultate', 'concurs'] },
   { nume: 'vanzari', prefixe: ['tratamente', 'tratament', 'vanzari', 'vanzare', 'partajare', 'public', 'fisa', 'tiparire', 'pdf', 'hartie', 'toate'] },
@@ -73,8 +73,7 @@ test('semnul strămoșului de la tată și de la mamă: în cuvintele limbii, ia
     const v = (k) => (typeof d[k] === 'string' ? d[k] : d[k].text);
     const sign = v('arbore.tm');
     assert.ok(v('fisa.tm').startsWith(sign), `${lang} fisa.tm`);
-    assert.ok(v('retea.legenda_tm').startsWith(sign), `${lang} retea.legenda_tm`);
   }
   assert.ok(isJapanese(ja['arbore.tm']), 'ja arbore.tm');
-  assert.ok(!/T\+M/.test(ja['fisa.tm'] + ja['retea.legenda_tm']), 'fără „T+M” românesc în japoneză');
+  assert.ok(!/T\+M/.test(ja['fisa.tm']), 'fără „T+M” românesc în japoneză');
 });

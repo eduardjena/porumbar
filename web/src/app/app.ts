@@ -432,7 +432,7 @@ export class App {
         return null; // nu mai poate fi intrat în cont până confirmă emailul
       case 'trial': {
         const days = s.trialDaysLeft ?? 0;
-        return { kind: days <= 5 ? 'notice' : 'trial', big: false, text: t('banda.proba', { count: days }), action };
+        return { kind: days <= 5 ? 'notice' : 'trial', big: false, text: t('banda.proba', { count: days, data: formatDay(s.trialEnd ?? null) }), action };
       }
       case 'trial-ended':
         return { kind: 'warning', big: true, text: t('banda.proba_gata', { activare }), action };

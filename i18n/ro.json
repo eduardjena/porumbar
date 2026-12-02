@@ -1188,6 +1188,7 @@
   },
   "vanzare.anuleaza": "Anulează vânzarea",
   "vanzare.explicatie": "Cumpărătorul primește porumbelul cu tot pedigree-ul în contul lui. Trebuie să aibă cont activ în Pigeonrama. Dacă nu are încă, dă-i linkul sau pedigree-ul tipărit de mai sus.",
+  "vanzare.explicatie_vanzari": "Cumpărătorul primește porumbelul cu tot pedigree-ul în contul lui. Trebuie să aibă cont activ în Pigeonrama. Dacă nu are încă, dă-i pedigree-ul tipărit sau linkul din fișa porumbelului, fila „QR”.",
   "vanzare.email_cumparator": "Emailul cumpărătorului",
   "vanzare.email_exemplu": {
     "text": "cumparator@exemplu.ro",
@@ -1656,7 +1657,7 @@
   "vanzari.nu_primesc": "Nu îl primesc",
   "vanzari.niciunul": "Niciun porumbel în așteptare. Când cineva îți vinde un porumbel pe emailul contului tău, apare aici.",
   "vanzari.vandute": "Vânduți",
-  "vanzari.nimic": "Nimic încă. Vinzi un porumbel din fișa lui, fila „QR”.",
+  "vanzari.nimic": "Nimic încă. Apasă „Vinde un porumbel” sau vinde-l din fișa lui, fila „QR”.",
   "vanzari.st_pending": {
     "text": "În așteptare",
     "sens": "Vânzarea așteaptă să fie primită de cumpărător."
@@ -1675,6 +1676,26 @@
   "vanzari.refuzi_titlu": "Nu primești porumbelul?",
   "vanzari.refuzi_text": "{vanzator} va vedea vânzarea anulată.",
   "vanzari.da_refuz": "Da, refuz",
+  "vanzari.vinde_unul": "Vinde un porumbel",
+  "vanzari.alege_porumbel": "Ce porumbel vinzi?",
+  "vanzari.alt_porumbel": "Alt porumbel",
+  "vanzari.cauta": "Caută după inel sau nume",
+  "vanzari.nimic_proba": "Nimic încă.",
+  "vanzari.proba_titlu": {
+    "text": "Vânzarea pornește după ce plătești abonamentul",
+    "sens": "Vânzări → Vândute, în timpul probei (banda de sus spune deja că e probă)."
+  },
+  "vanzari.proba_dupa": "După ce plătești abonamentul, aici apare butonul „Vinde un porumbel”: alegi porumbelul, scrii emailul cumpărătorului și el îl primește în contul lui, cu tot pedigree-ul.",
+  "vanzari.pagini": "Paginile vânzărilor",
+  "vanzari.mai_noi": {
+    "text": "Mai noi",
+    "sens": "Butonul paginii anterioare (vânzările mai noi sunt sus)."
+  },
+  "vanzari.mai_vechi": "Mai vechi",
+  "vanzari.pagina": {
+    "text": "Pagina {pagina} din {din}",
+    "sens": "{pagina} = pagina curentă, {din} = câte pagini sunt."
+  },
   "scan.titlu": "Scanează codul QR",
   "scan.intro": "Ține telefonul deasupra codului QR de pe pedigree-ul altui crescător care folosește Pigeonrama. Se deschide pedigree-ul, iar de acolo îl poți prelua.",
   "scan.caut": "Caut codul… Ține telefonul nemișcat, cu codul în pătrat.",
@@ -3205,10 +3226,10 @@
   },
   "banda.trimis": "Ți-am trimis linkul din nou.",
   "banda.proba": {
-    "one": "Probă: mai ai {count} zi.",
-    "few": "Probă: mai ai {count} zile.",
-    "other": "Probă: mai ai {count} de zile.",
-    "sens": "Banda de sus, în timpul probei gratuite de 30 de zile."
+    "one": "Ești în proba gratuită până pe {data} (a mai rămas {count} zi). Poți folosi aproape tot; pedigree-ul tipărit și codul QR merg pentru un singur porumbel, iar vânzarea merge cu abonamentul plătit.",
+    "few": "Ești în proba gratuită până pe {data} (au mai rămas {count} zile). Poți folosi aproape tot; pedigree-ul tipărit și codul QR merg pentru un singur porumbel, iar vânzarea merge cu abonamentul plătit.",
+    "other": "Ești în proba gratuită până pe {data} (au mai rămas {count} de zile). Poți folosi aproape tot; pedigree-ul tipărit și codul QR merg pentru un singur porumbel, iar vânzarea merge cu abonamentul plătit.",
+    "sens": "Banda de sus, în timpul probei gratuite de 30 de zile. {data} = ultima zi a probei."
   },
   "banda.proba_gata": {
     "text": "Proba s-a terminat: poți vedea porumbeii, dar nu poți adăuga, schimba sau tipări nimic.{activare}",

@@ -65,6 +65,8 @@ function forgetOldDraft() {
 @Component({
   selector: 'app-pedigree-hartie',
   imports: [FormsModule, RouterLink, Icon, TPipe, GluePipe, CititorPoza, ImportChoices],
+  // Închiderea filei sau reîncărcarea cu pedigree nesalvat: browserul întreabă (cu textul lui).
+  host: { '(window:beforeunload)': 'onBeforeUnload($event)' },
   template: `
     <!-- În cadrul Panoului: titlul și explicația („hartie.intro”) le pune cadrul; totul stă în lățimea site-ului. -->
     <div class="wide">
@@ -232,6 +234,8 @@ export default class PedigreeHartie {
   readonly saving = signal(false);
   readonly result = signal<ImportResult | null>(null);
   protected readonly count = computed(() => this.d().slots.filter(filled).length);
+  /** Ceva completat (citit din poză sau scris) și nesalvat: la plecare din pagină întrebăm. */
+  readonly unsaved = computed(() => !this.result() && this.count() > 0);
 
   private readonly sheet = viewChild<ElementRef<HTMLElement>>('sheet');
   /** Liniile dintre căsuțe (calea SVG), măsurate după ce s-au așezat căsuțele. */
@@ -429,6 +433,27 @@ export default class PedigreeHartie {
     } finally {
       this.saving.set(false);
     }
+  }
+
+  /**
+   * Plecarea spre altă pagină a aplicației (garda din rute). Un crescător a citit 3 pedigree-uri din poze și a plecat
+   * fără „Adaugă pedigree-ul”: citirile s-au numărat, pedigree-urile s-au pierdut. Acum întrebăm înainte.
+   */
+  async canLeave(): Promise<boolean> {
+    if (!this.unsaved()) return true;
+    return this.confirm.ask({
+      title: t('hartie.nesalvat_titlu'),
+      lines: [t(this.readDone() ? 'hartie.nesalvat_citit' : 'hartie.nesalvat_text'), t('hartie.nesalvat_cum')],
+      confirmLabel: t('hartie.nesalvat_pleci'),
+      cancelLabel: t('hartie.nesalvat_raman'),
+      danger: true,
+    });
+  }
+
+  protected onBeforeUnload(e: BeforeUnloadEvent) {
+    if (!this.unsaved()) return;
+    e.preventDefault();
+    e.returnValue = ''; // browserele mai vechi
   }
 
   async clearAll() {

@@ -2,6 +2,9 @@ import { Routes } from '@angular/router';
 import { adminGuard, authGuard, guestGuard, sellerHomeGuard } from './core/auth';
 import { t } from './core/i18n';
 
+/** Pagina cu ceva nesalvat (de ex. pedigree-ul citit din poză) întreabă înainte să o părăsești. */
+const leaveUnsaved = (page: { canLeave?: () => boolean | Promise<boolean> } | null) => page?.canLeave?.() ?? true;
+
 /** Titlul paginii din dicționar, în limba ecranului (App îl reface și când se schimbă limba). */
 const title = (key: string) => () => t(key);
 
@@ -16,8 +19,8 @@ export const routes: Routes = [
       { path: 'panou', canActivate: [sellerHomeGuard], title: title('titlu.panou'), loadComponent: () => import('./pages/panou/panou') },
       { path: 'porumbar', title: title('titlu.porumbar'), loadComponent: () => import('./pages/porumbar/porumbar') },
       { path: 'porumbei/pedigree', title: title('titlu.pedigree_hartie'), loadComponent: () => import('./pages/pedigree-hartie/pedigree-hartie') },
-      { path: 'porumbei/pedigree/poza', title: title('titlu.pedigree_hartie'), data: { mod: 'poza' }, loadComponent: () => import('./pages/pedigree-hartie/pedigree-hartie') },
-      { path: 'porumbei/pedigree/manual', title: title('titlu.pedigree_hartie'), data: { mod: 'manual' }, loadComponent: () => import('./pages/pedigree-hartie/pedigree-hartie') },
+      { path: 'porumbei/pedigree/poza', title: title('titlu.pedigree_hartie'), data: { mod: 'poza' }, canDeactivate: [leaveUnsaved], loadComponent: () => import('./pages/pedigree-hartie/pedigree-hartie') },
+      { path: 'porumbei/pedigree/manual', title: title('titlu.pedigree_hartie'), data: { mod: 'manual' }, canDeactivate: [leaveUnsaved], loadComponent: () => import('./pages/pedigree-hartie/pedigree-hartie') },
       // „Adu porumbeii din Excel” (tabel lipit sau fișier); authGuard vine de la cadru.
       { path: 'porumbei/excel', canActivate: [authGuard], title: title('titlu.excel'), loadComponent: () => import('./pages/import-excel/import-excel') },
       { path: 'scaneaza', title: title('titlu.scaneaza'), loadComponent: () => import('./pages/scaneaza/scaneaza') },

@@ -1226,6 +1226,12 @@
   "hartie.golesti_titlu": "すべての枠を空にしますか？",
   "hartie.golesti_text": "ここに入力した内容は消えます。",
   "hartie.golesti_da": "はい、消去する",
+  "hartie.nesalvat_titlu": "血統書を保存せずに移動しますか？",
+  "hartie.nesalvat_citit": "写真から読み取った血統書はまだ保存されていません。いま移動すると消えてしまい、読み取りの回数はそのまま数えられます。",
+  "hartie.nesalvat_text": "入力した枠はまだ保存されていません。いま移動すると、入力した内容は消えます。",
+  "hartie.nesalvat_cum": "残すには、このページのまま、いちばん下の「血統書を登録」を押してください。",
+  "hartie.nesalvat_pleci": "保存せずに移動する",
+  "hartie.nesalvat_raman": "このページに残る",
   "tiparire.limba_fisei": "血統書の言語",
   "toate.numar": {
     "one": "レース結果{count}件",
@@ -1642,8 +1648,8 @@
   "cititor.se_citeste": "読み取り中…（最長1分）",
   "cititor.citeste": "写真またはPDFから読み取る",
   "cititor.completat": {
-    "one": "{count}個の枠に入力しました。保存する前に、すべての脚環を確認してください。",
-    "other": "{count}個の枠に入力しました。保存する前に、すべての脚環を確認してください。"
+    "one": "{count}個の枠に入力しました。すべての脚環を確認してから、いちばん下の「血統書を登録」を押してください。",
+    "other": "{count}個の枠に入力しました。すべての脚環を確認してから、いちばん下の「血統書を登録」を押してください。"
   },
   "cititor.citiri": "ご利用期間に含まれる写真読み取り：",
   "cititor.citiri_din": "{total}回中{folosite}回",

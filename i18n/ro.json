@@ -1740,15 +1740,27 @@
   "hartie.golesti_titlu": "Golești toate căsuțele?",
   "hartie.golesti_text": "Ce ai scris aici se pierde.",
   "hartie.golesti_da": "Da, golește",
+  "hartie.nesalvat_titlu": "Pleci fără să salvezi pedigree-ul?",
+  "hartie.nesalvat_citit": {
+    "text": "Pedigree-ul citit din poză nu e salvat încă. Dacă pleci acum, se pierde, iar citirea rămâne numărată.",
+    "sens": "Fereastra care apare când omul pleacă din pagină după o citire din poză, fără să fi apăsat „Adaugă pedigree-ul”."
+  },
+  "hartie.nesalvat_text": "Căsuțele completate nu sunt salvate încă. Dacă pleci acum, ce ai scris se pierde.",
+  "hartie.nesalvat_cum": {
+    "text": "Ca să-l păstrezi, rămâi pe pagină și apasă „Adaugă pedigree-ul”, jos de tot.",
+    "sens": "„Adaugă pedigree-ul” e butonul hartie.adauga_n (fără numărul de căsuțe)."
+  },
+  "hartie.nesalvat_pleci": "Plec fără să salvez",
+  "hartie.nesalvat_raman": "Rămân pe pagină",
   "cititor.poza_nepregatita": "Poza nu a putut fi pregătită.",
   "cititor.titlu": "Ai pedigree-ul în poză sau în PDF?",
   "cititor.intro": "Programul îl citește și completează căsuțele. Tu doar verifici și corectezi. Poza nu se păstrează.",
   "cititor.se_citeste": "Se citește… (până la un minut)",
   "cititor.citeste": "Citește din poză sau PDF",
   "cititor.completat": {
-    "one": "Am completat {count} căsuță. Verifică fiecare inel înainte să salvezi.",
-    "few": "Am completat {count} căsuțe. Verifică fiecare inel înainte să salvezi.",
-    "other": "Am completat {count} căsuțe. Verifică fiecare inel înainte să salvezi."
+    "one": "Am completat {count} căsuță. Verifică fiecare inel, apoi apasă „Adaugă pedigree-ul”, jos de tot.",
+    "few": "Am completat {count} căsuțe. Verifică fiecare inel, apoi apasă „Adaugă pedigree-ul”, jos de tot.",
+    "other": "Am completat {count} de căsuțe. Verifică fiecare inel, apoi apasă „Adaugă pedigree-ul”, jos de tot."
   },
   "text.da_mare": "Da",
   "text.nu_mare": "Nu",

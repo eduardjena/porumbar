@@ -1168,14 +1168,20 @@
   "hartie.golesti_titlu": "Kiüríted az összes mezőt?",
   "hartie.golesti_text": "Amit ide írtál, elvész.",
   "hartie.golesti_da": "Igen, ürítsd ki",
+  "hartie.nesalvat_titlu": "Mentés nélkül távozol?",
+  "hartie.nesalvat_citit": "A fotóról beolvasott származási lap még nincs elmentve. Ha most kilépsz, elvész, a beolvasás pedig már beszámított.",
+  "hartie.nesalvat_text": "A kitöltött mezők még nincsenek elmentve. Ha most kilépsz, amit írtál, elvész.",
+  "hartie.nesalvat_cum": "Ha meg akarod tartani, maradj az oldalon, és nyomd meg legalul a „Származási lap hozzáadása” gombot.",
+  "hartie.nesalvat_pleci": "Kilépek mentés nélkül",
+  "hartie.nesalvat_raman": "Maradok az oldalon",
   "cititor.poza_nepregatita": "A képet nem sikerült előkészíteni.",
   "cititor.titlu": "Fényképen vagy PDF-ben van meg a származási lap?",
   "cititor.intro": "A program beolvassa és kitölti a mezőket. Neked csak ellenőrizned és javítanod kell. A képet nem tároljuk.",
   "cititor.se_citeste": "Beolvasás… (legfeljebb egy perc)",
   "cititor.citeste": "Beolvasás fényképről vagy PDF-ből",
   "cititor.completat": {
-    "one": "{count} mezőt kitöltöttem. Mentés előtt ellenőrizz minden gyűrűszámot.",
-    "other": "{count} mezőt kitöltöttem. Mentés előtt ellenőrizz minden gyűrűszámot."
+    "one": "{count} mezőt kitöltöttem. Ellenőrizz minden gyűrűszámot, majd nyomd meg legalul a „Származási lap hozzáadása” gombot.",
+    "other": "{count} mezőt kitöltöttem. Ellenőrizz minden gyűrűszámot, majd nyomd meg legalul a „Származási lap hozzáadása” gombot."
   },
   "text.da_mare": "Igen",
   "text.nu_mare": "Nem",

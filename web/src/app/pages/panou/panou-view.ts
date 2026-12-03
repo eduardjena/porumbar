@@ -89,7 +89,8 @@ export function matches(p: BoardPigeon, v: ViewState): boolean {
   if (qr && (ring.includes(qr) || ring.includes(qr.replace(/^0+/, '')))) return true;
   if (/^(19|20)\d\d$/.test(q) && p.year === Number(q)) return true;
   const text = fold([p.name, p.facts.colorLabel, p.facts.breeder, ...p.facts.lines].filter(Boolean).join(' | '));
-  return q.split(/\s+/).every((w) => text.includes(w));
+  // Și fără spații: „DE546” găsește numele „DE 546”.
+  return q.split(/\s+/).every((w) => text.includes(w)) || (!!qr && text.replace(/[\s/.-]+/g, '').includes(qr));
 }
 
 const ringNumber = (p: BoardPigeon) => Number((p.ring?.number ?? '').replace(/\D/g, '')) || Number.MAX_SAFE_INTEGER;

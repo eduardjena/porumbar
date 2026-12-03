@@ -300,8 +300,11 @@ export async function listPigeons(accountId, { q, status, sex, year, kind } = {}
   if (query) {
     const key = storedRingKey(parseRing(query));
     const digits = /^\d+$/.test(query) ? query.replace(/^0+(?=\d)/, '') : null;
-    where.push(`(search_text LIKE ? OR ring_key = ? OR ring_number = ?)`);
-    params.push(`%${fold(query).replace(/[%_\\]/g, (c) => `\\${c}`)}%`, key, digits);
+    // Și fără spații / liniuțe: „DE546” găsește numele „DE 546”, „RO26800546” inelul „RO-26-800546”.
+    const like = (s) => `%${s.replace(/[%_\\]/g, (c) => `\\${c}`)}%`;
+    const squashed = fold(query).replace(/[\s/.-]+/g, '');
+    where.push(`(search_text LIKE ? OR ring_key = ? OR ring_number = ? OR (? <> '' AND regexp_replace(search_text, '[\\s/.-]+', '', 'g') LIKE ?))`);
+    params.push(like(fold(query)), key, digits, squashed, like(squashed));
   }
   if (status) where.push('status = ?') && params.push(oneOf(status, codes(STATUSES), 'camp.stare'));
   if (sex) where.push('sex = ?') && params.push(oneOf(sex, ['M', 'F'], 'camp.sex'));

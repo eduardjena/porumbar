@@ -113,6 +113,27 @@ interface Outgoing {
       </section>
     }
 
+    <!-- Vânduți: căutare (inel, nume, cumpărător), starea și ordinea; se văd de cum există o vânzare. -->
+    @if (total() || filtered()) {
+      <div class="sold-tools">
+        <label class="search">
+          <app-icon name="cautare" />
+          <input type="search" [placeholder]="'vanzari.cauta_vandute' | t" [attr.aria-label]="'vanzari.cauta_vandute' | t" [ngModel]="soldQ()" (ngModelChange)="setSoldQ($event)" />
+        </label>
+        <label class="sel">{{ 'vanzari.stare' | t }}
+          <select [ngModel]="soldStatus()" (ngModelChange)="setSold('status', $event)">
+            <option value="">{{ 'vanzari.toate' | t }}</option>
+            @for (s of statuses; track s) { <option [value]="s">{{ label(s) }}</option> }
+          </select>
+        </label>
+        <label class="sel">{{ 'panou.ordoneaza' | t }}
+          <select [ngModel]="soldSort()" (ngModelChange)="setSold('sort', $event)">
+            @for (o of sorts; track o) { <option [value]="o">{{ 'vanzari.ord_' + o | t }}</option> }
+          </select>
+        </label>
+      </div>
+    }
+
     @for (o of outgoing(); track o.id) {
       <a class="card out" [routerLink]="['/porumbei', o.pigeonId]" [queryParams]="{ fila: 'qr' }">
         <span class="who"><strong class="mono">{{ o.ring ?? ('text.fara_inel' | t) }}</strong>@if (o.name) {<ng-container>{{ ' „' | glue }}{{ o.name }}{{ '”' | glue }}</ng-container>}</span>
@@ -121,7 +142,7 @@ interface Outgoing {
         <span class="muted">{{ date(o.decidedAt ?? o.createdAt) }}</span>
       </a>
     } @empty {
-      <p class="muted">{{ (inTrial() ? 'vanzari.nimic_proba' : 'vanzari.nimic') | t }}</p>
+      <p class="muted">{{ (filtered() ? 'vanzari.nimic_gasit' : inTrial() ? 'vanzari.nimic_proba' : 'vanzari.nimic') | t }}</p>
     }
     @if (pages() > 1) {
       <nav class="pager" [attr.aria-label]="'vanzari.pagini' | t">
@@ -148,6 +169,11 @@ interface Outgoing {
     .pick-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; max-height: 340px; overflow: auto; }
     .pick { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; }
     .pick .nm { color: var(--muted); font-weight: 600; }
+    .sold-tools { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: flex-end; margin-bottom: 12px; }
+    .sold-tools .search { flex: 1 1 100%; min-height: 48px; }
+    .sel { display: flex; flex-direction: column; gap: 2px; font-size: 0.85rem; font-weight: 600; color: var(--muted); flex: 1 1 0; min-width: 0; }
+    .sel select { min-height: 48px; width: 100%; }
+    @media (min-width: 768px) { .sold-tools .search { flex: 1 1 18em; } .sel { flex: 0 1 13em; } }
     .out { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 9em 7em; gap: 6px 16px; align-items: center; text-decoration: none; color: var(--text); margin-bottom: 8px; }
     .out > span { min-width: 0; overflow-wrap: anywhere; }
     @media (max-width: 640px) { .out { grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; } .out .st { grid-row: 1; grid-column: 2; } .out .buyer, .out > span:last-child { grid-column: 1 / -1; text-align: left; } }
@@ -189,6 +215,15 @@ export default class Vanzari implements OnInit {
   readonly chosen = signal<Pigeon | null>(null);
   q = '';
   private searchSeq = 0;
+  /** Vânduți: căutarea, starea și ordinea listei (pe server, cu paginile). */
+  readonly soldQ = signal('');
+  readonly soldStatus = signal('');
+  readonly soldSort = signal('noi');
+  protected readonly statuses = ['accepted', 'pending', 'cancelled'] as const;
+  protected readonly sorts = ['noi', 'vechi', 'inel', 'nume', 'cumparator'] as const;
+  protected readonly filtered = computed(() => !!this.soldQ().trim() || !!this.soldStatus());
+  private soldTimer: ReturnType<typeof setTimeout> | undefined;
+  private loadSeq = 0;
   protected readonly date = (iso: string) => formatDate(iso);
   protected readonly label = (s: Outgoing['status']) => t(`vanzari.st_${s}`);
 
@@ -197,8 +232,13 @@ export default class Vanzari implements OnInit {
   }
 
   private async load() {
+    const seq = ++this.loadSeq;
+    const qs = new URLSearchParams({ page: String(this.page()), sort: this.soldSort() });
+    if (this.soldQ().trim()) qs.set('q', this.soldQ().trim());
+    if (this.soldStatus()) qs.set('status', this.soldStatus());
     try {
-      const r = await this.api.get<{ incoming: Incoming[]; outgoing: Outgoing[]; outgoingTotal: number; page: number; pageSize: number }>(`/transfers?page=${this.page()}`);
+      const r = await this.api.get<{ incoming: Incoming[]; outgoing: Outgoing[]; outgoingTotal: number; page: number; pageSize: number }>(`/transfers?${qs}`);
+      if (seq !== this.loadSeq) return; // între timp s-a cerut altă căutare
       this.incoming.set(r.incoming);
       this.waiting.set(r.incoming.length);
       this.outgoing.set(r.outgoing);
@@ -212,6 +252,18 @@ export default class Vanzari implements OnInit {
     } catch (e) {
       this.error.set(errorMessage(e));
     }
+  }
+
+  /** Căutarea din Vânduți: după o scurtă pauză, de la prima pagină. */
+  setSoldQ(v: string) {
+    this.soldQ.set(v);
+    clearTimeout(this.soldTimer);
+    this.soldTimer = setTimeout(() => this.reloadSold(), 300);
+  }
+
+  setSold(what: 'status' | 'sort', v: string) {
+    (what === 'status' ? this.soldStatus : this.soldSort).set(v);
+    this.reloadSold();
   }
 
   async goPage(n: number) {

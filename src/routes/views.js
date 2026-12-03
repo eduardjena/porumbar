@@ -99,6 +99,11 @@ async function boardFacts(accountId, rows, byId) {
     }
   }
 
+  // În vânzare: trimis unui cumpărător care încă nu l-a primit (Vânzări → Vânduți, „În așteptare”).
+  const forSale = new Set(
+    (await all(`SELECT pigeon_id FROM transfers WHERE from_account = ? AND status = 'pending'`, accountId)).map((x) => Number(x.pigeon_id)),
+  );
+
   // Generația în porumbar: 1 = adus din afară (fără părinți proprii), apoi pui (2), nepoți (3)…
   const gen = new Map();
   const genOf = (id, seen = new Set()) => {
@@ -131,6 +136,7 @@ async function boardFacts(accountId, rows, byId) {
       pair: pairOf.get(row.id) ?? null,
       breeding: row.status === 'reproducator' || active.has(row.id),
       loftGen: genOf(row.id),
+      forSale: forSale.has(Number(row.id)),
       missing,
     };
   };

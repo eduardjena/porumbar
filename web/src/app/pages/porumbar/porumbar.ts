@@ -48,6 +48,7 @@ import { PorumbarState } from '../panou/porumbar-state';
                 <span [class]="'sex sex-' + (p.sex ?? '')">{{ sex(p.sex) }}</span>
                 <span class="name">{{ p.name ?? '' }}</span>
                 <span class="muted meta">{{ p.year ?? '' }}@if (p.status) { · {{ catalog.label('statuses', p.status) }} }</span>
+                @if (p.facts.forSale) { <span class="sale"><app-icon name="vinde" [size]="16" />{{ 'panou.in_vanzare' | t }}</span> }
                 @if (s.resultsMode()) { <span class="muted res">{{ resultsLine(p) }}</span> }
               </a>
               <a [routerLink]="['/porumbei', p.id, 'tiparire']" class="act" [title]="'porumbel.tipareste_pedigree' | t" [attr.aria-label]="'panou.tipareste_aria' | t: { cine: p.ring?.display ?? p.name ?? ('panou.porumbel_mic' | t) }">
@@ -84,6 +85,7 @@ import { PorumbarState } from '../panou/porumbar-state';
     .ring { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .name { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .meta { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 0.9rem; }
+    .sale { display: inline-flex; align-items: center; gap: 4px; justify-self: start; grid-column: 2 / -1; padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-strong); font-size: 0.8rem; font-weight: 800; }
     .res { grid-column: 2 / -1; font-size: 0.85rem; line-height: 1.3; }
     .act {
       flex: none; width: 44px; height: 44px; min-height: 0; padding: 0; border: 0; border-radius: 12px; display: grid; place-items: center;

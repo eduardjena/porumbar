@@ -825,6 +825,7 @@
     "sens": "Cel mai bun coeficient la concurs, prescurtat."
   },
   "panou.cauta": "Caută…",
+  "panou.in_vanzare": {"text": "În vânzare", "sens": "Pe caseta porumbelului: trimis unui cumpărător care încă nu l-a primit."},
   "panou.cauta_ajutor": "Caută după inel, nume, culoare, crescător, linie sau an",
   "panou.ordoneaza": "Ordonează",
   "panou.grupeaza": "Grupează",
@@ -997,6 +998,8 @@
     "sens": "Firimitura: înapoi la lista porumbeilor."
   },
   "porumbel.vezi_in_arbore": "Vezi în arbore",
+  "porumbel.in_vanzare": "În vânzare: așteaptă ca {email} să-l primească.",
+  "porumbel.vezi_vanzarea": "Vezi vânzarea",
   "porumbel.rasa": "Rasa",
   "porumbel.linii": "Linii",
   "porumbel.culoare": "Culoare",
@@ -1636,7 +1639,7 @@
   "vanzari.nu_primesc": "Nu îl primesc",
   "vanzari.niciunul": "Niciun porumbel în așteptare. Când cineva îți vinde un porumbel pe emailul contului tău, apare aici.",
   "vanzari.vandute": "Vânduți",
-  "vanzari.nimic": "Nimic încă. Apasă „Vinde un porumbel” sau vinde-l din fișa lui, fila „QR”.",
+  "vanzari.nimic": "Nimic încă. Apasă „Vinde un porumbel”.",
   "vanzari.st_pending": {
     "text": "În așteptare",
     "sens": "Vânzarea așteaptă să fie primită de cumpărător."
@@ -1659,6 +1662,19 @@
   "vanzari.alege_porumbel": "Ce porumbel vinzi?",
   "vanzari.alt_porumbel": "Alt porumbel",
   "vanzari.cauta": "Caută după inel sau nume",
+  "vanzari.cauta_vandute": "Caută după inel, nume sau cumpărător",
+  "vanzari.doar_porumbel": "Vânzările porumbelului {inel}",
+  "vanzari.toate_vanzarile": "Toate vânzările",
+  "vanzari.anulata": "Vânzarea către {email} a fost anulată sau refuzată pe {data}.",
+  "vanzari.vinde_din_nou": "Vinde din nou",
+  "vanzari.stare": "Stare",
+  "vanzari.toate": "Toate",
+  "vanzari.ord_noi": "Cele mai noi",
+  "vanzari.ord_vechi": "Cele mai vechi",
+  "vanzari.ord_inel": "Inel",
+  "vanzari.ord_nume": "Nume",
+  "vanzari.ord_cumparator": "Cumpărător",
+  "vanzari.nimic_gasit": "Nicio vânzare nu se potrivește. Schimbă căutarea sau starea.",
   "vanzari.nimic_proba": "Nimic încă.",
   "vanzari.proba_titlu": {
     "text": "Vânzarea pornește după ce plătești abonamentul",

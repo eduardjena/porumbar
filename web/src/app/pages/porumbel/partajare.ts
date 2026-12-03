@@ -6,7 +6,6 @@ import { ConfirmService } from '../../core/confirm';
 import { Pigeon } from '../../core/models';
 import { Icon } from '../../shared/icon';
 import { QrCode } from '../../shared/qr-code';
-import { Vanzare } from './vanzare';
 import { TrialPigeon } from '../../core/trial-pigeon';
 import { TPipe, t, GluePipe, glue } from '../../core/i18n';
 
@@ -16,7 +15,7 @@ import { TPipe, t, GluePipe, glue } from '../../core/i18n';
  */
 @Component({
   selector: 'app-partajare',
-  imports: [RouterLink, Icon, QrCode, Vanzare, TPipe, GluePipe],
+  imports: [RouterLink, Icon, QrCode, TPipe, GluePipe],
   template: `
     @if (pigeon().kind !== 'own') {
       <section class="card"><p class="muted">{{ 'partajare.doar_proprii' | t }}</p></section>
@@ -52,7 +51,6 @@ import { TPipe, t, GluePipe, glue } from '../../core/i18n';
         }
         @if (error()) { <div class="error" role="alert"><app-icon name="alerta" />{{ error() }}</div> }
       </section>
-      <app-vanzare [pigeon]="pigeon()" />
     }
   `,
   styles: `

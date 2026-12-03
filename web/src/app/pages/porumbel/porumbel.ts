@@ -14,7 +14,7 @@ import ConcursRezultate from '../concurs/concurs-rezultate';
 import { FisaEditabila } from './fisa-editabila';
 import { Breadcrumbs, Crumb } from '../../shared/breadcrumbs';
 import { ConfirmService } from '../../core/confirm';
-import { IconName } from '../../shared/icon';
+import { Icon, IconName } from '../../shared/icon';
 import { DateField } from '../../shared/date-field';
 import { todayIso } from '../../core/today';
 
@@ -31,7 +31,7 @@ const TABS: { id: Tab; label: string; icon: IconName }[] = [
 
 @Component({
   selector: 'app-porumbel',
-  imports: [DateField, FormsModule, RouterLink, PigeonChip, ParentsEditor, Arbore, Breadcrumbs, Partajare, RezultateToate, ConcursRezultate, FisaEditabila, TPipe, GluePipe],
+  imports: [DateField, FormsModule, RouterLink, PigeonChip, ParentsEditor, Arbore, Breadcrumbs, Partajare, RezultateToate, ConcursRezultate, FisaEditabila, Icon, TPipe, GluePipe],
   template: `
     @if (error()) { <div class="error" role="alert">{{ error() }}</div> }
     @if (p(); as p) {
@@ -46,6 +46,14 @@ const TABS: { id: Tab; label: string; icon: IconName }[] = [
           </p>
         </div>
       </div>
+      <!-- În vânzare: trimis unui cumpărător care încă nu l-a primit. -->
+      @if (sale(); as v) {
+        <div class="notice for-sale" role="status">
+          <app-icon name="vinde" />
+          <span class="flow">{{ 'porumbel.in_vanzare' | t: { email: v.buyerEmail } }}</span>
+          <a class="link" [routerLink]="['/vanzari']" [queryParams]="{ sec: 'vandute', porumbel: p.id }">{{ 'porumbel.vezi_vanzarea' | t }}</a>
+        </div>
+      }
 
       <!-- Filele fișei (și „Vezi în arbore”, „Înapoi”) stau în banda de submeniuri de sus (app.ts), după ?fila=. -->
 
@@ -129,6 +137,8 @@ const TABS: { id: Tab; label: string; icon: IconName }[] = [
     .delete-zone { margin-top: 28px; border-color: #e7b4ae; }
     .delete-zone h3 { margin: 0; }
     .delete-zone p { margin: 0; }
+    .for-sale { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 4px 0 14px; }
+    .for-sale .flow { flex: 1 1 14em; font-weight: 600; }
     .title { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; flex-wrap: wrap; }
     .title h1 { margin-bottom: 4px; }
     .name { font-weight: 400; }
@@ -175,6 +185,8 @@ export default class Porumbel {
   readonly family = signal<Family | null>(null);
   readonly journal = signal<JournalEntry[]>([]);
   readonly version = signal(0);
+  /** Vânzarea în așteptare a porumbelului (cumpărătorul încă nu l-a primit), dacă are una. */
+  readonly sale = signal<{ buyerEmail: string } | null>(null);
   readonly error = signal('');
   readonly jError = signal('');
   jDate = todayIso();
@@ -190,6 +202,12 @@ export default class Porumbel {
     effect(() => {
       const id = this.id();
       untracked(() => this.load(id));
+    });
+    // La fiecare filă: vânzarea poate fi trimisă sau anulată din fila QR.
+    effect(() => {
+      this.tab();
+      const id = this.id();
+      untracked(() => this.loadSale(id));
     });
   }
 
@@ -217,6 +235,15 @@ export default class Porumbel {
       this.error.set('');
     } catch (e) {
       this.error.set(errorMessage(e));
+    }
+  }
+
+  private async loadSale(id: string) {
+    try {
+      const r = await this.api.get<{ outgoing: { status: string; buyerEmail: string }[] }>(`/transfers?pigeon=${encodeURIComponent(id)}`);
+      if (id === this.id()) this.sale.set(r.outgoing.find((o) => o.status === 'pending') ?? null);
+    } catch {
+      this.sale.set(null); // fără anunț; vânzarea se vede oricum în fila QR
     }
   }
 

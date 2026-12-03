@@ -66,6 +66,7 @@ function reasons(p: BoardPigeon): string {
                 </span>
                 <span class="mono ring">{{ ring(p) }}</span>
                 <span class="name">{{ p.name || ' ' }}</span>
+                @if (p.facts.forSale) { <span class="sale"><app-icon name="vinde" [size]="16" />{{ 'panou.in_vanzare' | t }}</span> }
                 <span class="meta muted">{{ p.year ?? '' }}@if (p.status) { · {{ catalog.label('statuses', p.status) }} }</span>
                 <span class="why">{{ s.resultsMode() ? resultsLine(p) : why(p) }}</span>
               </a>
@@ -128,6 +129,7 @@ function reasons(p: BoardPigeon): string {
     .sex { font-size: 1rem; padding-top: 2px; }
     .ring { font-size: 0.95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .name { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-height: 1.5em; }
+    .sale { display: inline-flex; align-items: center; gap: 4px; align-self: flex-start; padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-strong); font-size: 0.8rem; font-weight: 800; }
     .meta { font-size: 0.85rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .why { font-size: 0.8rem; color: var(--muted); line-height: 1.3; margin-top: 4px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
     .legend { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 24px; }

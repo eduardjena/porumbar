@@ -825,7 +825,7 @@
     "sens": "Cel mai bun coeficient la concurs, prescurtat."
   },
   "panou.cauta": "Caută…",
-  "panou.in_vanzare": {"text": "În vânzare · așteaptă cumpărătorul", "sens": "Pe caseta porumbelului: trimis unui cumpărător care încă nu l-a primit."},
+  "panou.in_vanzare": {"text": "În vânzare", "sens": "Pe caseta porumbelului: trimis unui cumpărător care încă nu l-a primit."},
   "panou.cauta_ajutor": "Caută după inel, nume, culoare, crescător, linie sau an",
   "panou.ordoneaza": "Ordonează",
   "panou.grupeaza": "Grupează",

@@ -127,6 +127,9 @@ src/            serverul (Node 24, ESM, Express 5, PostgreSQL prin `pg`)
                   necitit atunci, dar recunoscut acum, primesc cheia; idempotent, sare peste ce ar dubla alt porumbel
   catalog.js      listele: rase, culori (+ sinonime pentru citire, și maghiare), ochi, stări, criterii, jurnal, concursuri
   pedigree-format.js / pedigree-import.js / pedigree-reader.js   formatul deschis „porumbar-pedigree” v1, importul, citirea din poză (Claude)
+  pedigree-drafts.js  ciornele „Nefinalizat” (migrarea **29**, `pedigree_drafts`): fiecare citire din poză se păstrează
+                  singură (`/api/pedigrees/drafts`), fără să atingă porumbeii; „Adaugă pedigree-ul” (import cu `draftId`)
+                  o pune în cont și o șterge; caseta din Panou / Listă: `shared/ciorne-nefinalizate.ts`
   table-import.js, table-values.js, routes/imports.js   „Adu porumbeii din Excel” (`/api/import/excel`: preview, salvare,
                   last, undo): rândurile tabelului devin porumbei proprii; previzualizarea rulează același cod într-o
                   tranzacție anulată (rezumat exact), salvarea ține contul blocat (`lockAccount`). Evidența pentru anulare

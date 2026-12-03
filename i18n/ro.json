@@ -1243,6 +1243,10 @@
   },
   "form.ciorna_pastrata": "Am păstrat ce scriseseși data trecută.",
   "form.de_la_zero": "Începe de la zero",
+  "form.inel_il_ai": {"text": "Porumbelul {inel} e deja în porumbarul tău.", "sens": "Pe „Adaugă”, sub inel: inelul scris e al unui porumbel pe care îl ai deja (de ex. adus din pedigree sau din Excel)."},
+  "form.inel_e_stramos": "Porumbelul {inel} e deja în program, ca strămoș („Nu e în porumbarul meu”).",
+  "form.inel_completeaza_in_fisa": "Nu-l adăuga a doua oară: deschide-i fișa și completează acolo ce lipsește, cu „Schimbă” la fiecare parte.",
+  "form.inel_devine_al_tau": "Dacă salvezi aici, devine al tău și păstrează ce are deja (părinți, pui, ce era completat). Sau deschide-i fișa și completează acolo, cu „Schimbă”.",
   "form.parinti_text": "Scrie seria de inel a tatălui și a mamei. Vezi pe loc istoricul lor; dacă nu sunt încă în program, îi notezi.",
   "form.coi_pui": {
     "text": "Puiul lor are consangvinizare",

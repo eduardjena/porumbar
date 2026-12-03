@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { Api, errorMessage } from '../../core/api';
 import { CatalogService, percent, ringText } from '../../core/catalog';
-import { CoiResult, Pigeon, PigeonSummary } from '../../core/models';
+import { CoiResult, LookupResult, Pigeon, PigeonSummary } from '../../core/models';
 import { RingInput } from '../../shared/ring-input';
 import { Breadcrumbs, Crumb } from '../../shared/breadcrumbs';
 import { PigeonPicker } from '../../shared/pigeon-picker';
@@ -84,7 +84,16 @@ function writeDraft(id: string | undefined, d: Draft | null) {
             <label class="check"><input type="radio" name="kind" value="own" [(ngModel)]="f.kind" /> {{ 'porumbel.din_porumbarul_meu' | t }}</label>
             <label class="check"><input type="radio" name="kind" value="external" [(ngModel)]="f.kind" /> {{ 'porumbel.nu_e_al_meu' | t }}</label>
           </div>
-          <app-ring-input [(value)]="f.ring" [required]="f.kind === 'own'" />
+          <app-ring-input [value]="f.ring" (valueChange)="f.ring = $event; ringTyped($event)" [required]="f.kind === 'own'" />
+          <!-- Porumbel nou cu un inel pe care îl ai deja (de ex. din pedigree-ul citit sau din Excel): nu se adaugă a doua
+               oară, ci se completează din fișa lui. Strămoșul „nu e al meu” devine al tău la salvare, cu ce are deja. -->
+          @if (!id() && existing(); as e) {
+            <div class="warning stack already" role="status">
+              <strong>{{ (e.kind === 'own' ? 'form.inel_il_ai' : 'form.inel_e_stramos') | t: { inel: e.ring } }}</strong>
+              <span>{{ (e.kind === 'external' && f.kind === 'own' ? 'form.inel_devine_al_tau' : 'form.inel_completeaza_in_fisa') | t }}</span>
+              <a class="btn primary" [routerLink]="['/porumbei', e.id]" (click)="openExisting()">{{ 'actiune.deschide_fisa' | t }}</a>
+            </div>
+          }
           <fieldset class="row sexes">
             <legend>{{ 'porumbel.sexul' | t }}</legend>
             <label class="check"><input type="radio" name="sex" value="M" [(ngModel)]="f.sex" /> {{ 'sex.mascul' | t }}</label>
@@ -187,6 +196,8 @@ function writeDraft(id: string | undefined, d: Draft | null) {
     .score-buttons { display: flex; gap: 6px; }
     .score-buttons button { width: 48px; padding: 0; }
     .score-buttons button.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .already { gap: 8px; }
+    .already .btn { align-self: flex-start; }
     .actions { display: flex; gap: 12px; position: sticky; bottom: 0; padding: 12px 0; background: var(--bg); }
     .actions > * { flex: 1; }
     @media (max-width: 767px) { .actions { bottom: 76px; } }
@@ -215,6 +226,10 @@ export default class PorumbelForm implements OnInit {
   private original: Draft = empty();
   readonly busy = signal(false);
   readonly error = signal('');
+  /** Porumbelul din cont cu inelul scris (cel propriu înaintea strămoșului), doar la porumbel nou. */
+  readonly existing = signal<{ id: number; kind: 'own' | 'external'; ring: string } | null>(null);
+  private ringTimer: ReturnType<typeof setTimeout> | undefined;
+  private ringSeq = 0;
 
   async ngOnInit() {
     const draft = readDraft(this.id());
@@ -225,6 +240,7 @@ export default class PorumbelForm implements OnInit {
       this.original = structuredClone(base); // copie: formularul modifică obiectul din d()
       this.d.set(draft ?? base);
       this.restored.set(!!draft);
+      if (!saved && draft?.ring) this.ringTyped(draft.ring);
     } catch (e) {
       this.error.set(errorMessage(e));
       this.d.set(draft ?? empty());
@@ -257,6 +273,29 @@ export default class PorumbelForm implements OnInit {
   private diff(): string[] {
     const b = this.d();
     return b ? draftChanges(this.original, b, this.catalog) : [];
+  }
+
+  /** Inelul scris la porumbel nou: după o scurtă pauză, caută dacă îl ai deja în cont. */
+  ringTyped(ring: string) {
+    if (this.id()) return;
+    clearTimeout(this.ringTimer);
+    const seq = ++this.ringSeq;
+    if (!ring.trim()) return this.existing.set(null);
+    this.ringTimer = setTimeout(async () => {
+      try {
+        const r = await this.api.get<LookupResult>(`/pigeons/lookup?ring=${encodeURIComponent(ring.trim())}`);
+        if (seq !== this.ringSeq) return; // între timp s-a scris alt inel
+        const m = r.matches.find((x) => x.pigeon.kind === 'own') ?? r.matches[0];
+        this.existing.set(m ? { id: m.pigeon.id, kind: m.pigeon.kind, ring: ringText(m.pigeon) } : null);
+      } catch {
+        /* fără căutare: salvarea spune oricum dacă inelul e deja în porumbar */
+      }
+    }, 400);
+  }
+
+  /** Spre fișa porumbelului pe care îl ai deja: ce s-a scris aici pentru „porumbel nou” nu mai trebuie. */
+  openExisting() {
+    writeDraft(undefined, null);
   }
 
   /** Alege un părinte; liniile puiului se propun din liniile părinților, dacă n-ai scris altele. */

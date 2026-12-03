@@ -3,6 +3,7 @@ import { CanActivateFn, Router } from '@angular/router';
 import { Api } from './api';
 import { Account } from './models';
 import { PushService } from './push';
+import { clearOfflineData } from './offline';
 
 /** Ciornele formularelor (porumbar.ciorna.*) nu trebuie să rămână pentru următorul cont de pe același telefon. */
 export function clearDrafts() {
@@ -37,6 +38,8 @@ export class AuthService {
 
   async login(email: string, password: string): Promise<void> {
     const r = await this.api.post<{ account: Account }>('/auth/login', { email, password });
+    // Alt cont pe același telefon: copia celui de dinainte (pentru fără semnal) pleacă.
+    await clearOfflineData();
     this.account.set(r.account);
     // Telefonul își păstrează amintirile: abonamentul bun trece la contul intrat acum, altul se scoate (fără să țină intrarea în loc).
     void this.push.keepOrDrop();
@@ -52,6 +55,7 @@ export class AuthService {
 
   async resetPassword(token: string, password: string): Promise<void> {
     const r = await this.api.post<{ account: Account }>('/auth/reset', { token, password });
+    await clearOfflineData();
     this.account.set(r.account);
     void this.push.keepOrDrop();
   }
@@ -67,6 +71,8 @@ export class AuthService {
     await Promise.race([this.push.unsubscribe(), new Promise<void>((done) => setTimeout(done, 3000))]).catch(() => undefined);
     await this.api.post('/auth/logout').catch(() => undefined);
     this.account.set(null);
+    // Datele contului păstrate pentru fără semnal pleacă de pe telefon.
+    await clearOfflineData();
     clearDrafts();
   }
 }

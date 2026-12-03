@@ -8,7 +8,8 @@ import { Icon, IconName } from './shared/icon';
 import { ConfirmDialog } from './core/confirm';
 import { PlataService } from './core/plata';
 import { PayButton } from './shared/pay-button';
-import { TPipe, currentLang, formatDay, t, GluePipe } from './core/i18n';
+import { TPipe, currentLang, formatDay, formatDateTime, t, GluePipe } from './core/i18n';
+import { OfflineService } from './core/offline';
 
 interface NavItem {
   path: string;
@@ -96,6 +97,10 @@ const NAV: NavItem[] = [
     }
     <app-confirm-dialog />
     <main [class.with-bottom]="auth.account()">
+      <!-- Fără semnal: ce se vede vine din copia de pe telefon (doar citit). -->
+      @if (auth.account() && offline.active()) {
+        <div class="no-print sub-banner offline" role="status"><app-icon name="semnal" [size]="22" /><span>{{ offlineText() }}</span></div>
+      }
       @if (banner(); as b) {
         <div class="no-print" [class]="'sub-banner stack ' + b.kind + (b.big ? ' big' : '') + (bandOpen() ? ' open' : '')" role="status">
           <!-- Proba (mai mult de 5 zile): pe telefon un rând scurt, iar „Detalii” deschide textul întreg pe loc. -->
@@ -131,6 +136,8 @@ const NAV: NavItem[] = [
     .sub-banner { margin-bottom: 14px; font-weight: 600; flex-direction: column; align-items: stretch; gap: 10px; }
     .sub-banner.trial { background: var(--surface-2); color: var(--muted); border-radius: var(--radius-sm); padding: 10px 16px; font-weight: 500; }
     .sub-banner.big { padding: 18px; font-size: 1.15rem; }
+    .sub-banner.offline { flex-direction: row; align-items: center; gap: 10px; background: #263343; color: #fff; border-radius: var(--radius-sm); padding: 10px 16px; }
+    .sub-banner.offline app-icon { flex: none; }
     .sub-banner button { min-height: 48px; align-self: flex-start; }
     .sub-banner .short { display: none; }
     .sub-banner .more { min-height: 44px; padding: 0 2px; font-weight: 700; }
@@ -243,6 +250,13 @@ const NAV: NavItem[] = [
 })
 export class App {
   protected readonly auth = inject(AuthService);
+  protected readonly offline = inject(OfflineService);
+  /** Banda „Fără semnal”: de când e copia de pe telefon, dacă se știe. */
+  protected readonly offlineText = computed(() => {
+    currentLang();
+    const at = this.offline.savedAt();
+    return at ? t('fara_semnal.banda', { cand: formatDateTime(at, { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) }) : t('fara_semnal.banda_fara_data');
+  });
   private readonly router = inject(Router);
   private readonly title = inject(Title);
   protected readonly incoming = inject(IncomingService);
@@ -321,6 +335,7 @@ export class App {
         ['cod', 'cont.sub_cod', 'cupa'],
         ['limba', 'cont.limba', 'lista'],
         ['amintiri', 'cont.sub_amintiri', 'clopot'],
+        ['semnal', 'cont.sub_semnal', 'semnal'],
         ['iesire', 'cont.sub_iesire', 'iesire'],
       ];
       const current = all.some(([k]) => k === sec) ? sec : all[0][0];

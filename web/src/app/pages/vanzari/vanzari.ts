@@ -368,7 +368,13 @@ export default class Vanzari {
       () => {
         const el = this.host.nativeElement.querySelector<HTMLElement>(selector);
         if (!el) return;
-        el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        // Între banda de sus (lipită) și meniul de jos de pe telefon: centrată dacă încape, altfel cu marginea de sus la vedere.
+        const top = (document.querySelector('header.top')?.getBoundingClientRect().bottom ?? 0) + 12;
+        const nav = document.querySelector('.bottom-nav')?.getBoundingClientRect();
+        const bottom = (nav && nav.height ? nav.top : window.innerHeight) - 12;
+        const r = el.getBoundingClientRect();
+        const at = r.height < bottom - top ? top + (bottom - top - r.height) / 2 : top;
+        window.scrollTo({ top: window.scrollY + r.top - at, behavior: 'smooth' });
         el.focus({ preventScroll: true });
         el.classList.remove('flash');
         void el.offsetWidth; // repornește clipirea

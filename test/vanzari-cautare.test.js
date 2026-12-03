@@ -68,12 +68,10 @@ test('Panou: „În vânzare” doar la porumbeii trimiși și încă neprimiți
   assert.equal(forSale['Beta'], false, 'anulat');
 });
 
-test('vânzarea stă la Vânzări: fila QR doar trimite acolo, Vânduți are rândurile care se desfac', () => {
+test('vânzarea stă la Vânzări: fila QR fără vânzare, Vânduți are rândurile care se desfac', () => {
   const src = (f) => readFileSync(new URL(`../web/src/app/pages/${f}`, import.meta.url), 'utf8');
   const qr = src('porumbel/partajare.ts');
-  assert.doesNotMatch(qr, /<app-vanzare/, 'fila QR nu mai vinde');
-  assert.match(qr, /queryParams\]="\{ sec: 'vandute', vinde: pigeon\(\)\.id \}"/);
-  assert.match(qr, /queryParams\]="\{ sec: 'vandute', porumbel: pigeon\(\)\.id \}"/);
+  assert.doesNotMatch(qr, /<app-vanzare|\/vanzari/, 'fila QR are doar linkul și codul QR, fără vânzare');
   const v = src('vanzari/vanzari.ts');
   assert.match(v, /\[attr\.aria-expanded\]="open\(\) === o\.id" \(click\)="toggle\(o\.id\)"/);
   assert.match(v, /\(click\)="cancelSale\(o\)"/);

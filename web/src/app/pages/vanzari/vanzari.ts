@@ -1,4 +1,4 @@
-import { Component, computed, effect, input, inject, signal, untracked } from '@angular/core';
+import { afterNextRender, Component, computed, effect, ElementRef, inject, Injector, input, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { Api, errorMessage } from '../../core/api';
@@ -84,7 +84,7 @@ interface Outgoing {
 
     <!-- „Vinde un porumbel”: alegi porumbelul (inel sau nume), apoi aceeași vânzare ca în fișa lui, fila QR. -->
     @if (selling()) {
-      <section class="card stack sell">
+      <section class="card stack sell" tabindex="-1">
         <div class="sell-head">
           <strong>{{ 'vanzari.alege_porumbel' | t }}</strong>
           <button type="button" class="close" (click)="closeSell()" [attr.aria-label]="'actiune.inchide' | t" [title]="'actiune.inchide' | t"><app-icon name="inchide" /></button>
@@ -145,7 +145,7 @@ interface Outgoing {
 
     <!-- Fiecare vânzare e un rând care se desface pe loc: mesajul, „Anulează vânzarea” (în așteptare), „Deschide fișa”. -->
     @for (o of outgoing(); track o.id) {
-      <div class="card sold" [class.open]="open() === o.id">
+      <div class="card sold" [class.open]="open() === o.id" [attr.data-sale]="o.id" tabindex="-1">
         <button type="button" class="out" [attr.aria-expanded]="open() === o.id" (click)="toggle(o.id)">
           <span class="who"><strong class="mono">{{ o.ring ?? ('text.fara_inel' | t) }}</strong>@if (o.name) {<ng-container>{{ ' „' | glue }}{{ o.name }}{{ '”' | glue }}</ng-container>}</span>
           <span class="muted buyer">{{ o.buyerEmail }}</span>
@@ -202,6 +202,10 @@ interface Outgoing {
     .sel { display: flex; flex-direction: column; gap: 2px; font-size: 0.85rem; font-weight: 600; color: var(--muted); flex: 1 1 0; min-width: 0; }
     .sel select { min-height: 48px; width: 100%; }
     @media (min-width: 768px) { .sold-tools .search { flex: 1 1 18em; } .sel { flex: 0 1 13em; } }
+    .sold:focus, .sell:focus { outline: none; }
+    .flash { animation: flash 1.6s ease-out; }
+    @keyframes flash { 0%, 40% { box-shadow: 0 0 0 3px var(--accent); } 100% { box-shadow: 0 0 0 3px transparent; } }
+    @media (prefers-reduced-motion: reduce) { .flash { animation: none; } }
     .only { justify-content: space-between; margin: 0 0 12px; font-weight: 700; }
     .sold { padding: 0; margin-bottom: 8px; overflow: hidden; }
     .out { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 9em 8em; gap: 6px 16px; align-items: center; width: 100%;
@@ -228,6 +232,8 @@ export default class Vanzari {
   private readonly api = inject(Api);
   private readonly router = inject(Router);
   private readonly confirm = inject(ConfirmService);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly injector = inject(Injector);
   /** Anunțul de sus („Cineva ți-a trimis un porumbel”) se ține la zi de aici. */
   private readonly waiting = inject(IncomingService);
   /** Submeniul din banda de sus: ?sec=vandute; altfel cei care vin la tine. */
@@ -300,7 +306,11 @@ export default class Vanzari {
       this.waiting.set(r.incoming.length);
       this.outgoing.set(r.outgoing);
       // Venit din fișa porumbelului: vânzarea în așteptare (sau cea mai nouă) e deja desfăcută.
-      if (openOne) this.open.set((r.outgoing.find((o) => o.status === 'pending') ?? r.outgoing[0])?.id ?? null);
+      if (openOne) {
+        const id = (r.outgoing.find((o) => o.status === 'pending') ?? r.outgoing[0])?.id ?? null;
+        this.open.set(id);
+        if (id) this.focusBox(`[data-sale="${id}"]`);
+      }
       this.total.set(r.outgoingTotal);
       this.pageSize.set(r.pageSize);
       // O pagină care nu mai există (de ex. după anulări): ultima.
@@ -346,7 +356,26 @@ export default class Vanzari {
     this.selling.set(true);
     this.q = '';
     await this.choose({ id } as PigeonSummary);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    this.focusBox('.sell');
+  }
+
+  /**
+   * Caseta deschisă (vânzarea venită din fișă sau „Vinde porumbelul”): adusă în mijlocul ecranului, cu focus și o clipire
+   * scurtă, ca omul să vadă imediat unde e.
+   */
+  private focusBox(selector: string) {
+    afterNextRender(
+      () => {
+        const el = this.host.nativeElement.querySelector<HTMLElement>(selector);
+        if (!el) return;
+        el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        el.focus({ preventScroll: true });
+        el.classList.remove('flash');
+        void el.offsetWidth; // repornește clipirea
+        el.classList.add('flash');
+      },
+      { injector: this.injector },
+    );
   }
 
   async cancelSale(o: Outgoing) {

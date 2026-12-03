@@ -51,18 +51,6 @@ import { TPipe, t, GluePipe, glue } from '../../core/i18n';
         }
         @if (error()) { <div class="error" role="alert"><app-icon name="alerta" />{{ error() }}</div> }
       </section>
-      <!-- Vânzarea stă la Vânzări: de aici doar drumul spre ea, cu porumbelul ales (sau vânzarea lui deschisă). -->
-      <section class="card sale">
-        <h2><app-icon name="vinde" />{{ 'vanzare.titlu' | t }}</h2>
-        <p class="muted">{{ 'partajare.vanzarea_la_vanzari' | t }}</p>
-        <div class="row">
-          @if (saleOpen()) {
-            <a class="btn primary" [routerLink]="['/vanzari']" [queryParams]="{ sec: 'vandute', porumbel: pigeon().id }"><app-icon name="vinde" />{{ 'porumbel.vezi_vanzarea' | t }}</a>
-          } @else {
-            <a class="btn primary" [routerLink]="['/vanzari']" [queryParams]="{ sec: 'vandute', vinde: pigeon().id }"><app-icon name="vinde" />{{ 'vanzare.titlu' | t }}</a>
-          }
-        </div>
-      </section>
     }
   `,
   styles: `
@@ -74,9 +62,6 @@ import { TPipe, t, GluePipe, glue } from '../../core/i18n';
     .link { word-break: break-all; background: var(--surface-2); padding: 10px 12px; border-radius: 12px; margin: 0; }
     .small { font-size: 0.9rem; margin: 0; }
     .share > .error { flex-basis: 100%; }
-    .sale { margin-top: 16px; display: flex; flex-direction: column; gap: 10px; }
-    .sale h2 { margin: 0; display: flex; align-items: center; gap: 10px; }
-    .sale p { margin: 0; }
     @media (max-width: 767px) { .qr { flex-basis: 100%; max-width: 360px; margin: 0 auto; } }
   `,
 })
@@ -86,8 +71,6 @@ export class Partajare {
   private readonly confirm = inject(ConfirmService);
   private readonly trial = inject(TrialPigeon);
   readonly pigeon = input.required<Pigeon>();
-  /** Porumbelul are o vânzare în așteptare sau e vândut: „Vezi vânzarea” în loc de „Vinde porumbelul”. */
-  readonly saleOpen = input(false);
   readonly url = signal<string | null>(null);
   readonly loaded = signal(false);
   readonly copied = signal(false);

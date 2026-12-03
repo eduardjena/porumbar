@@ -99,7 +99,7 @@ const TABS: { id: Tab; label: string; icon: IconName }[] = [
           <app-concurs-rezultate [focusPigeon]="p.id" (saved)="showTab('rezultate')" />
         }
         @case ('qr') {
-          <app-partajare [pigeon]="p" [saleOpen]="!!sale() || p.status === 'vandut'" />
+          <app-partajare [pigeon]="p" />
         }
         @case ('jurnal') {
           <form class="card stack" (ngSubmit)="addEntry()">

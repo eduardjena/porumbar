@@ -1127,7 +1127,6 @@
   "partajare.qr_eticheta": "Cod QR pentru {url}",
   "partajare.porneste_explicatie": "Pornește linkul ca să dai pedigree-ul altui crescător: îl scanează cu telefonul sau îl deschide din mesaj. Doar cine are linkul îl vede; îl poți opri oricând.",
   "partajare.ce_se_vede": "Se văd: inelul, sexul, numele, culoarea, crescătorul și textul pentru pedigree, pe 5 generații. Nu se văd: notele, jurnalul, starea.",
-  "partajare.vanzarea_la_vanzari": "Vânzarea (trimiterea porumbelului în contul cumpărătorului) se face la Vânzări → Vânduți.",
   "partajare.porneste": "Pornește linkul",
   "partajare.porniti_titlu": "Pornești linkul public?",
   "partajare.porniti_rand1": "Oricine are linkul sau scanează codul vede pedigree-ul acestui porumbel (fără note și jurnal).",
@@ -1640,7 +1639,7 @@
   "vanzari.nu_primesc": "Nu îl primesc",
   "vanzari.niciunul": "Niciun porumbel în așteptare. Când cineva îți vinde un porumbel pe emailul contului tău, apare aici.",
   "vanzari.vandute": "Vânduți",
-  "vanzari.nimic": "Nimic încă. Apasă „Vinde un porumbel” sau vinde-l din fișa lui, fila „QR”.",
+  "vanzari.nimic": "Nimic încă. Apasă „Vinde un porumbel”.",
   "vanzari.st_pending": {
     "text": "În așteptare",
     "sens": "Vânzarea așteaptă să fie primită de cumpărător."

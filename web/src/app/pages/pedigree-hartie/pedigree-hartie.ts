@@ -1,4 +1,4 @@
-import { Component, DestroyRef, ElementRef, computed, effect, inject, input, signal, viewChild } from '@angular/core';
+import { Component, DestroyRef, ElementRef, computed, effect, inject, input, signal, untracked, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { Api, errorMessage } from '../../core/api';
@@ -65,6 +65,8 @@ function forgetOldDraft() {
 @Component({
   selector: 'app-pedigree-hartie',
   imports: [FormsModule, RouterLink, Icon, TPipe, GluePipe, CititorPoza, ImportChoices],
+  // Închiderea filei sau reîncărcarea cu pedigree nesalvat: browserul întreabă (cu textul lui).
+  host: { '(window:beforeunload)': 'onBeforeUnload($event)' },
   template: `
     <!-- În cadrul Panoului: titlul și explicația („hartie.intro”) le pune cadrul; totul stă în lățimea site-ului. -->
     <div class="wide">
@@ -92,12 +94,13 @@ function forgetOldDraft() {
           </div>
         </section>
       } @else {
-        @if (mod() === 'poza') { <app-cititor-poza (read)="fillFromReading($event)" /> }
+        @if (mod() === 'poza') { <app-cititor-poza (read)="fromReading($event)" /> }
 
         <!-- La „din poză”, căsuțele apar abia după citire, ca să verifici și să corectezi; de mână e caseta a patra. -->
         @if (mod() === 'manual' || readDone()) {
         <section class="card top-fields">
           <h2>{{ (mod() === 'poza' ? 'hartie.verifica_citirea' : 'hartie.card_manual') | t }}</h2>
+          @if (draftId()) { <p class="warning draft-note"><app-icon name="alerta" />{{ 'hartie.ciorna_pastrata' | t }}</p> }
           <fieldset class="kind">
             <!-- Pentru cititoarele de ecran; pe ecran titlul de mai sus și textul butoanelor spun destul. -->
             <legend class="vh">{{ 'hartie.porumbelul_este' | t }}</legend>
@@ -150,7 +153,7 @@ function forgetOldDraft() {
           <button type="button" class="primary big" [disabled]="saving()" (click)="save()">
             <app-icon name="bifa" />{{ saving() ? ('text.se_salveaza' | t) : ('hartie.adauga_n' | t: { n: count() }) }}
           </button>
-          <button type="button" class="link" (click)="clearAll()">{{ 'hartie.goleste_tot' | t }}</button>
+          <button type="button" class="link" (click)="clearAll()">{{ (draftId() ? 'hartie.sterge_ciorna' : 'hartie.goleste_tot') | t }}</button>
         </div>
         }
       }
@@ -195,6 +198,7 @@ function forgetOldDraft() {
     .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin: 20px 0 40px; }
     .big { min-height: 56px; font-size: 1.1rem; padding: 0 24px; }
     .done { margin-top: 12px; }
+    .draft-note { flex-basis: 100%; margin: 0; font-weight: 600; }
     .done h2 { display: flex; align-items: center; gap: 10px; }
     @media (max-width: 1000px) {
       .wide { width: 100%; margin-left: 0; }
@@ -223,6 +227,12 @@ export default class PedigreeHartie {
 
   /** Din rută: '' = alegerea (patru casete), 'poza' = citirea din poză / PDF și căsuțele, 'manual' = doar căsuțele. */
   readonly mod = input<'' | 'poza' | 'manual'>('');
+  /** Din adresă (?ciorna=ID): ciorna „Nefinalizat” deschisă din listă, cu căsuțele cum s-au citit / corectat. */
+  readonly ciorna = input<string | undefined>(undefined);
+  /** Ciorna în care se păstrează singur pedigree-ul citit (până la „Adaugă pedigree-ul”). */
+  readonly draftId = signal<number | null>(null);
+  private saveTimer: ReturnType<typeof setTimeout> | undefined;
+  private saving$: Promise<void> = Promise.resolve();
   /** La „din poză”: căsuțele se arată după ce s-a citit un pedigree (pentru verificare). */
   readonly readDone = signal(false);
   readonly d = signal<Draft>(emptyDraft());
@@ -232,6 +242,11 @@ export default class PedigreeHartie {
   readonly saving = signal(false);
   readonly result = signal<ImportResult | null>(null);
   protected readonly count = computed(() => this.d().slots.filter(filled).length);
+  /** Ceva completat (citit din poză sau scris) și nesalvat: la plecare din pagină întrebăm. */
+  readonly unsaved = computed(() => !this.result() && this.count() > 0 && (!this.draftId() || this.draftText() !== this.savedText()));
+  /** Arborele de acum, ca text (pentru ciornă). */
+  private readonly draftText = computed(() => JSON.stringify({ root: this.tree(1), kind: this.d().kind }));
+  private readonly savedText = signal('');
 
   private readonly sheet = viewChild<ElementRef<HTMLElement>>('sheet');
   /** Liniile dintre căsuțe (calea SVG), măsurate după ce s-au așezat căsuțele. */
@@ -248,7 +263,60 @@ export default class PedigreeHartie {
       ro.observe(el);
       el.querySelectorAll('.slot').forEach((s) => ro!.observe(s));
     });
-    inject(DestroyRef).onDestroy(() => ro?.disconnect());
+    inject(DestroyRef).onDestroy(() => {
+      ro?.disconnect();
+      void this.flushDraft();
+    });
+    // Ciorna deschisă din listă.
+    effect(() => {
+      const id = Number(this.ciorna());
+      if (this.mod() === 'poza' && id && id !== untracked(() => this.draftId())) void untracked(() => this.openDraft(id));
+    });
+    // Ce corectează omul în căsuțe se păstrează singur în ciornă (la o secundă după ultima schimbare).
+    effect(() => {
+      const text = this.draftText();
+      if (!this.draftId() || this.result() || text === this.savedText()) return;
+      clearTimeout(this.saveTimer);
+      this.saveTimer = setTimeout(() => void this.flushDraft(), 1000);
+    });
+  }
+
+  /** Trimite ciornei ce s-a schimbat (o dată, chiar dacă e chemată de mai multe ori). */
+  flushDraft(): Promise<void> {
+    clearTimeout(this.saveTimer);
+    const id = this.draftId();
+    const text = this.draftText();
+    if (!id || this.result() || text === this.savedText() || !this.tree(1)) return this.saving$;
+    this.saving$ = this.saving$
+      .then(() => this.api.put(`/pedigrees/drafts/${id}`, JSON.parse(text)))
+      .then(() => this.savedText.set(text))
+      .catch(() => undefined); // fără rețea: rămâne „nepăstrat”, iar plecarea întreabă
+    return this.saving$;
+  }
+
+  private async openDraft(id: number) {
+    await this.flushDraft();
+    try {
+      const { draft } = await this.api.get<{ draft: { id: number; root: PedigreeNode; kind: Kind } }>(`/pedigrees/drafts/${id}`);
+      this.startOver();
+      this.d.set({ ...emptyDraft(), kind: draft.kind });
+      this.draftId.set(draft.id);
+      await this.fillFromReading(draft.root);
+      this.savedText.set(this.draftText());
+    } catch (e) {
+      this.error.set(errorMessage(e));
+    }
+  }
+
+  /** O citire nouă: arborele în căsuțe și ciorna lui. Ciorna de dinainte (dacă era) e acum cuprinsă în pagină sau golită. */
+  async fromReading(ev: { root: PedigreeNode; draftId: number | null }) {
+    const before = this.draftId();
+    await this.fillFromReading(ev.root);
+    if (!ev.draftId) return;
+    if (before && before !== ev.draftId) await this.api.delete(`/pedigrees/drafts/${before}`).catch(() => undefined);
+    this.draftId.set(ev.draftId);
+    this.savedText.set('');
+    void this.flushDraft();
   }
 
   /** Copil → părinți: din mijlocul marginii drepte a copilului, la jumătatea spațiului, apoi la tată și la mamă. */
@@ -421,8 +489,11 @@ export default class PedigreeHartie {
     if (!ok) return;
     this.saving.set(true);
     try {
-      const r = await this.api.post<ImportResult>('/pedigrees/import', { root: this.tree(1), rootKind: this.d().kind });
+      clearTimeout(this.saveTimer);
+      const r = await this.api.post<ImportResult>('/pedigrees/import', { root: this.tree(1), rootKind: this.d().kind, draftId: this.draftId() });
       this.result.set(r);
+      this.draftId.set(null); // serverul a șters ciorna
+      if (this.ciorna()) void this.router.navigate([], { queryParams: { ciorna: null }, queryParamsHandling: 'merge', replaceUrl: true });
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (e) {
       this.error.set(errorMessage(e));
@@ -431,12 +502,48 @@ export default class PedigreeHartie {
     }
   }
 
+  /**
+   * Plecarea spre altă pagină a aplicației (garda din rute). Un crescător a citit 3 pedigree-uri din poze și a plecat
+   * fără „Adaugă pedigree-ul”: citirile s-au numărat, pedigree-urile s-au pierdut. Acum întrebăm înainte.
+   */
+  async canLeave(): Promise<boolean> {
+    // Cu ciornă: ce s-a corectat se mai trimite o dată, iar pedigree-ul rămâne în listă ca „Nefinalizat”.
+    if (this.draftId()) await this.flushDraft();
+    if (!this.unsaved()) return true;
+    return this.confirm.ask({
+      title: t('hartie.nesalvat_titlu'),
+      lines: [t(this.readDone() ? 'hartie.nesalvat_citit' : 'hartie.nesalvat_text'), t('hartie.nesalvat_cum')],
+      confirmLabel: t('hartie.nesalvat_pleci'),
+      cancelLabel: t('hartie.nesalvat_raman'),
+      danger: true,
+    });
+  }
+
+  protected onBeforeUnload(e: BeforeUnloadEvent) {
+    if (!this.unsaved()) return;
+    e.preventDefault();
+    e.returnValue = ''; // browserele mai vechi
+  }
+
   async clearAll() {
-    if (this.count() && !(await this.confirm.ask({ title: t('hartie.golesti_titlu'), lines: [t('hartie.golesti_text')], confirmLabel: t('hartie.golesti_da'), danger: true }))) return;
+    const id = this.draftId();
+    if (id) {
+      if (!(await this.confirm.ask({ title: t('hartie.stergi_ciorna_titlu'), lines: [t('hartie.stergi_ciorna_text')], confirmLabel: t('hartie.stergi_ciorna_da'), danger: true }))) return;
+      try {
+        await this.api.delete(`/pedigrees/drafts/${id}`);
+      } catch (e) {
+        this.error.set(errorMessage(e));
+        return;
+      }
+    } else if (this.count() && !(await this.confirm.ask({ title: t('hartie.golesti_titlu'), lines: [t('hartie.golesti_text')], confirmLabel: t('hartie.golesti_da'), danger: true }))) return;
     this.startOver();
+    if (this.ciorna()) void this.router.navigate(['/porumbei/pedigree/poza']);
   }
 
   startOver() {
+    clearTimeout(this.saveTimer);
+    this.draftId.set(null);
+    this.savedText.set('');
     this.readDone.set(false);
     this.result.set(null);
     this.hints.set({});

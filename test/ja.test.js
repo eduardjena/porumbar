@@ -15,7 +15,7 @@ export const GROUPS = [
   { nume: 'porumbel', prefixe: ['porumbel', 'form', 'parinti', 'cuib', 'amintiri', 'amintire', 'data', 'cip'] },
   { nume: 'perechi', prefixe: ['perechi', 'arbore', 'rezultate', 'concurs'] },
   { nume: 'vanzari', prefixe: ['tratamente', 'tratament', 'vanzari', 'vanzare', 'partajare', 'public', 'fisa', 'tiparire', 'pdf', 'hartie', 'toate'] },
-  { nume: 'excel', prefixe: ['excel', 'import_excel', 'import', 'scan', 'cititor', 'eroare'] },
+  { nume: 'excel', prefixe: ['excel', 'import_excel', 'import', 'scan', 'cititor', 'ciorne', 'eroare'] },
 ];
 
 /** Grupele deja traduse (toate). */

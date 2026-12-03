@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal, viewChild } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -6,6 +6,7 @@ import { AuthService } from '../../core/auth';
 import { Api, errorMessage } from '../../core/api';
 import { PasswordField } from '../../shared/password-field';
 import { LangSwitch } from '../../shared/lang-switch';
+import { TermeniDialog } from '../../shared/termeni-dialog';
 import { TPipe, currentLang, t } from '../../core/i18n';
 import { countryOptions } from '../../core/countries';
 import { countryInNumber, dialOf, examplePhone, guessCountry, phoneCountries, phoneProblem } from '../../core/phone';
@@ -35,7 +36,7 @@ const TERMS: Record<string, string> = {
  */
 @Component({
   selector: 'app-cont-nou',
-  imports: [FormsModule, RouterLink, PasswordField, LangSwitch, TPipe],
+  imports: [FormsModule, RouterLink, PasswordField, LangSwitch, TermeniDialog, TPipe],
   styles: `
     /* Capcana pentru roboți: în afara ecranului (nu display:none, ca să o completeze și ei), fără etichetă pentru cititorul de ecran. */
     .hp { position: absolute; left: -10000px; top: auto; width: 1px; height: 1px; overflow: hidden; }
@@ -132,9 +133,10 @@ const TERMS: Record<string, string> = {
           <div data-f="terms" [class.bad]="bad('terms')" class="stack">
             <label class="check terms">
               <input type="checkbox" name="terms" [(ngModel)]="terms" (ngModelChange)="clear('terms')" [attr.aria-invalid]="bad('terms')" />
-              <span>{{ 'cont_nou.termeni_bifa' | t }}<a [href]="termsUrl()" target="_blank" rel="noopener">{{ 'cont_nou.termeni_link' | t }}</a> <span class="req">*</span></span>
+              <span>{{ 'cont_nou.termeni_bifa' | t }}<a [href]="termsUrl()" target="_blank" rel="noopener" (click)="openTerms($event)">{{ 'cont_nou.termeni_link' | t }}</a> <span class="req">*</span></span>
             </label>
             @if (err('terms'); as e) { <div class="field-error" role="alert">{{ e }}</div> }
+            <app-termeni-dialog [acceptable]="true" (accepted)="termsAccepted($event)" />
           </div>
           @if (error()) { <div class="error" role="alert">{{ error() }}</div> }
           <button class="primary wide" type="submit" [disabled]="busy()">{{ (busy() ? 'cont_nou.se_creeaza' : 'cont_nou.fa_contul') | t }}</button>
@@ -161,6 +163,9 @@ export default class ContNou {
   protected readonly example = computed(() => examplePhone(this.phoneCountrySig()));
   website = '';
   terms = false;
+  /** Textul termenilor citit în fereastră și acceptat (dovada, păstrată la înscriere). */
+  private termsHash: string | null = null;
+  private readonly termsDialog = viewChild.required(TermeniDialog);
   readonly error = signal('');
   /** Ce e greșit la fiecare câmp (după ce omul a apăsat „Fă contul”); se șterge când scrie în el. */
   protected readonly errors = signal<Record<string, { msg: string; empty?: string; exists?: boolean }>>({});
@@ -197,6 +202,19 @@ export default class ContNou {
   }
   /** Termenii, în limba aleasă pe ecran. */
   protected readonly termsUrl = computed(() => TERMS[currentLang()] ?? TERMS['ro']);
+
+  /** Termenii se deschid într-o fereastră pe aceeași pagină (nu în tab nou). */
+  protected openTerms(ev: MouseEvent) {
+    ev.preventDefault();
+    this.termsDialog().show(currentLang(), this.termsUrl());
+  }
+
+  /** „Am citit și accept” în fereastră: bifa se pune singură. */
+  protected termsAccepted(hash: string) {
+    this.terms = true;
+    this.termsHash = hash;
+    this.clear('terms');
+  }
 
   constructor() {
     // La schimbarea limbii, țara implicită o urmează (dacă omul n-a ales încă alta).
@@ -268,7 +286,7 @@ export default class ContNou {
       const email = this.email.trim();
       await this.auth.register({
         name: this.name.trim(), email, phone: this.phone.trim(), phoneCountry: this.phoneCountry, city: this.city.trim(), password: this.password, lang: currentLang(), country: this.country,
-        acceptTerms: this.terms, website: this.website,
+        acceptTerms: this.terms, termsHash: this.termsHash, website: this.website,
       });
       this.sentTo.set(email);
     } catch (e) {

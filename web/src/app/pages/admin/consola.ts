@@ -1,11 +1,12 @@
 import { UpperCasePipe } from '@angular/common';
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, OnInit, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Api, errorMessage } from '../../core/api';
 import { ConfirmService } from '../../core/confirm';
 import { Icon } from '../../shared/icon';
 import { IdentityFields, IdentityForm, emptyIdentity, identityBody } from './identity-fields';
 import { DateField } from '../../shared/date-field';
+import { TermeniDialog, TermsText } from '../../shared/termeni-dialog';
 
 type Status = 'unconfirmed' | 'trial' | 'trial-ended' | 'active' | 'expiring' | 'expired';
 interface Row {
@@ -84,6 +85,16 @@ const PAYMENT_STATUS: Record<Payment['status'], string> = {
   applied: 'aplicată', unmatched: 'fără cont', refunded: 'rambursată', partially_refunded: 'rambursată parțial',
 };
 
+/** O acceptare a termenilor (dovada): versiunea, limba, momentul, IP-ul și browserul; textHash = textul exact arătat. */
+interface TermsAcceptance {
+  version: string;
+  lang: string | null;
+  textHash: string | null;
+  acceptedAt: string;
+  ip: string | null;
+  userAgent: string | null;
+}
+
 const iso = (d: Date) => d.toISOString().slice(0, 10);
 function plusOneYear(start: string) {
   const [y, m, d] = start.split('-').map(Number);
@@ -99,7 +110,7 @@ function plusOneYear(start: string) {
  */
 @Component({
   selector: 'app-consola',
-  imports: [DateField, FormsModule, Icon, IdentityFields, UpperCasePipe],
+  imports: [DateField, FormsModule, Icon, IdentityFields, TermeniDialog, UpperCasePipe],
   template: `
     <div class="wide">
       <div class="title-row">
@@ -309,6 +320,23 @@ function plusOneYear(start: string) {
               </section>
             }
 
+            <section class="stack box">
+              <h3>Termeni acceptați</h3>
+              @for (t of terms(); track $index) {
+                <div class="terms">
+                  <div><strong>Versiunea {{ t.version }}</strong>@if (t.lang) { · {{ t.lang | uppercase }} } · {{ when(t.acceptedAt) }}</div>
+                  @if (t.ip || t.userAgent) { <div class="muted small">@if (t.ip) { IP {{ t.ip }} }@if (t.ip && t.userAgent) { · }@if (t.userAgent) { {{ t.userAgent }} }</div> }
+                  @if (t.textHash) {
+                    <button type="button" (click)="showTerms(t.textHash)"><app-icon name="fisa" />Vezi textul acceptat</button>
+                  } @else {
+                    <span class="muted small">Acceptat înainte să păstrăm textul: e versiunea {{ t.version }} de pe sit.</span>
+                  }
+                </div>
+              } @empty { <p class="muted">Nicio acceptare înregistrată.</p> }
+              @if (termsError()) { <p class="error">{{ termsError() }}</p> }
+            </section>
+            <app-termeni-dialog />
+
             <section class="stack">
               <h3>Istoric</h3>
               @for (e of events(); track $index) {
@@ -369,6 +397,9 @@ function plusOneYear(start: string) {
     .link { word-break: break-all; background: var(--surface-2); padding: 8px 10px; border-radius: 10px; font-size: 0.85rem; }
     .ev { font-size: 0.92rem; }
     .pay { font-size: 0.95rem; padding: 4px 0; }
+    .terms { display: grid; gap: 4px; justify-items: start; padding: 6px 0; border-bottom: 1px solid var(--border); }
+    .terms:last-of-type { border-bottom: 0; }
+    .small { font-size: 0.85rem; overflow-wrap: anywhere; }
     .ok { color: var(--ok); font-weight: 700; }
     .pay-alerts { margin-bottom: 16px; border-color: var(--danger); }
     .sheet { display: flex; flex-direction: column; padding: 10px 12px; border: 1px dashed var(--border); border-radius: 10px; background: #fff; color: #263343; line-height: 1.35; }
@@ -413,6 +444,10 @@ export default class Consola implements OnInit {
   backupPassword = '';
   readonly selectedId = signal<number | null>(null);
   readonly events = signal<Event[]>([]);
+  /** Dovada acceptării termenilor (cea mai nouă sus). */
+  readonly terms = signal<TermsAcceptance[]>([]);
+  readonly termsError = signal('');
+  private readonly termsDialog = viewChild(TermeniDialog);
   readonly link = signal<{ link: string; emailed: boolean } | null>(null);
   readonly copied = signal(false);
   readonly showNew = signal(false);
@@ -463,9 +498,22 @@ export default class Consola implements OnInit {
 
   /** Istoricul și plățile contului deschis. */
   private async loadDetail(id: number) {
-    const r = await this.api.get<{ events: Event[]; payments: Payment[] }>(`/admin/accounts/${id}`);
+    const r = await this.api.get<{ events: Event[]; payments: Payment[]; terms?: TermsAcceptance[] }>(`/admin/accounts/${id}`);
     this.events.set(r.events);
+    this.terms.set(r.terms ?? []);
+    this.termsError.set('');
     this.payments.set(r.payments ?? []);
+  }
+
+  /** Textul exact pe care l-a acceptat omul (păstrat la înscriere), în aceeași fereastră ca la înscriere, fără „Accept”. */
+  async showTerms(hash: string) {
+    this.termsError.set('');
+    try {
+      const r = await this.api.get<{ text: TermsText }>(`/admin/terms-texts/${encodeURIComponent(hash)}`);
+      this.termsDialog()?.showText(r.text);
+    } catch (e) {
+      this.termsError.set(errorMessage(e));
+    }
   }
 
   /** Plățile fără cont și rambursările (deasupra listei). */

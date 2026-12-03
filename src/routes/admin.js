@@ -10,6 +10,7 @@ import { isLang, t } from '../i18n.js';
 import { releaseTrialPigeon } from '../trial-export.js';
 import { PaymentLinkError, grantPaidYear } from '../polar.js';
 import { YEAR_READS_WHERE, readsOfRow } from '../reads.js';
+import { acceptancesOf, termsText } from '../terms.js';
 
 /*
  * Consola vânzătorului (un singur admin: contul cu ADMIN_EMAIL). Vede datele de cont ale crescătorilor (nume,
@@ -233,7 +234,16 @@ export function adminRouter() {
       account: row(a),
       payments: payments.map(paymentOut),
       events: events.map((e) => ({ kind: e.kind, amount: e.amount_micros == null ? null : Math.round(e.amount_micros / 1e4) / 100, note: e.note, createdAt: e.created_at })),
+      // Dovada acceptării termenilor (versiunea, limba, ziua și ora, IP-ul, browserul, textul exact).
+      terms: await acceptancesOf(a.id),
     });
+  });
+
+  // Textul exact al termenilor acceptați (păstrat la prima arătare), pentru „Vezi textul acceptat”.
+  r.get('/terms-texts/:hash', async (req, res) => {
+    const text = await termsText(req.params.hash);
+    if (!text) throw notFound();
+    res.json({ text });
   });
 
   // Plățile Polar fără cont (plătitorul n-a venit din aplicație sau contul nu mai există): de legat de mână.

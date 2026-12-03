@@ -825,6 +825,7 @@
     "sens": "Cel mai bun coeficient la concurs, prescurtat."
   },
   "panou.cauta": "Caută…",
+  "panou.in_vanzare": {"text": "În vânzare · așteaptă cumpărătorul", "sens": "Pe caseta porumbelului: trimis unui cumpărător care încă nu l-a primit."},
   "panou.cauta_ajutor": "Caută după inel, nume, culoare, crescător, linie sau an",
   "panou.ordoneaza": "Ordonează",
   "panou.grupeaza": "Grupează",
@@ -997,6 +998,8 @@
     "sens": "Firimitura: înapoi la lista porumbeilor."
   },
   "porumbel.vezi_in_arbore": "Vezi în arbore",
+  "porumbel.in_vanzare": "În vânzare: așteaptă ca {email} să-l primească.",
+  "porumbel.vezi_vanzarea": "Vezi vânzarea",
   "porumbel.rasa": "Rasa",
   "porumbel.linii": "Linii",
   "porumbel.culoare": "Culoare",

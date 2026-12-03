@@ -115,6 +115,8 @@ export interface BoardFacts {
   breeding: boolean;
   /** Generația în porumbar: 1 = adus din afară, 2 = puii lor… */
   loftGen: number;
+  /** În vânzare: trimis unui cumpărător care încă nu l-a primit. */
+  forSale: boolean;
   /** Ce e de completat: sex, culoare, parinti / tata / mama. */
   missing: string[];
 }

@@ -58,3 +58,11 @@ test('lista porumbeilor găsește numele și fără spații', async () => {
   const r = await call('/api/pigeons?q=DE546', { cookie: s });
   assert.deepEqual(r.data.pigeons.map((p) => p.name), ['DE 546']);
 });
+
+test('Panou: „În vânzare” doar la porumbeii trimiși și încă neprimiți', async () => {
+  const board = (await call('/api/board', { cookie: s })).data.pigeons;
+  const forSale = Object.fromEntries(board.map((p) => [p.name, p.facts.forSale]));
+  assert.equal(forSale['Alfa'], true, 'în așteptare');
+  assert.equal(forSale['DE 546'], false, 'primit de cumpărător');
+  assert.equal(forSale['Beta'], false, 'anulat');
+});

@@ -8,7 +8,7 @@ import { Icon, IconName } from './shared/icon';
 import { ConfirmDialog } from './core/confirm';
 import { PlataService } from './core/plata';
 import { PayButton } from './shared/pay-button';
-import { TPipe, currentLang, formatDay, t } from './core/i18n';
+import { TPipe, currentLang, formatDay, t, GluePipe } from './core/i18n';
 
 interface NavItem {
   path: string;
@@ -59,7 +59,7 @@ const NAV: NavItem[] = [
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, RouterLink, Icon, ConfirmDialog, TPipe, PayButton],
+  imports: [RouterOutlet, RouterLink, Icon, ConfirmDialog, TPipe, GluePipe, PayButton],
   template: `
     @if (auth.account()) {
       <header class="top">
@@ -97,8 +97,12 @@ const NAV: NavItem[] = [
     <app-confirm-dialog />
     <main [class.with-bottom]="auth.account()">
       @if (banner(); as b) {
-        <div class="no-print" [class]="'sub-banner stack ' + b.kind + (b.big ? ' big' : '')" role="status">
-          <span>{{ b.text }}</span>
+        <div class="no-print" [class]="'sub-banner stack ' + b.kind + (b.big ? ' big' : '') + (bandOpen() ? ' open' : '')" role="status">
+          <!-- Proba (mai mult de 5 zile): pe telefon un rând scurt, iar „Detalii” deschide textul întreg pe loc. -->
+          @if (b.short) {
+            <span class="short">{{ b.short }}{{ ' ' | glue }}<button type="button" class="link more" [attr.aria-expanded]="bandOpen()" (click)="bandOpen.set(!bandOpen())">{{ (bandOpen() ? 'banda.mai_putin' : 'banda.detalii') | t }}</button></span>
+          }
+          <span class="full">{{ b.text }}</span>
           <!-- Roșu (principal) doar când contează: proba se termină în 5 zile, s-a terminat sau abonamentul expiră. -->
           @if (b.action === 'pay') { <app-pay-button [primary]="b.kind !== 'trial'" /> }
           @if (b.action === 'resend') {
@@ -128,6 +132,8 @@ const NAV: NavItem[] = [
     .sub-banner.trial { background: var(--surface-2); color: var(--muted); border-radius: var(--radius-sm); padding: 10px 16px; font-weight: 500; }
     .sub-banner.big { padding: 18px; font-size: 1.15rem; }
     .sub-banner button { min-height: 48px; align-self: flex-start; }
+    .sub-banner .short { display: none; }
+    .sub-banner .more { min-height: 44px; padding: 0 2px; font-weight: 700; }
     /* Numărul de porumbei trimiși de alți crescători, ca o notificare deasupra iconiței Vânzări. */
     .top-nav .ico, .bottom-nav .ico { position: relative; }
     .top-nav .ico { display: inline-grid; }
@@ -194,6 +200,10 @@ const NAV: NavItem[] = [
     }
     .made-by:hover { color: var(--accent-strong); text-decoration: underline; }
     @media (max-width: 767px) {
+      /* Banda de probă: un rând scurt; textul întreg și butonul de plată doar după „Detalii”. */
+      .sub-banner.trial .short { display: flex; flex-wrap: wrap; align-items: center; gap: 0 4px; font-size: 0.85rem; }
+      .sub-banner.trial:not(.open) .full, .sub-banner.trial:not(.open) app-pay-button { display: none; }
+      .sub-banner.trial { gap: 6px; padding: 4px 12px 4px 16px; }
       .made-by { position: static; display: block; width: fit-content; margin: 28px 0 0 auto; background: none; }
       .top-inner { padding: 8px 16px; }
       .band-inner { padding: 0 16px; }
@@ -419,11 +429,13 @@ export class App {
   /** Banda de sus pentru crescători: „doar citire” sau abonamentul care expiră curând. */
   /** „Trimite din nou” din banda de confirmare: 'sent' = a plecat linkul, 'busy' = se trimite. */
   protected readonly resend = signal<'' | 'busy' | 'sent'>('');
+  /** Pe telefon: textul întreg al benzii de probă, deschis cu „Detalii”. */
+  protected readonly bandOpen = signal(false);
   private readonly api = inject(Api);
   private readonly plata = inject(PlataService);
 
   /** Banda de sus pentru crescători: confirmarea emailului, proba, „doar citire” sau abonamentul care expiră curând. */
-  protected readonly banner = computed((): { kind: string; big: boolean; text: string; action: 'pay' | 'resend' | null } | null => {
+  protected readonly banner = computed((): { kind: string; big: boolean; text: string; short?: string; action: 'pay' | 'resend' | null } | null => {
     const a = this.auth.account();
     const s = a?.subscription;
     if (!a || a.isAdmin || !s) return null;
@@ -439,7 +451,10 @@ export class App {
         return null; // nu mai poate fi intrat în cont până confirmă emailul
       case 'trial': {
         const days = s.trialDaysLeft ?? 0;
-        return { kind: days <= 5 ? 'notice' : 'trial', big: false, text: t('banda.proba', { count: days, data: formatDay(s.trialEnd ?? null) }), action };
+        const data = formatDay(s.trialEnd ?? null);
+        // Ultimele 5 zile: textul întreg peste tot (contează); până atunci, pe telefon, doar rândul scurt.
+        const short = days > 5 ? t('banda.proba_scurt', { data }) : undefined;
+        return { kind: days <= 5 ? 'notice' : 'trial', big: false, text: t('banda.proba', { count: days, data }), short, action };
       }
       case 'trial-ended':
         return { kind: 'warning', big: true, text: t('banda.proba_gata', { activare }), action };

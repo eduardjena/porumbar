@@ -3240,6 +3240,12 @@
     "other": "Ești în proba gratuită până pe {data} (au mai rămas {count} de zile). Poți folosi aproape tot; pedigree-ul tipărit și codul QR merg pentru un singur porumbel, iar vânzarea merge cu abonamentul plătit.",
     "sens": "Banda de sus, în timpul probei gratuite de 30 de zile. {data} = ultima zi a probei."
   },
+  "banda.proba_scurt": {
+    "text": "Probă gratuită până pe {data}",
+    "sens": "Pe telefon, banda de probă scurtă (un rând), urmată de butonul „Detalii” care deschide textul întreg banda.proba."
+  },
+  "banda.detalii": "Detalii",
+  "banda.mai_putin": "Mai puțin",
   "banda.proba_gata": {
     "text": "Proba s-a terminat: poți vedea porumbeii, dar nu poți adăuga, schimba sau tipări nimic.{activare}",
     "sens": "{activare} = fraza despre activare (începe cu spațiu); goală când se poate plăti online."

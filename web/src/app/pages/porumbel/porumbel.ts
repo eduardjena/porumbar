@@ -51,7 +51,7 @@ const TABS: { id: Tab; label: string; icon: IconName }[] = [
         <div class="notice for-sale" role="status">
           <app-icon name="vinde" />
           <span class="flow">{{ 'porumbel.in_vanzare' | t: { email: v.buyerEmail } }}</span>
-          @if (tab() !== 'qr') { <button type="button" class="link" (click)="showTab('qr')">{{ 'porumbel.vezi_vanzarea' | t }}</button> }
+          <a class="link" [routerLink]="['/vanzari']" [queryParams]="{ sec: 'vandute', porumbel: p.id }">{{ 'porumbel.vezi_vanzarea' | t }}</a>
         </div>
       }
 
@@ -99,7 +99,7 @@ const TABS: { id: Tab; label: string; icon: IconName }[] = [
           <app-concurs-rezultate [focusPigeon]="p.id" (saved)="showTab('rezultate')" />
         }
         @case ('qr') {
-          <app-partajare [pigeon]="p" />
+          <app-partajare [pigeon]="p" [saleOpen]="!!sale() || p.status === 'vandut'" />
         }
         @case ('jurnal') {
           <form class="card stack" (ngSubmit)="addEntry()">

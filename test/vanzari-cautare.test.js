@@ -1,6 +1,7 @@
 // Vânzări → Vânduți: căutare (inel, nume fără spații, cumpărător), starea și ordinea; căutarea porumbeilor fără spații.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { apiCaller } from './helpers/api.js';
 import { startTestApp } from './helpers/db.js';
 import { newAccount } from './helpers/accounts.js';
@@ -65,4 +66,16 @@ test('Panou: „În vânzare” doar la porumbeii trimiși și încă neprimiți
   assert.equal(forSale['Alfa'], true, 'în așteptare');
   assert.equal(forSale['DE 546'], false, 'primit de cumpărător');
   assert.equal(forSale['Beta'], false, 'anulat');
+});
+
+test('vânzarea stă la Vânzări: fila QR doar trimite acolo, Vânduți are rândurile care se desfac', () => {
+  const src = (f) => readFileSync(new URL(`../web/src/app/pages/${f}`, import.meta.url), 'utf8');
+  const qr = src('porumbel/partajare.ts');
+  assert.doesNotMatch(qr, /<app-vanzare/, 'fila QR nu mai vinde');
+  assert.match(qr, /queryParams\]="\{ sec: 'vandute', vinde: pigeon\(\)\.id \}"/);
+  assert.match(qr, /queryParams\]="\{ sec: 'vandute', porumbel: pigeon\(\)\.id \}"/);
+  const v = src('vanzari/vanzari.ts');
+  assert.match(v, /\[attr\.aria-expanded\]="open\(\) === o\.id" \(click\)="toggle\(o\.id\)"/);
+  assert.match(v, /\(click\)="cancelSale\(o\)"/);
+  assert.match(v, /qs\.set\('pigeon'/);
 });

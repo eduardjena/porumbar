@@ -1,4 +1,4 @@
-import { Component, computed, input, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, effect, input, inject, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { Api, errorMessage } from '../../core/api';
@@ -27,6 +27,7 @@ interface Outgoing {
   name: string | null;
   status: 'pending' | 'accepted' | 'cancelled';
   buyerEmail: string;
+  includePrivate: boolean;
   createdAt: string;
   decidedAt: string | null;
 }
@@ -134,13 +135,40 @@ interface Outgoing {
       </div>
     }
 
+    <!-- Vânzările unui singur porumbel (venit din fișa lui): cu „Toate vânzările” înapoi la listă. -->
+    @if (porumbel()) {
+      <div class="only row">
+        <span>{{ 'vanzari.doar_porumbel' | t: { inel: outgoing()[0]?.ring ?? '' } }}</span>
+        <a class="btn" [routerLink]="['/vanzari']" [queryParams]="{ sec: 'vandute' }">{{ 'vanzari.toate_vanzarile' | t }}</a>
+      </div>
+    }
+
+    <!-- Fiecare vânzare e un rând care se desface pe loc: mesajul, „Anulează vânzarea” (în așteptare), „Deschide fișa”. -->
     @for (o of outgoing(); track o.id) {
-      <a class="card out" [routerLink]="['/porumbei', o.pigeonId]" [queryParams]="{ fila: 'qr' }">
-        <span class="who"><strong class="mono">{{ o.ring ?? ('text.fara_inel' | t) }}</strong>@if (o.name) {<ng-container>{{ ' „' | glue }}{{ o.name }}{{ '”' | glue }}</ng-container>}</span>
-        <span class="muted buyer">{{ o.buyerEmail }}</span>
-        <span class="st" [class]="'st ' + o.status">{{ label(o.status) }}</span>
-        <span class="muted">{{ date(o.decidedAt ?? o.createdAt) }}</span>
-      </a>
+      <div class="card sold" [class.open]="open() === o.id">
+        <button type="button" class="out" [attr.aria-expanded]="open() === o.id" (click)="toggle(o.id)">
+          <span class="who"><strong class="mono">{{ o.ring ?? ('text.fara_inel' | t) }}</strong>@if (o.name) {<ng-container>{{ ' „' | glue }}{{ o.name }}{{ '”' | glue }}</ng-container>}</span>
+          <span class="muted buyer">{{ o.buyerEmail }}</span>
+          <span class="st" [class]="'st ' + o.status">{{ label(o.status) }}</span>
+          <span class="muted when">{{ date(o.decidedAt ?? o.createdAt) }}<app-icon name="jos" [size]="18" class="chev" /></span>
+        </button>
+        @if (open() === o.id) {
+          <div class="detail stack">
+            @switch (o.status) {
+              @case ('pending') {
+                <p>{{ 'vanzare.asteapta' | t }}{{ ' ' | glue }}<strong>{{ o.buyerEmail }}</strong>{{ ' ' | glue }}{{ 'vanzare.trimis_pe' | t: { data: date(o.createdAt) } }}{{ o.includePrivate ? ('vanzare.cu_notele' | t) : '' }}{{ '.' | glue }}</p>
+              }
+              @case ('accepted') { <p class="ok">{{ 'vanzare.vandut' | t: { email: o.buyerEmail, data: date(o.decidedAt ?? o.createdAt) } }}</p> }
+              @default { <p>{{ 'vanzari.anulata' | t: { email: o.buyerEmail, data: date(o.decidedAt ?? o.createdAt) } }}</p> }
+            }
+            <div class="row">
+              @if (o.status === 'pending') { <button type="button" class="danger" (click)="cancelSale(o)">{{ 'vanzare.anuleaza' | t }}</button> }
+              @if (o.status === 'cancelled' && !inTrial()) { <button type="button" (click)="sellPigeon(o.pigeonId)"><app-icon name="vinde" />{{ 'vanzari.vinde_din_nou' | t }}</button> }
+              <a class="btn" [routerLink]="['/porumbei', o.pigeonId]"><app-icon name="fisa" />{{ 'actiune.deschide_fisa' | t }}</a>
+            </div>
+          </div>
+        }
+      </div>
     } @empty {
       <p class="muted">{{ (filtered() ? 'vanzari.nimic_gasit' : inTrial() ? 'vanzari.nimic_proba' : 'vanzari.nimic') | t }}</p>
     }
@@ -174,19 +202,29 @@ interface Outgoing {
     .sel { display: flex; flex-direction: column; gap: 2px; font-size: 0.85rem; font-weight: 600; color: var(--muted); flex: 1 1 0; min-width: 0; }
     .sel select { min-height: 48px; width: 100%; }
     @media (min-width: 768px) { .sold-tools .search { flex: 1 1 18em; } .sel { flex: 0 1 13em; } }
-    .out { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 9em 7em; gap: 6px 16px; align-items: center; text-decoration: none; color: var(--text); margin-bottom: 8px; }
+    .only { justify-content: space-between; margin: 0 0 12px; font-weight: 700; }
+    .sold { padding: 0; margin-bottom: 8px; overflow: hidden; }
+    .out { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 9em 8em; gap: 6px 16px; align-items: center; width: 100%;
+           min-height: 56px; padding: 14px 16px; border: 0; border-radius: 0; background: transparent; box-shadow: none; color: var(--text);
+           font: inherit; font-weight: 500; text-align: left; cursor: pointer; }
+    .out:hover { background: var(--accent-soft); }
     .out > span { min-width: 0; overflow-wrap: anywhere; }
-    @media (max-width: 640px) { .out { grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; } .out .st { grid-row: 1; grid-column: 2; } .out .buyer, .out > span:last-child { grid-column: 1 / -1; text-align: left; } }
+    .when { display: inline-flex; align-items: center; justify-content: flex-end; gap: 6px; }
+    .chev { flex: none; transition: transform 0.15s; }
+    .open .chev { transform: rotate(180deg); }
+    .detail { padding: 4px 16px 16px; border-top: 1px solid var(--border); padding-top: 12px; }
+    .detail p { margin: 0; }
+    .ok { color: var(--ok); font-weight: 700; }
+    @media (max-width: 640px) { .out { grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; } .out .st { grid-row: 1; grid-column: 2; } .out .buyer, .out .when { grid-column: 1 / -1; } .when { justify-content: space-between; } }
     .pager { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 16px; flex-wrap: wrap; }
     .st { font-weight: 800; }
     .out .st { text-align: right; }
-    .out > span:last-child { text-align: right; }
     .st.accepted { color: var(--ok); }
     .st.pending { color: var(--accent-strong); }
     .st.cancelled { color: var(--muted); }
   `,
 })
-export default class Vanzari implements OnInit {
+export default class Vanzari {
   private readonly api = inject(Api);
   private readonly router = inject(Router);
   private readonly confirm = inject(ConfirmService);
@@ -194,6 +232,12 @@ export default class Vanzari implements OnInit {
   private readonly waiting = inject(IncomingService);
   /** Submeniul din banda de sus: ?sec=vandute; altfel cei care vin la tine. */
   readonly sec = input<string>();
+  /** ?porumbel=: doar vânzările acestui porumbel (din fișa lui), cu cea în așteptare deschisă. */
+  readonly porumbel = input<string>();
+  /** ?vinde=: „Vinde un porumbel” deschis direct cu acest porumbel (din fișa lui, fila QR). */
+  readonly vinde = input<string>();
+  /** Rândul desfăcut din Vânduți. */
+  readonly open = signal<number | null>(null);
   readonly incoming = signal<Incoming[]>([]);
   readonly outgoing = signal<Outgoing[]>([]);
   readonly error = signal('');
@@ -227,13 +271,26 @@ export default class Vanzari implements OnInit {
   protected readonly date = (iso: string) => formatDate(iso);
   protected readonly label = (s: Outgoing['status']) => t(`vanzari.st_${s}`);
 
-  ngOnInit() {
-    this.load();
+  constructor() {
+    // Lista se reîncarcă și când adresa schimbă porumbelul (aceeași pagină, alt ?porumbel=).
+    effect(() => {
+      const one = this.porumbel();
+      untracked(() => {
+        this.open.set(null);
+        this.page.set(1);
+        this.load(!!one);
+      });
+    });
+    effect(() => {
+      const id = Number(this.vinde());
+      if (id) untracked(() => this.sellPigeon(id));
+    });
   }
 
-  private async load() {
+  private async load(openOne = false) {
     const seq = ++this.loadSeq;
     const qs = new URLSearchParams({ page: String(this.page()), sort: this.soldSort() });
+    if (Number(this.porumbel())) qs.set('pigeon', String(Number(this.porumbel())));
     if (this.soldQ().trim()) qs.set('q', this.soldQ().trim());
     if (this.soldStatus()) qs.set('status', this.soldStatus());
     try {
@@ -242,6 +299,8 @@ export default class Vanzari implements OnInit {
       this.incoming.set(r.incoming);
       this.waiting.set(r.incoming.length);
       this.outgoing.set(r.outgoing);
+      // Venit din fișa porumbelului: vânzarea în așteptare (sau cea mai nouă) e deja desfăcută.
+      if (openOne) this.open.set((r.outgoing.find((o) => o.status === 'pending') ?? r.outgoing[0])?.id ?? null);
       this.total.set(r.outgoingTotal);
       this.pageSize.set(r.pageSize);
       // O pagină care nu mai există (de ex. după anulări): ultima.
@@ -276,6 +335,29 @@ export default class Vanzari implements OnInit {
   async reloadSold() {
     this.page.set(1);
     await this.load();
+  }
+
+  toggle(id: number) {
+    this.open.set(this.open() === id ? null : id);
+  }
+
+  /** „Vinde un porumbel” deschis cu porumbelul dat (din fișa lui sau „Vinde din nou”). */
+  async sellPigeon(id: number) {
+    this.selling.set(true);
+    this.q = '';
+    await this.choose({ id } as PigeonSummary);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  async cancelSale(o: Outgoing) {
+    const ok = await this.confirm.ask({ title: t('vanzare.anuleaza_titlu'), lines: [t('vanzare.anuleaza_rand', { email: o.buyerEmail })], confirmLabel: t('vanzare.anuleaza_da'), danger: true });
+    if (!ok) return;
+    try {
+      await this.api.post(`/transfers/${o.id}/cancel`);
+      await this.load();
+    } catch (e) {
+      this.error.set(errorMessage(e));
+    }
   }
 
   openSell() {

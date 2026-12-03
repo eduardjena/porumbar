@@ -5,16 +5,28 @@ import { AuthService } from '../../core/auth';
 import { Api, errorMessage } from '../../core/api';
 import { ConfirmService, changes } from '../../core/confirm';
 import { PushService } from '../../core/push';
-import { LANGS, TPipe, formatDay, isPublicLang, t, GluePipe } from '../../core/i18n';
+import { LANGS, TPipe, formatDay, formatDateTime, isPublicLang, t, GluePipe } from '../../core/i18n';
+import { Icon } from '../../shared/icon';
 import { InstallApp } from '../../shared/install-app';
 import { PayButton } from '../../shared/pay-button';
 import { PlataService } from '../../core/plata';
+import { WARM_KEY, clearOfflineData, offlineReady, warmAll } from '../../core/offline';
 
 const yes = (v: boolean | undefined) => t(v ? 'text.da' : 'text.nu');
 
+/** Când s-au pus ultima oară toți porumbeii pe acest telefon (Cont → Fără semnal). */
+function readWarm(): { at: string; count: number } | null {
+  try {
+    const v = JSON.parse(localStorage.getItem(WARM_KEY) ?? 'null');
+    return v && typeof v.at === 'string' && typeof v.count === 'number' ? v : null;
+  } catch {
+    return null;
+  }
+}
+
 @Component({
   selector: 'app-cont',
-  imports: [FormsModule, TPipe, GluePipe, InstallApp, PayButton],
+  imports: [FormsModule, TPipe, GluePipe, Icon, InstallApp, PayButton],
   styles: `
     .subs { margin-bottom: 20px; } .subs h2 { margin: 0; } .subs p { margin: 0; }
     .reads ul { margin: 4px 0 0; padding-left: 22px; } .reads li { margin: 2px 0; }
@@ -197,6 +209,22 @@ const yes = (v: boolean | undefined) => t(v ? 'text.da' : 'text.nu');
     </div>
     }
 
+    @if (section() === 'semnal') {
+    <div class="stack notif">
+      <h2>{{ 'cont.fara_semnal' | t }}</h2>
+      <div class="card stack">
+        <p>{{ 'cont.fara_semnal_text' | t }}</p>
+        <p>{{ 'cont.fara_semnal_toti' | t }}</p>
+        @if (lastWarm(); as l) { <div class="notice" role="status">{{ 'cont.fara_semnal_ultima' | t: { cand: when(l.at), total: l.count } }}</div> }
+        <button type="button" class="primary wide" [disabled]="warmBusy()" (click)="warmUp()"><app-icon name="semnal" />{{ 'cont.fara_semnal_buton' | t }}</button>
+        @if (warmText()) { <p role="status" aria-live="polite">{{ warmText() }}</p> }
+        @if (warmError()) { <div class="error" role="alert">{{ warmError() }}</div> }
+        <p class="muted">{{ 'cont.fara_semnal_iphone' | t }}</p>
+      </div>
+      <app-install-app />
+    </div>
+    }
+
     @if (section() === 'iesire') {
     <h2>{{ 'cont.iesire' | t }}</h2>
     <button type="button" class="wide" (click)="logout()">{{ 'cont.iesi' | t }}</button>
@@ -219,7 +247,7 @@ export default class Cont {
   /** Submeniul din banda de sus (?sec=); vânzătorul n-are abonament, așa că pornește de la datele de pe fișă. */
   readonly sec = input<string>();
   protected readonly section = computed(() => {
-    const all = ['abonament', 'fisa', 'apare', 'cod', 'limba', 'amintiri', 'iesire'];
+    const all = ['abonament', 'fisa', 'apare', 'cod', 'limba', 'amintiri', 'semnal', 'iesire'];
     const s = this.sec();
     const admin = !!this.auth.account()?.isAdmin;
     // Crescătorul n-are pagina „Datele de pe fișă” (le vede la „Ce apare pe fișă”); un link vechi ?sec=fisa duce acolo.
@@ -254,6 +282,45 @@ export default class Cont {
   readonly error = signal('');
   readonly deleteError = signal('');
   protected readonly day = formatDay;
+  /** Fără semnal: ultima dată când s-au pus toți porumbeii pe telefon (pe acest telefon). */
+  protected readonly lastWarm = signal<{ at: string; count: number } | null>(readWarm());
+  protected readonly warmBusy = signal(false);
+  protected readonly warmText = signal('');
+  protected readonly warmError = signal('');
+  protected readonly when = (iso: string) => formatDateTime(iso, { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+
+  /** Pune pe telefon toți porumbeii proprii (fișa și pedigree-ul), ca să se vadă și fără semnal. */
+  async warmUp() {
+    this.warmError.set('');
+    this.warmText.set('');
+    if (!(await offlineReady())) return this.warmError.set(t('cont.fara_semnal_nesuportat'));
+    this.warmBusy.set(true);
+    try {
+      // Telefonul să nu șteargă singur copia când rămâne fără spațiu (browserul hotărăște; de obicei da, cu iconița pe ecran).
+      void navigator.storage?.persist?.().catch(() => false);
+      const ids = (await this.api.get<{ pigeons: { id: number }[] }>('/board')).pigeons.map((p) => p.id);
+      await fetch('/api/pigeons?kind=own', { credentials: 'same-origin' }).catch(() => undefined);
+      this.warmText.set(t('cont.fara_semnal_progres', { gata: 0, total: ids.length }));
+      const ok = await warmAll(ids, (gata, total) => this.warmText.set(t('cont.fara_semnal_progres', { gata, total })));
+      this.warmText.set('');
+      if (ok < ids.length) {
+        this.warmError.set(t('cont.fara_semnal_eroare', { gata: ok, total: ids.length }));
+      } else {
+        const info = { at: new Date().toISOString(), count: ids.length };
+        try {
+          localStorage.setItem(WARM_KEY, JSON.stringify(info));
+        } catch {
+          /* fără stocare locală: doar nu ținem minte data */
+        }
+        this.lastWarm.set(info);
+      }
+    } catch (e) {
+      this.warmText.set('');
+      this.warmError.set(errorMessage(e));
+    } finally {
+      this.warmBusy.set(false);
+    }
+  }
 
   async save() {
     this.saved.set(false);
@@ -423,6 +490,7 @@ export default class Cont {
     try {
       await this.api.delete('/auth/me', { password: this.deletePassword });
       this.auth.account.set(null);
+      await clearOfflineData();
       this.router.navigateByUrl('/intra');
     } catch (e) {
       this.deleteError.set(errorMessage(e));

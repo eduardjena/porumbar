@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth';
 import { Api, errorMessage } from '../../core/api';
 import { Account } from '../../core/models';
+import { clearOfflineData } from '../../core/offline';
 import { LangSwitch } from '../../shared/lang-switch';
 import { TPipe } from '../../core/i18n';
 
@@ -55,7 +56,9 @@ export default class Confirma {
     try {
       const r = await this.api.post<{ account: Account }>('/auth/confirm', { token: this.token() });
       this.trial.set(r.account?.subscription?.status === 'trial');
-      // Linkul te bagă în cont (serverul a făcut sesiunea): contul și banda probei, fără reîncărcare.
+      // Linkul te bagă în cont (serverul a făcut sesiunea): contul și banda probei, fără reîncărcare. Copia altui cont
+      // (pentru fără semnal) pleacă de pe telefon.
+      await clearOfflineData();
       await this.auth.refresh().catch(() => undefined);
       this.state.set('done');
     } catch (e) {

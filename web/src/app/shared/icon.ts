@@ -6,7 +6,7 @@ import { Component, input } from '@angular/core';
  */
 export type IconName =
   | 'panou' | 'retea' | 'plus' | 'cont' | 'lista' | 'cautare' | 'editeaza' | 'arbore' | 'jurnal' | 'poze' | 'rude'
-  | 'fisa' | 'minus' | 'ramificare' | 'rotire' | 'mutare' | 'iesire' | 'sterge' | 'inainte' | 'inapoi' | 'alerta' | 'porumbel' | 'inchide' | 'bifa' | 'copac' | 'qr' | 'tipar' | 'trimite' | 'ordonare' | 'grupare' | 'filtru' | 'jos' | 'copie' | 'vinde' | 'cupa' | 'ou' | 'calendar' | 'tratament' | 'vaccin' | 'clopot' | 'tabel' | 'cuib';
+  | 'fisa' | 'minus' | 'ramificare' | 'rotire' | 'mutare' | 'iesire' | 'sterge' | 'inainte' | 'inapoi' | 'alerta' | 'porumbel' | 'inchide' | 'bifa' | 'copac' | 'qr' | 'tipar' | 'trimite' | 'ordonare' | 'grupare' | 'filtru' | 'jos' | 'copie' | 'vinde' | 'semnal' | 'cupa' | 'ou' | 'calendar' | 'tratament' | 'vaccin' | 'clopot' | 'tabel' | 'cuib';
 
 @Component({
   selector: 'app-icon',
@@ -60,6 +60,7 @@ export type IconName =
         <!-- Cuibul: un culcuș rotund, cu două ouă în el. -->
         @case ('cuib') { <ellipse cx="9.5" cy="8" rx="2.6" ry="3.4" /><ellipse cx="14.7" cy="8.6" rx="2.6" ry="3.4" /><path d="M2 12h20a10 7.5 0 0 1-20 0z" /><path d="M5.5 15.2l4.5 1.3M18.5 15.2 14 16.5M8.5 18.6h7" /> }
         @case ('vinde') { <path d="M12.6 2.6A2 2 0 0 0 11.2 2H4a2 2 0 0 0-2 2v7.2a2 2 0 0 0 .6 1.4l8.7 8.7a2.4 2.4 0 0 0 3.4 0l6.6-6.6a2.4 2.4 0 0 0 0-3.4z" /><circle cx="7.5" cy="7.5" r=".5" /> }
+        @case ('semnal') { <path d="M12 20h.01M8.5 16.4a5 5 0 0 1 7 0M5 12.9a10 10 0 0 1 5.2-2.7M19 12.9a10 10 0 0 0-2-1.5M2 8.8a15 15 0 0 1 4.2-2.6M22 8.8a15 15 0 0 0-11.3-3.8M2 2l20 20" /> }
       }
     </svg>
   `,

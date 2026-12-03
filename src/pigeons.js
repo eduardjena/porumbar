@@ -201,6 +201,19 @@ const COLS = `kind, ring_raw, ring_key, ring_country, ring_year, ring_club, ring
   color_text, eye_color, status, hatched_on, breeder_text, pedigree_text, evaluation, search_text`;
 
 /** `lang` = limba contului care scrie inelul (doar ce scrie omul; copiile din vânzare / „Preia” nu o dau). */
+/** Doar câmpurile completate dintr-o fișă trimisă (fără null, text gol, listă goală, bifă nepusă, evaluare goală). */
+function filledOnly(input) {
+  const empty = (v) => v == null || v === false || (typeof v === 'string' && !v.trim()) || (Array.isArray(v) && !v.length);
+  const out = {};
+  for (const [k, v] of Object.entries(input ?? {})) {
+    if (k === 'evaluation' && v && typeof v === 'object') {
+      const scores = Object.values(v.scores ?? {}).some((x) => x != null);
+      if (scores || ['calitati', 'deDorit', 'defecte'].some((x) => !empty(v[x]))) out[k] = v;
+    } else if (!empty(v)) out[k] = v;
+  }
+  return out;
+}
+
 export async function createPigeon(accountId, input, { lang = null } = {}) {
   const p = validate(input ?? {}, null, lang);
   return tx(async () => {
@@ -209,7 +222,9 @@ export async function createPigeon(accountId, input, { lang = null } = {}) {
     const key = ringKey(p.ring);
     if (p.kind === 'own' && key) {
       const ext = await one(`SELECT id FROM pigeons WHERE account_id = ? AND kind = 'external' AND ring_key = ?`, accountId, key);
-      if (ext) return updatePigeon(accountId, ext.id, { ...input, kind: 'own' }, { lang });
+      // Formularul „Adaugă” trimite toate câmpurile, cele goale ca null: ele nu șterg ce avea strămoșul (nume, culoare,
+      // textul de pe pedigree); doar ce s-a completat acum se scrie peste.
+      if (ext) return updatePigeon(accountId, ext.id, { ...filledOnly(input), kind: 'own' }, { lang });
     }
     await checkDuplicate(accountId, p);
     const now = nowIso();

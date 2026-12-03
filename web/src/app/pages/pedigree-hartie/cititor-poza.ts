@@ -86,7 +86,8 @@ function toBase64(blob: Blob): Promise<string> {
 export class CititorPoza {
   private readonly api = inject(Api);
   private readonly auth = inject(AuthService);
-  readonly read = output<PedigreeNode>();
+  /** Arborele citit și ciorna în care l-a păstrat serverul („Nefinalizat”), dacă a păstrat-o. */
+  readonly read = output<{ root: PedigreeNode; draftId: number | null }>();
   protected readonly isAdmin = computed(() => !!this.auth.account()?.isAdmin);
   protected readonly contact = computed(() => this.auth.account()?.sellerContact ?? null);
   /** Citirile din poze ale anului de abonament (incluse în abonament). */
@@ -116,8 +117,8 @@ export class CititorPoza {
   }
 
   private async send(body: { mime: string; data: string }) {
-    const r = await this.api.post<{ root: PedigreeNode; filled: number; notes: string; unclear?: number }>('/pedigrees/read', body);
-    this.read.emit(r.root);
+    const r = await this.api.post<{ root: PedigreeNode; filled: number; notes: string; unclear?: number; draftId?: number | null }>('/pedigrees/read', body);
+    this.read.emit({ root: r.root, draftId: r.draftId ?? null });
     this.auth.refresh().catch(() => undefined); // contorul de citiri
     this.unclear.set(r.unclear ?? 0);
     const text = `${t('cititor.completat', { count: r.filled })}${r.notes ? glue(' ') + r.notes : ''}`;

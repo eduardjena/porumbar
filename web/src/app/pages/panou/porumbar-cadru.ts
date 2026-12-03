@@ -8,6 +8,7 @@ import { TratamenteBanda } from './tratamente-banda';
 import { CuiburiBanda } from './cuiburi-banda';
 import { PorumbarState } from './porumbar-state';
 import { MAX_SHEETS, idsOfGroups } from '../../shared/fise-toate';
+import { CiorneNefinalizate } from '../../shared/ciorne-nefinalizate';
 
 /** Unde e omul în cadru: Grilă, Listă sau pagina „Rezultate concurs” (listarea ori introducerea). */
 type Tab = 'grila' | 'lista' | 'rez-lista' | 'rez-nou' | 'import' | 'excel' | 'scan';
@@ -29,7 +30,7 @@ const tabOf = (url: string): Tab => {
  */
 @Component({
   selector: 'app-porumbar-cadru',
-  imports: [RouterOutlet, RouterLink, Icon, PanouBar, TratamenteBanda, CuiburiBanda, TPipe],
+  imports: [RouterOutlet, RouterLink, Icon, PanouBar, TratamenteBanda, CuiburiBanda, TPipe, CiorneNefinalizate],
   template: `
     <div class="head">
       <div>
@@ -42,6 +43,8 @@ const tabOf = (url: string): Tab => {
         </button>
       }
     </div>
+    <!-- Pe Panou și în Listă, sus: pedigree-urile citite din poze și nesalvate încă („Nefinalizat”). -->
+    @if (tab() === 'grila' || tab() === 'lista') { <app-ciorne-nefinalizate /> }
     @if (tooMany() && (tab() === 'grila' || tab() === 'lista') && s.shownCount() > MAX) { <div class="notice" role="status">{{ 'panou.prea_multe_fise' | t: { count: s.shownCount(), max: MAX } }}</div> }
 
     <!-- Pe Panou (Grilă), sus: tratamentele în curs și cele care urmează în 30 de zile, apoi cuiburile (ce e de făcut

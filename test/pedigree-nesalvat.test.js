@@ -17,7 +17,9 @@ test('pedigree nesalvat: garda pe rutele din poză și de mână, plus închider
     assert.match(routes, new RegExp(`path: 'porumbei/pedigree/${mod}',[^\\n]*canDeactivate: \\[leaveUnsaved\\]`), mod);
   }
   const page = read('web', 'src', 'app', 'pages', 'pedigree-hartie', 'pedigree-hartie.ts');
-  assert.match(page, /readonly unsaved = computed\(\(\) => !this\.result\(\) && this\.count\(\) > 0\)/);
+  // Nesalvat = ceva completat, fără ciornă (de mână) sau cu corecturi încă netrimise ciornei.
+  assert.match(page, /readonly unsaved = computed\(\(\) => !this\.result\(\) && this\.count\(\) > 0 && \(!this\.draftId\(\) \|\| /);
+  assert.match(page, /if \(this\.draftId\(\)\) await this\.flushDraft\(\);/);
   assert.match(page, /async canLeave\(\): Promise<boolean>/);
   assert.match(page, /'\(window:beforeunload\)': 'onBeforeUnload\(\$event\)'/);
 });

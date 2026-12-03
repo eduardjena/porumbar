@@ -13,6 +13,7 @@ import { isDisposableEmail } from '../disposable.js';
 import { isLang, isPublicLang, t } from '../i18n.js';
 import { checkPhone } from '../phone.js';
 import { readsOf } from '../reads.js';
+import { currentTerms, recordAcceptance, termsUrl } from '../terms.js';
 
 const RESET_MINUTES = 60;
 const CONFIRM_DAYS = 7;
@@ -71,6 +72,15 @@ export function authRouter() {
   // reușită să nu blocheze omul. Token-ul e oricum de 256 de biți; limita e o apărare în plus.
   const resetLimit = rateLimit({ windowMs: 15 * 60_000, max: 20, failuresOnly: true, key: (req) => `reset|${req.ip}` });
 
+  // Termenii pentru fereastra de la înscriere (textul de pe sit, în limba dată). Dacă situl nu răspunde: doar adresa,
+  // iar pagina îi deschide pe sit.
+  r.get('/terms', async (req, res) => {
+    const lang = String(req.query.lang ?? 'ro');
+    const terms = await currentTerms(lang);
+    if (!terms) return res.status(503).json({ url: termsUrl(lang) });
+    res.set('Cache-Control', 'no-store').json(terms);
+  });
+
   r.post('/register', registerLimit, async (req, res) => {
     // Câmp-capcană: oamenii nu-l văd, roboții îl completează. Răspuns de succes, dar fără cont și fără email.
     if (String(req.body?.website ?? '').trim()) return res.status(201).json({ account: null });
@@ -100,6 +110,8 @@ export function authRouter() {
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, now())`,
       email, name, name, phone, city, await hashPassword(password), nowIso(), lang, country, TERMS_VERSION,
     );
+    // Dovada acceptării termenilor: textul văzut în fereastră (termsHash), IP-ul și browserul.
+    await recordAcceptance(id, { lang, hash: req.body?.termsHash, ip: req.ip, userAgent: req.headers['user-agent'] });
     // Fără sesiune: omul intră abia după ce deschide linkul din email (telefonul rămâne în contul în care era).
     // Vânzătorul află abia la confirmare (un cont real).
     await sendConfirmation({ id, email, name, lang });

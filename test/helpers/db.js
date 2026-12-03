@@ -30,6 +30,9 @@ export async function bootTestDb() {
 
   const { boot } = await import('../../src/boot.js');
   await boot();
+  // Termenii nu se aduc de pe sit în teste: o pagină fixă (testele termenilor își pun pagina lor).
+  const { setTermsFetcher } = await import('../../src/terms.js');
+  setTermsFetcher(async (url) => `<html><body><nav>meniu</nav><main><h1>Termeni</h1><p>Text de test pentru ${url}.</p></main></body></html>`);
 }
 
 /** Pornește aplicația de test: bază nouă + server pe un port liber. */

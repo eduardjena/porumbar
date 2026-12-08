@@ -331,6 +331,8 @@ Când se schimbă adresa aplicației (domeniu propriu), se schimbă `APP_URL` ac
   (implicit 3 $). Prețurile modelelor sunt în `src/pedigree-reader.js`; `PEDIGREE_PRICE_INPUT` / `PEDIGREE_PRICE_OUTPUT`
   le înlocuiesc pe ale modelului ales.
   Altă firmă decât Anthropic = schimbare de cod, doar în `src/pedigree-reader.js` (funcția `claudeModel`).
+  Numele citit între ghilimele sau între parantezele japoneze („Fulgerul”, «Relâmpago», 「疾風」) se păstrează fără ele
+  (`unquoted` în `toTree`): fișa și ecranele pun ghilimelele lor, altfel ar ieși dublate (「「疾風」」).
 
 ## Calendarul cuibului
 

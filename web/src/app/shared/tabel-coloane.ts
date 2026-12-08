@@ -17,14 +17,14 @@ const MAX_COLOANE = 20;
 /** Țările din lista „Inelele fără țară sunt din:” (toate citite de rings.js cu „XX 24 0117345”). */
 const TARI = ['RO', 'HU', 'DE', 'NL', 'BE', 'PL', 'CZ', 'SK', 'RS', 'BG', 'MD', 'UA', 'IT', 'FR', 'GB', 'US', 'AT', 'SI', 'HR'];
 
-/** Lista de țări la limba contului: la conturile japoneze și Japonia, prima; la celelalte, lista de mai sus. */
+/** Lista de țări la limba contului: la conturile japoneze Japonia, la cele portugheze Portugalia, prima; la celelalte, lista de mai sus. */
 export function ringCountries(lang?: string): string[] {
-  return lang === 'ja' ? ['JP', ...TARI] : [...TARI];
+  return lang === 'ja' ? ['JP', ...TARI] : lang === 'pt' ? ['PT', ...TARI] : [...TARI];
 }
 
 /** Țara pusă în față inelelor scrise fără ea, aleasă dinainte: după limba contului. */
 export function defaultRingCountry(lang?: string): string {
-  return lang === 'hu' ? 'HU' : lang === 'ja' ? 'JP' : lang === 'en' ? 'GB' : lang === 'pl' ? 'PL' : 'RO';
+  return lang === 'hu' ? 'HU' : lang === 'ja' ? 'JP' : lang === 'en' ? 'GB' : lang === 'pl' ? 'PL' : lang === 'pt' ? 'PT' : 'RO';
 }
 
 // Fără diacritice, litere mici, doar litere/cifre separate de un spațiu.
@@ -34,30 +34,30 @@ function fold(s: string): string {
     .replace(/[^\p{L}\p{N}♂♀]+/gu, ' ').trim();
 }
 
-// Titlurile cunoscute (după fold) → câmpul. Fiecare listă: RO, HU, EN, NL, DE, FR, JA, PL (docs/cercetare/termeni-polonezi.md §6).
+// Titlurile cunoscute (după fold) → câmpul. Fiecare listă: RO, HU, EN, NL, DE, FR, JA, PL, PT (docs/cercetare/termeni-polonezi.md §6, termeni-portughezi.md §6; „Raça” la portughezi e linia, nu rasa).
 const TITLURI: Partial<Record<Field, string[]>> = {
   inel: ['inel', 'inelul', 'nr inel', 'numar inel', 'gyuru', 'gyuruszam', 'ring', 'ring nr', 'ring number', 'ringnummer',
     'ringnr', 'ring no', 'bague', 'numero de bague', 'ringnummer', 'ring id', '脚環', '足環', '足輪', '脚環番号', 'リング', 'リング番号',
-    'nr obraczki', 'nr obraczki rodowej', 'numer obraczki', 'numer obraczki rodowej', 'obraczka', 'obraczka rodowa', 'nr obr', 'nr obr rodowej'],
-  inel_tara: ['tara', 'country', 'orszag', 'land', 'pays', 'tara inel', '国'],
-  inel_an: ['an', 'anul', 'an inel', 'year', 'ev', 'jaar', 'jahr', 'annee', 'ring year', 'rok', 'rocznik'],
+    'nr obraczki', 'nr obraczki rodowej', 'numer obraczki', 'numer obraczki rodowej', 'obraczka', 'obraczka rodowa', 'nr obr', 'nr obr rodowej', 'anilha', 'no anilha', 'n o anilha', 'numero da anilha', 'n da anilha', 'anilha do pombo'],
+  inel_tara: ['tara', 'country', 'orszag', 'land', 'pays', 'tara inel', '国', 'pais'],
+  inel_an: ['an', 'anul', 'an inel', 'year', 'ev', 'jaar', 'jahr', 'annee', 'ring year', 'rok', 'rocznik', 'ano'],
   inel_club: ['club', 'asociatie', 'asociatia', 'egyesulet', 'association', 'vereniging', 'verein', 'federation', 'federatie', 'oddzial', 'oddz', 'nr oddzialu'],
   inel_numar: ['number', 'szam', 'nummer', 'numero', 'serial', 'serie'],
-  nume: ['nume', 'denumire', 'name', 'naam', 'nev', 'bezeichnung', 'nom', '名前', '鳩名', 'nazwa', 'imie'],
-  sex: ['sex', 'sexul', 'ivar', 'geslacht', 'geschlecht', 'sexe', 'gender', '性別', '雌雄', 'plec'],
-  culoare: ['culoare', 'culoarea', 'szin', 'kleur', 'farbe', 'couleur', 'colour', 'color', 'colour of plumage', '羽色', '色', 'barwa', 'kolor', 'kod barwy', 'numer barwy', 'barwa i rysunek'],
+  nume: ['nume', 'denumire', 'name', 'naam', 'nev', 'bezeichnung', 'nom', '名前', '鳩名', 'nazwa', 'imie', 'nome'],
+  sex: ['sex', 'sexul', 'ivar', 'geslacht', 'geschlecht', 'sexe', 'gender', '性別', '雌雄', 'plec', 'sexo'],
+  culoare: ['culoare', 'culoarea', 'szin', 'kleur', 'farbe', 'couleur', 'colour', 'color', 'colour of plumage', '羽色', '色', 'barwa', 'kolor', 'kod barwy', 'numer barwy', 'barwa i rysunek', 'cor'],
   ochi: ['ochi', 'ochii', 'culoare ochi', 'culoarea ochilor', 'szem', 'szemszin', 'eye', 'eyes', 'eye colour', 'eye color',
-    'oog', 'ogen', 'oogkleur', 'auge', 'augen', 'augenfarbe', 'yeux', 'oeil', 'couleur des yeux', 'oko', 'oczy', 'kolor oka', 'kolor oczu'],
+    'oog', 'ogen', 'oogkleur', 'auge', 'augen', 'augenfarbe', 'yeux', 'oeil', 'couleur des yeux', 'oko', 'oczy', 'kolor oka', 'kolor oczu', 'olhos', 'olho', 'cor dos olhos'],
   rasa: ['rasa', 'rasa porumbel', 'fajta', 'breed', 'ras', 'rassen', 'rasse', 'race'],
-  linii: ['linii', 'linie', 'linia', 'line', 'lines', 'lijn', 'lijnen', 'linie sange', 'vonal', 'bloodline', 'strain', 'stamm', 'pochodzenie'],
+  linii: ['linii', 'linie', 'linia', 'line', 'lines', 'lijn', 'lijnen', 'linie sange', 'vonal', 'bloodline', 'strain', 'stamm', 'pochodzenie', 'linha', 'origem', 'original', 'raca'],
   eclozare: ['data eclozarii', 'eclozare', 'eclozat', 'data nasterii', 'nascut', 'born', 'hatched', 'hatch date', 'geboren',
-    'geboortedatum', 'kelt', 'kelte', 'keltezes', 'geburtsdatum', 'ne le', 'date de naissance', 'birth', 'birthday', '生年月日', '孵化日', '生年', 'data wyklucia', 'wyklucie', 'data urodzenia'],
-  crescator: ['crescator', 'crescatorul', 'breeder', 'kweker', 'zuchter', 'tenyeszto', 'eleveur', 'fokker', 'owner', 'proprietar', '作出者', 'hodowca', 'wlasciciel'],
-  stare: ['stare', 'starea', 'status', 'allapot', 'toestand', 'zustand', 'etat', 'statut', 'stan'],
-  tata: ['tata', 'tatal', 'apa', 'vader', 'vater', 'sire', 'father', 'pere', 'cock', 'tata inel', 'inel tata', 'father ring', '父', '父鳩', 'ojciec', 'nr ojca', 'obraczka ojca'],
-  mama: ['mama', 'mama inel', 'inel mama', 'mama', 'anya', 'moeder', 'mutter', 'dam', 'mother', 'mere', 'hen', 'mother ring', '母', '母鳩', 'matka', 'nr matki', 'obraczka matki'],
+    'geboortedatum', 'kelt', 'kelte', 'keltezes', 'geburtsdatum', 'ne le', 'date de naissance', 'birth', 'birthday', '生年月日', '孵化日', '生年', 'data wyklucia', 'wyklucie', 'data urodzenia', 'data de nascimento', 'nascimento', 'data nasc'],
+  crescator: ['crescator', 'crescatorul', 'breeder', 'kweker', 'zuchter', 'tenyeszto', 'eleveur', 'fokker', 'owner', 'proprietar', '作出者', 'hodowca', 'wlasciciel', 'criador', 'proprietario'],
+  stare: ['stare', 'starea', 'status', 'allapot', 'toestand', 'zustand', 'etat', 'statut', 'stan', 'estado'],
+  tata: ['tata', 'tatal', 'apa', 'vader', 'vater', 'sire', 'father', 'pere', 'cock', 'tata inel', 'inel tata', 'father ring', '父', '父鳩', 'ojciec', 'nr ojca', 'obraczka ojca', 'pai', 'anilha do pai', 'anilha pai'],
+  mama: ['mama', 'mama inel', 'inel mama', 'mama', 'anya', 'moeder', 'mutter', 'dam', 'mother', 'mere', 'hen', 'mother ring', '母', '母鳩', 'matka', 'nr matki', 'obraczka matki', 'mae', 'anilha da mae', 'anilha mae'],
   observatii: ['observatii', 'observatie', 'notes', 'note', 'notite', 'remarks', 'comments', 'opmerking', 'opmerkingen',
-    'megjegyzes', 'bemerkung', 'bemerkungen', 'remarque', 'remarques', 'uwagi', 'uwaga'],
+    'megjegyzes', 'bemerkung', 'bemerkungen', 'remarque', 'remarques', 'uwagi', 'uwaga', 'observacoes', 'obs', 'notas'],
 };
 
 // „Nr.” / „Număr” singure sunt de obicei contorul de rânduri: devin număr de inel doar lângă țară / an / club.
@@ -74,7 +74,7 @@ function titleField(cell: string): Field | null {
 
 const SEX_CUVINTE = new Set(['m', 'f', 'h', 't', 'mascul', 'masculin', 'femela', 'feminin', 'him', 'tojo', 'cock', 'hen',
   'doffer', 'duivin', 'tauber', 'taubin', 'male', 'female', 'femelle', '♂', '♀', 'オス', 'メス', '雄', '雌',
-  'samiec', 'samica', 'samczyk', 'samiczka']);
+  'samiec', 'samica', 'samczyk', 'samiczka', 'macho', 'femea']);
 
 function looksLikeSex(cell: string): boolean {
   return SEX_CUVINTE.has(fold(cell));

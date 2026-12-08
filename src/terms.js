@@ -10,7 +10,7 @@ import { TERMS_VERSION } from './subscriptions.js';
  */
 
 const SITE = 'https://www.pigeonrama.com/';
-export const TERMS_PAGES = { ro: 'termeni.html', hu: 'feltetelek.html', en: 'terms.html', pl: 'regulamin.html', ja: 'ja-kiyaku.html' };
+export const TERMS_PAGES = { ro: 'termeni.html', hu: 'feltetelek.html', en: 'terms.html', pl: 'regulamin.html', pt: 'termos.html', ja: 'ja-kiyaku.html' };
 const CACHE_MS = 30 * 60_000;
 const cache = new Map();
 

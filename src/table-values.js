@@ -8,8 +8,8 @@ import { t, LANGS } from './i18n.js';
  */
 
 const SEX_WORDS = {
-  M: ['m', 'mascul', 'masc', 'h', 'him', 'cock', 'doffer', 'tauber', 'male', '♂', 'オス', '雄', 'samiec', 'samczyk', 'sam', '1:0', '1,0'],
-  F: ['f', 'femela', 'fem', 't', 'tojo', 'hen', 'duivin', 'taubin', 'femelle', 'female', '♀', 'メス', '雌', 'samica', 'samiczka', '0:1', '0,1'],
+  M: ['m', 'mascul', 'masc', 'h', 'him', 'cock', 'doffer', 'tauber', 'male', '♂', 'オス', '雄', 'samiec', 'samczyk', 'sam', '1:0', '1,0', 'macho'],
+  F: ['f', 'femela', 'fem', 't', 'tojo', 'hen', 'duivin', 'taubin', 'femelle', 'female', '♀', 'メス', '雌', 'samica', 'samiczka', '0:1', '0,1', 'femea'],
 };
 const SEX_BY_WORD = new Map(Object.entries(SEX_WORDS).flatMap(([sex, words]) => words.map((w) => [w, sex])));
 

@@ -19,32 +19,46 @@ export const BREEDS = [
 // când sunt tot textul culorii (altfel „A fost neinelat” ar însemna albastru).
 export const COLORS = [
   { code: 'albastru', label: 'Albastru', synonyms: ['albastra', 'albastru cu dungi', 'blue', 'bleu', 'blue bar', 'bb', 'a', 'kek', 'kek szalagos', 'kekszalagos', 'kek csikos', 'k cs',
-    'niebieska', 'niebieski', 'niebies', 'nieb'] },
+    'niebieska', 'niebieski', 'niebies', 'nieb',
+    'azul', 'azul listado'] },
   { code: 'albastru-brocat', label: 'Albastru brocat', synonyms: ['albastra brocata', 'brocat', 'brocata', 'vilagos kovacsolt', 'jasna nakrapiana'] },
   { code: 'solzat', label: 'Solzat', synonyms: ['solzata', 'cenusiu solzat', 'blue check', 'check', 'bc', 's', 'kek kovacsolt', 'kekkovacsolt', 'k kov', 'kk', 'kek kockas', 'pikkelyes',
-    'niebieska nakrapiana', 'niebiesko nakrapiana', 'nakrapiana', 'nakrapiany', 'nakr', 'n nakrap', 'n nakr', 'nieb nakr', 'niebiesko nakr', 'grochowy', 'karpiaty'] },
+    'niebieska nakrapiana', 'niebiesko nakrapiana', 'nakrapiana', 'nakrapiany', 'nakr', 'n nakrap', 'n nakr', 'nieb nakr', 'niebiesko nakr', 'grochowy', 'karpiaty',
+    'pedrado', 'pedrada', 'pedrez', 'pedres', 'azul pedrado', 'azul pedrada', 'geschelpt'] },
   { code: 'solzat-inchis', label: 'Solzat închis', synonyms: ['solzata inchisa', 'dark check', 'dark', 'dc', 'sotet kovacsolt', 'skt',
-    'ciemna nakrapiana', 'ciemno nakrapiana', 'c nakrap', 'c nakr', 'ciemno nakrap', 'ciem nakr'] },
-  { code: 'gut', label: 'Gut', synonyms: ['guta', 'g', 'sotet', 'barsonypajzsos', 't mintas', 'ciemna', 'ciemny'] },
-  { code: 'negru', label: 'Negru', synonyms: ['neagra', 'black', 'fekete', 'czarna', 'czarny'] },
-  { code: 'pestrit', label: 'Pestriț', synonyms: ['pestrita', 'pestrit alb', 'babos', 'cetkowana'] },
+    'ciemna nakrapiana', 'ciemno nakrapiana', 'c nakrap', 'c nakr', 'ciemno nakrap', 'ciem nakr',
+    'pedrado escuro', 'pedrada escura', 'pedrado esc', 'pedrada esc'] },
+  { code: 'gut', label: 'Gut', synonyms: ['guta', 'g', 'sotet', 'barsonypajzsos', 't mintas', 'ciemna', 'ciemny',
+    'veludo'] },
+  { code: 'negru', label: 'Negru', synonyms: ['neagra', 'black', 'fekete', 'czarna', 'czarny',
+    'negro', 'negra', 'preto', 'preta'] },
+  { code: 'pestrit', label: 'Pestriț', synonyms: ['pestrita', 'pestrit alb', 'babos', 'cetkowana',
+    'mosqueado', 'mosqueada', 'musquiado'] },
   { code: 'baltat', label: 'Bălțat', synonyms: ['baltata', 'pied', 'pd', 'b', 'tarka',
     // Poloneza: „pstra” e mereu lângă o culoare („niebieska pstra”); formele cu două cuvinte bat culoarea singură.
     'pstra', 'pstry', 'pstrokaty', 'sroczka', 'niebieska pstra', 'nieb pstra', 'n pstra', 'nakrapiana pstra', 'ciemna pstra', 'c pstra',
-    'czerwona pstra', 'czer pstra', 'czer pst', 'czarna pstra', 'czarno pstra', 'plowa pstra'] },
+    'czerwona pstra', 'czer pstra', 'czer pst', 'czarna pstra', 'czarno pstra', 'plowa pstra',
+    'malhado', 'malhada'] },
   // Vânăt = albastru cu dungi, culoarea porumbelului sălbatic (utilizatorul, 2026-11-16).
   { code: 'vanat', label: 'Vânăt', synonyms: ['vanata', 'vnata', 'vanat inchis', 'niebieska dzika'] },
   { code: 'rosu', label: 'Roșu', synonyms: ['rosie', 'rosu solzat', 'red', 'mealy', 'r', 'voros', 'hamuvoros', 'fako', 'vorosfako',
-    'czerwona', 'czerwony', 'czer', 'czerw', 'rudy', 'plowa', 'plowy'] },
+    'czerwona', 'czerwony', 'czer', 'czerw', 'rudy', 'plowa', 'plowy',
+    'vermelho', 'vermelha'] },
   { code: 'rosu-brocat', label: 'Roșu brocat', synonyms: ['rosie brocata', 'red check', 'voros kovacsolt', 'voroskovacsolt', 'vk',
-    'czerwona nakrapiana', 'czerwono nakrapiana', 'czer nak', 'czer nakr', 'czerwono nakr', 'plowa nakrapiana'] },
+    'czerwona nakrapiana', 'czerwono nakrapiana', 'czer nak', 'czer nakr', 'czerwono nakr', 'plowa nakrapiana',
+    'vermelho pedrado', 'vermelha pedrada'] },
   // Gălbui = roșu diluat; dun = negru diluat, altă culoare (utilizatorul, 2026-11-16).
-  { code: 'galbui', label: 'Gălbui', synonyms: ['galbuie', 'galben', 'galbena', 'sarga', 'sargafako', 'zolta', 'zolty'] },
-  { code: 'dun', label: 'Dun (maro-cenușiu)', synonyms: ['dun', 'maro cenusiu', 'fumuriu', 'olajszin'] },
-  { code: 'alb', label: 'Alb', synonyms: ['alba', 'white', 'feher', 'biala', 'bialy'] },
+  { code: 'galbui', label: 'Gălbui', synonyms: ['galbuie', 'galben', 'galbena', 'sarga', 'sargafako', 'zolta', 'zolty',
+    'vermelho diluido', 'vermelha diluida'] },
+  { code: 'dun', label: 'Dun (maro-cenușiu)', synonyms: ['dun', 'maro cenusiu', 'fumuriu', 'olajszin',
+    'preto diluido', 'preta diluida'] },
+  { code: 'alb', label: 'Alb', synonyms: ['alba', 'white', 'feher', 'biala', 'bialy',
+    'branco', 'branca'] },
   { code: 'tarcat', label: 'Tărcat', synonyms: ['tarcata', 'grizzle', 'gris', 'grizonat', 'grz', 'deres',
-    'szpakowata', 'szpakowaty', 'szpak', 'c szpak', 'czerwono szpak', 'czer szp', 'plowo szpak'] },
-  { code: 'argintiu', label: 'Argintiu', synonyms: ['argintie', 'silver', 'ezust', 'kekfako', 'srebrna', 'srebrny'] },
+    'szpakowata', 'szpakowaty', 'szpak', 'c szpak', 'czerwono szpak', 'czer szp', 'plowo szpak',
+    'pigarco', 'pigarca', 'grisalho', 'grisalha'] },
+  { code: 'argintiu', label: 'Argintiu', synonyms: ['argintie', 'silver', 'ezust', 'kekfako', 'srebrna', 'srebrny',
+    'azul diluido', 'azul diluida'] },
 ];
 
 export const EYE_COLORS = [
@@ -143,7 +157,8 @@ export const fold = (s) =>
 const COLOR_FORMS = COLORS.flatMap((c) => [c.label, ...c.synonyms].map((f) => ({ code: c.code, words: fold(f).split(' ') }))).sort(
   (a, b) => b.words.length - a.words.length || b.words.join(' ').length - a.words.join(' ').length,
 );
-const PA = /(^|\s)(p\.?\s?a\.?|pene albe|wf)(?=\s|$)/;
+// Penele albe: p.a. / pene albe (ro), wf (en), guias brancas / g.b. / voo branco … (pt, docs/cercetare/termeni-portughezi.md).
+const PA = /(^|\s)(p\.?\s?a\.?|pene albe|wf|guias? brancas?|g\.?\s?b\.?|voos? brancos?|asas brancas|penas? brancas?)(?=\s|$)/;
 
 // Japoneza: numele arătate de program, luate din ja.json („ブルーチェック（BC）”): numele cu codul lui din paranteză, apoi
 // numele singur (cele lungi întâi). Codul singur (B, S, G …) rămâne cel citit de COLOR_FORMS.

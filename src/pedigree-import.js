@@ -4,7 +4,7 @@ import { ancestorIds } from './genealogy.js';
 import { badRequest } from './http.js';
 import { COLORS, matchColor } from './catalog.js';
 import { createPigeon, getPigeonRow, loadNodes, updatePigeon } from './pigeons.js';
-import { fallbackKey, formatRing, japaneseRingText, parseRing, ringKey } from './rings.js';
+import { fallbackKey, formatRing, localRingText, parseRing, ringKey } from './rings.js';
 
 /*
  * Importul unui pedigree întreg dintr-un singur pas („Importă pedigree”, apoi citirea din poză / PDF): rădăcina
@@ -35,7 +35,7 @@ function readNode(raw, depth, lang) {
   if (typeof raw !== 'object' || Array.isArray(raw)) throw badRequest('eroare.pedigree_forma');
   if (depth >= MAX_GENERATIONS) throw badRequest('eroare.pedigree_generatii', { numar: MAX_GENERATIONS });
   const written = str(raw.ring, 80);
-  const ring = written && lang === 'ja' ? japaneseRingText(written) : written;
+  const ring = written ? localRingText(written, lang) : written;
   const node = {
     ring,
     parsed: ring ? parseRing(ring) : null,

@@ -8,15 +8,20 @@ import { t, LANGS } from './i18n.js';
  */
 
 const SEX_WORDS = {
-  M: ['m', 'mascul', 'masc', 'h', 'him', 'cock', 'doffer', 'tauber', 'male', '♂', 'オス', '雄'],
-  F: ['f', 'femela', 'fem', 't', 'tojo', 'hen', 'duivin', 'taubin', 'femelle', 'female', '♀', 'メス', '雌'],
+  M: ['m', 'mascul', 'masc', 'h', 'him', 'cock', 'doffer', 'tauber', 'male', '♂', 'オス', '雄', 'samiec', 'samczyk', 'sam', '1:0', '1,0'],
+  F: ['f', 'femela', 'fem', 't', 'tojo', 'hen', 'duivin', 'taubin', 'femelle', 'female', '♀', 'メス', '雌', 'samica', 'samiczka', '0:1', '0,1'],
 };
 const SEX_BY_WORD = new Map(Object.entries(SEX_WORDS).flatMap(([sex, words]) => words.map((w) => [w, sex])));
 
-/** Sexul din text: 'M' | 'F' | null. */
-export function readSex(text) {
+/**
+ * Sexul din text: 'M' | 'F' | null. La conturile poloneze, în coloana de sex, „1” = samiec și „0” = samica (formularele
+ * PZHGP); la celelalte cifrele singure nu înseamnă nimic.
+ */
+export function readSex(text, lang) {
   // NFKC: „ｵｽ” (katakana îngustă) și formele late se aduc la cele obișnuite.
-  return SEX_BY_WORD.get(fold(String(text ?? '').normalize('NFKC'))) ?? null;
+  const f = fold(String(text ?? '').normalize('NFKC'));
+  if (lang === 'pl' && (f === '1' || f === '0')) return f === '1' ? 'M' : 'F';
+  return SEX_BY_WORD.get(f) ?? null;
 }
 
 /**

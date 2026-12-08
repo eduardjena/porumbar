@@ -50,9 +50,44 @@ export async function backfillRingKeys({ beforeUpdate = null } = {}) {
   return { filled, skipped, errors };
 }
 
+/**
+ * Inelele poloneze salvate înainte de 2026-12-08 cu două grupe de câte 2 cifre (PL-01-96-123456) aveau anul luat din
+ * prima grupă (2001, clubul 96); la PZHGP unitatea e înaintea anului (1996, okręgul 01). Cheile lor se refac din textul
+ * scris. Idempotentă (după prima rulare cheia e deja cea nouă); sare peste ce ar dubla alt porumbel din cont.
+ */
+export async function rekeyPolishRings() {
+  const rows = await all(`SELECT id, account_id, kind, ring_raw, ring_key, name FROM pigeons WHERE ring_key LIKE 'PL|%' AND ring_raw IS NOT NULL ORDER BY id`);
+  let fixed = 0;
+  let skipped = 0;
+  for (const row of rows) {
+    const r = parseRing(row.ring_raw);
+    const key = ringKey(r);
+    if (!key || key === row.ring_key) continue;
+    if (await one('SELECT 1 FROM pigeons WHERE account_id = ? AND kind = ? AND ring_key = ?', row.account_id, row.kind, key)) {
+      skipped++;
+      continue;
+    }
+    const search = fold([row.name, row.ring_raw, formatRing(r)].filter(Boolean).join(' '));
+    try {
+      const { changes } = await run(
+        `UPDATE pigeons SET ring_key = ?, ring_country = ?, ring_year = ?, ring_club = ?, ring_number = ?, search_text = ?
+          WHERE id = ? AND ring_key = ?`,
+        key, r.country, r.year, r.club, r.number, search, row.id, row.ring_key,
+      );
+      fixed += changes;
+    } catch (err) {
+      if (err?.code === '23505') skipped++;
+      else console.error(`[porumbar] Cheia inelului polonez pentru porumbelul ${row.id} nu s-a refăcut: ${err?.message ?? err}`); // i18n: ro
+    }
+  }
+  if (fixed) console.log(`[porumbar] Inele poloneze recitite (unitatea înaintea anului): ${fixed} refăcute, ${skipped} lăsate.`); // i18n: ro
+  return { fixed, skipped };
+}
+
 /** La pornire: o eroare a completării (baza, alt proces) se scrie în jurnal, dar nu oprește serverul. */
-export async function backfillAtStartup(fill = backfillRingKeys) {
+export async function backfillAtStartup(fill = backfillRingKeys, rekey = rekeyPolishRings) {
   try {
+    await rekey().catch((err) => console.error(`[porumbar] Recitirea inelelor poloneze a eșuat: ${err?.message ?? err}`)); // i18n: ro
     const out = await fill();
     // Regula anului s-a schimbat („27” = 2027, nu 1927): dacă baza are inele salvate cu anul 1927, se vede în jurnal.
     const p = await one('SELECT count(*)::int AS n FROM pigeons WHERE ring_year = 1927');

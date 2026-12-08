@@ -7,7 +7,7 @@ import path from 'node:path';
 
 const ROOT = path.join(import.meta.dirname, '..');
 const read = (...p) => fs.readFileSync(path.join(ROOT, ...p), 'utf8');
-const LANGS = ['ro', 'hu', 'en', 'ja'];
+const LANGS = ['ro', 'hu', 'en', 'pl', 'ja'];
 const dict = (l) => JSON.parse(read('i18n', `${l}.json`));
 const text = (v) => (typeof v === 'string' ? v : v?.text ?? v?.other);
 

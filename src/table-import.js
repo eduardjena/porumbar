@@ -4,7 +4,7 @@ import { tr } from './i18n.js';
 import { matchColor } from './catalog.js';
 import { ancestorIds } from './genealogy.js';
 import { insertPigeons, loadNodes, ringOf, updatePigeon, validNewPigeon } from './pigeons.js';
-import { fallbackKey, formatRing, japaneseRingText, parseRing, ringKey } from './rings.js';
+import { fallbackKey, formatRing, localRingText, parseRing, ringKey } from './rings.js';
 import { cut, readBreed, readDate, readEyeColor, readLines, readSex, readStatus, ringWithCountry, slashOrder } from './table-values.js';
 
 /*
@@ -88,7 +88,7 @@ function readRing(text, country, lang) {
   // Fără nicio cifră nu e un inel: titlul tabelului („Inel”), un rând de secțiune („MASCULI”), un cuvânt.
   if (!/\d/.test(text)) return { state: 'bad', label: text.slice(0, MAX_RING) };
   if (text.length > MAX_RING) return { state: 'bad', label: text.slice(0, MAX_RING) };
-  const raw = ringWithCountry(lang === 'ja' ? japaneseRingText(text) : text, country);
+  const raw = ringWithCountry(localRingText(text, lang), country);
   const parsed = parseRing(raw);
   if (parsed.ok && parsed.unringed) return { state: 'empty' };
   if (raw.length > MAX_RING) return { state: 'bad', label: text };
@@ -115,7 +115,7 @@ function rowFields(row, dateOrder, lang) {
     if (s && !lines.includes(s)) lines.push(s);
   }
   return {
-    sex: readSex(row.sex),
+    sex: readSex(row.sex, lang),
     name: cut(row.name, 80),
     color: color?.code ?? null,
     colorPa: Boolean(color?.code && color.pa),

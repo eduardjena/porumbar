@@ -3,7 +3,7 @@ import { ref } from './i18n.js';
 import { HttpError, badRequest, notFound, text, realDate } from './http.js';
 import { createPigeon, getPigeon, getPigeonRow, loadNodes, toSummary } from './pigeons.js';
 import { wrightCoi } from './genealogy.js';
-import { parseRing, formatRing, ringKey, japaneseRingText } from './rings.js';
+import { parseRing, formatRing, ringKey, localRingText } from './rings.js';
 import { HATCH_DAYS, RING_DAYS, OPEN_DAYS, isOpen, nestMoments } from './nest-schedule.js';
 import { cleanFactors, factorsFromColor, inferHidden, predictColors } from './color-genetics.js';
 
@@ -363,7 +363,7 @@ export async function ringYoung(accountId, clutchId, body, { lang = null } = {})
 
 function seriesRing(value, label, lang) {
   const raw = text(value, label, { max: 40 });
-  const r = parseRing(lang === 'ja' ? japaneseRingText(raw) : raw);
+  const r = parseRing(localRingText(raw, lang));
   if (!r.ok || r.unringed || !/^\d+$/.test(r.number)) throw badRequest('eroare.inel_serie_necitit', { camp: ref(label) });
   return r;
 }

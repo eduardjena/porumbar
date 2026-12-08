@@ -333,6 +333,8 @@ Când se schimbă adresa aplicației (domeniu propriu), se schimbă `APP_URL` ac
   Altă firmă decât Anthropic = schimbare de cod, doar în `src/pedigree-reader.js` (funcția `claudeModel`).
   Numele citit între ghilimele sau între parantezele japoneze („Fulgerul”, «Relâmpago», 「疾風」) se păstrează fără ele
   (`unquoted` în `toTree`): fișa și ecranele pun ghilimelele lor, altfel ar ieși dublate (「「疾風」」).
+  Sexul scris în cuvinte după inel (samiec / samica, Macho / Fêmea) ajuns la începutul textului, eventual după eticheta
+  căsuței („Ojciec samiec …”), trece înapoi după inel (`sexFromText`); eticheta singură („Matka 3 lotników”) rămâne text.
 
 ## Calendarul cuibului
 

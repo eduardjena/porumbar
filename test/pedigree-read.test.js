@@ -148,6 +148,42 @@ test('numele citit între ghilimele sau între 「」 se păstrează fără ele 
   assert.deepEqual(flat, ['疾風', '星', 'Fulgerul', 'Relâmpago', 'Old Boy', 'Starlight', 'Kaze', '「老雄」 BC', 'O\'Brien']);
 });
 
+test('sexul scris în cuvinte ajuns în text („samiec”, „Matka samica …”, „Fêmea”) trece înapoi după inel; restul textului rămâne', async () => {
+  // Ce a scos citirea reală a unei fișe poloneze scrise de mână (2026-12-08), plus cazurile care trebuie lăsate în pace.
+  const slots = [
+    { ring: 'PL-0105-24-1734', text: 'samiec' },
+    { ring: 'PL 0105-21-4522', text: 'Ojciec samiec 1. miejsce 2023, 412 km 5 konkursów z dalekich lotów' },
+    { ring: 'PL-0105-22-3981', text: 'Matka samica matka 3 lotników córka Van Loon' },
+    { ring: 'BE 19 6008107', text: 'samiec Janssen, rozpłodowy' },
+    { ring: 'PL-0105-19-2714', text: 'samica Van Loon' },
+    { ring: '3104826/22 POR', text: 'Fêmea, mãe de 3 premiados' },
+    { ring: 'PL-0105-20-4100 samica', text: 'samica' }, // inelul are deja sexul: textul rămâne
+    { ring: 'PL-0105-17-3015', text: 'Matka 3 lotników' }, // doar eticheta, fără sex: e text adevărat
+    { ring: null, text: 'samica' }, // fără inel nu avem unde-l pune
+  ];
+  reader.setPedigreeModel(async () => ({
+    rootSex: null,
+    notes: null,
+    slots: slots.map((s, i) => ({ slot: i + 1, ring: s.ring, name: null, color: null, text: s.text, breeder: null })),
+  }));
+  const r = await send(await newAccount(call, 'Samiec'), photo);
+  assert.equal(r.status, 200, JSON.stringify(r.data));
+  const flat = [];
+  const walk = (n, i) => { if (!n) return; flat[i - 1] = [n.ring, n.text]; walk(n.father, 2 * i); walk(n.mother, 2 * i + 1); };
+  walk(r.data.root, 1);
+  assert.deepEqual(flat, [
+    ['PL-0105-24-1734 samiec', null],
+    ['PL 0105-21-4522 samiec', '1. miejsce 2023, 412 km 5 konkursów z dalekich lotów'],
+    ['PL-0105-22-3981 samica', 'matka 3 lotników córka Van Loon'],
+    ['BE 19 6008107 samiec', 'Janssen, rozpłodowy'],
+    ['PL-0105-19-2714 samica', 'Van Loon'],
+    ['3104826/22 POR Fêmea', 'mãe de 3 premiados'],
+    ['PL-0105-20-4100 samica', 'samica'],
+    ['PL-0105-17-3015', 'Matka 3 lotników'],
+    [null, 'samica'],
+  ]);
+});
+
 test('instrucțiunile cunosc fișa japoneză: titlul, părinții, crescătorul, semnele de sex și inelul cu / fără JPN', () => {
   const text = reader.instructionsFor('ro');
   for (const token of ['血統書', '父', '母', '作出者', '♂', '♀', 'JPN 25-AB-01234', '25-AB-01234']) {

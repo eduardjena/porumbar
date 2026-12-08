@@ -16,6 +16,13 @@ import { isoDate, logEvent, plusOneYear } from './subscriptions.js';
 /** Cât de vechi (sau din viitor) poate fi `webhook-timestamp`, în secunde. */
 export const SIGNATURE_TOLERANCE_SEC = 300;
 
+/**
+ * Versiunea API Polar fixată (antetul `Polar-Version`). Fără ea, Polar folosește versiunea „Current”, care se schimbă
+ * la fiecare trei luni (ian., apr., iul., oct.). 2026-10 e scoasă în aprilie 2027: până atunci se trece pe una nouă,
+ * încercată întâi în sandbox. Webhook-ul are versiunea lui, setată în panoul Polar (trebuie să fie aceeași).
+ */
+export const POLAR_API_VERSION = '2026-10';
+
 /** Webhook-ul merge doar cu secretul și cu produsul puse în mediu. */
 export const polarConfigured = () => !!config.polarWebhookSecret && !!config.polarProductId;
 
@@ -251,7 +258,12 @@ export async function createCheckout(account, ip, fetchImpl = fetch) {
   };
   const send = (payload) => fetchImpl(`${config.polarApi}/v1/checkouts/`, {
     method: 'POST',
-    headers: { Authorization: `Bearer ${config.polarAccessToken}`, 'Content-Type': 'application/json', Accept: 'application/json' },
+    headers: {
+      Authorization: `Bearer ${config.polarAccessToken}`,
+      'Polar-Version': POLAR_API_VERSION,
+      'Content-Type': 'application/json',
+      Accept: 'application/json',
+    },
     body: JSON.stringify(payload),
     signal: AbortSignal.timeout(15_000),
   });

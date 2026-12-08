@@ -60,7 +60,7 @@ const GONE = new Set(['vandut', 'pierdut', 'mort']);
       <h2><app-icon name="copie" />{{ 'concurs.lipeste_titlu' | t }}</h2>
       <p class="muted">{{ 'concurs.lipeste_cum' | t }}</p>
       <label class="field">{{ 'concurs.codul_tau' | t }}
-        <input class="mono code" name="code" [(ngModel)]="code" autocapitalize="characters" autocomplete="off" spellcheck="false" [placeholder]="'text.de_exemplu' | t: { exemplu: 'VL9001' }" />
+        <input class="mono code" name="code" [(ngModel)]="code" autocapitalize="characters" autocomplete="off" spellcheck="false" [placeholder]="'text.de_exemplu' | t: { exemplu: ('concurs.cod_exemplu' | t) }" />
         <span class="hint">{{ 'concurs.codul_ajutor' | t }}</span>
       </label>
       <label class="field">{{ 'concurs.textul' | t }}
@@ -308,7 +308,7 @@ export default class ConcursRezultate {
     this.race = {
       ...emptyRace(),
       date: r.date ?? todayIso(), releasePlace: r.releasePlace ?? '', category: r.category ?? 'viteza', organizer: r.organizer ?? '',
-      level: r.organizer ? 'filiala' : '', number: str(r.number), releaseTime: str(r.releaseTime), entered: str(r.entered),
+      level: r.level ?? (r.organizer ? 'filiala' : ''), number: str(r.number), releaseTime: str(r.releaseTime), entered: str(r.entered),
     };
     this.picks.set(
       mine.map((row) => {

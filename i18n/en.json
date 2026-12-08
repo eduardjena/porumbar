@@ -1214,6 +1214,7 @@
   "concurs.lipeste_cum": "If you have the results written somewhere else, you can copy them from there and paste them here. The text is read only on your phone: we keep only your rows, by your fancier code or by your pigeons’ rings.",
   "concurs.codul_tau": "Your fancier code (from the result list)",
   "concurs.codul_ajutor": "As it appears in the CODE column of the result list, for example VL9001. You write it only once.",
+  "concurs.cod_exemplu": "VL9001",
   "concurs.textul": "Copied result list",
   "concurs.lipeste_aici": "Paste the copied text here",
   "concurs.citeste": "Find my results",

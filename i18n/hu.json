@@ -1271,6 +1271,7 @@
   "concurs.lipeste_cum": "Ha az eredményeid máshol le vannak írva, onnan kimásolhatod és ide illesztheted. A szöveget csak a telefonod olvassa: csak a saját soraidat őrizzük meg, a tenyésztői kódod vagy a galambjaid gyűrűszáma alapján.",
   "concurs.codul_tau": "A tenyésztői kódod (az eredménylistáról)",
   "concurs.codul_ajutor": "Ahogy az eredménylista KÓD oszlopában áll, például VL9001. Csak egyszer kell beírni.",
+  "concurs.cod_exemplu": "VL9001",
   "concurs.textul": "A kimásolt eredménylista",
   "concurs.lipeste_aici": "Illeszd be ide a kimásolt szöveget",
   "concurs.citeste": "Keresd meg az eredményeimet",

@@ -140,7 +140,7 @@ function readWarm(): { at: string; count: number } | null {
       }
       @if (section() === 'cod') {
       <label class="field">{{ 'concurs.codul_tau' | t }}
-        <input class="mono" name="breederCode" [(ngModel)]="breederCode" autocapitalize="characters" autocomplete="off" spellcheck="false" [placeholder]="'text.de_exemplu' | t: { exemplu: 'VL9001' }" />
+        <input class="mono" name="breederCode" [(ngModel)]="breederCode" autocapitalize="characters" autocomplete="off" spellcheck="false" [placeholder]="'text.de_exemplu' | t: { exemplu: ('concurs.cod_exemplu' | t) }" />
         <span class="hint">{{ 'concurs.codul_ajutor' | t }}</span>
       </label>
       }

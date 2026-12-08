@@ -175,7 +175,7 @@ test('butonul „Plătește”: oprit fără Polar pornit; pornit, duce la pagin
   let sent = null;
   globalThis.fetch = async (url, opts) => {
     if (String(url).startsWith('https://sandbox-api.polar.sh/')) {
-      sent = { url: String(url), auth: opts.headers.Authorization, body: JSON.parse(opts.body) };
+      sent = { url: String(url), auth: opts.headers.Authorization, version: opts.headers['Polar-Version'], body: JSON.parse(opts.body) };
       return new Response(JSON.stringify({ id: uuid(), url: 'https://sandbox.polar.sh/checkout/polar_c_test' }), { status: 201 });
     }
     return realFetch(url, opts);
@@ -188,6 +188,7 @@ test('butonul „Plătește”: oprit fără Polar pornit; pornit, duce la pagin
     const id = (await me(c)).id;
     assert.equal(sent.url, 'https://sandbox-api.polar.sh/v1/checkouts/');
     assert.equal(sent.auth, 'Bearer polar_oat_token_de_test');
+    assert.equal(sent.version, '2026-10', 'versiunea API Polar e fixată, nu lăsată pe „Current”');
     assert.deepEqual(sent.body.products, [PRODUCT]);
     assert.equal(sent.body.currency, 'ron');
     assert.equal(sent.body.metadata.accountId, String(id));

@@ -122,7 +122,7 @@ test('codul QR: eticheta de accesibilitate e cheie i18n în toate limbile', () =
   const src = fs.readFileSync(path.join(ROOT, 'web', 'src', 'app', 'shared', 'qr-code.ts'), 'utf8');
   assert.doesNotMatch(src, /Cod QR pentru/);
   assert.match(src, /t\('partajare\.qr_eticheta'/);
-  for (const l of ['ro', 'hu', 'en', 'ja']) {
+  for (const l of ['ro', 'hu', 'en', 'pl', 'ja']) {
     const d = JSON.parse(fs.readFileSync(path.join(ROOT, 'i18n', `${l}.json`), 'utf8'));
     assert.match(d['partajare.qr_eticheta'], /\{url\}/, l);
   }

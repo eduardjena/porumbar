@@ -94,3 +94,22 @@ test('la pornire, o eroare a completării se scrie în jurnal, iar serverul porn
   const ok = await backfillAtStartup();
   assert.equal(typeof ok.filled, 'number');
 });
+
+test('inelele poloneze vechi (PL-01-96-…) primesc cheia nouă, cu unitatea înaintea anului; o dublură rămâne; a doua rulare nu schimbă nimic', async () => {
+  const { rekeyPolishRings } = await import('../src/ring-backfill.js');
+  const a = await newAccount(call, 'Polonez');
+  const me = (await call('/api/auth/me', { cookie: a })).data.account;
+  const old = (ring, key) => db.insert(`INSERT INTO pigeons (account_id, kind, ring_raw, ring_key, ring_year, created_at, updated_at) VALUES (?, 'external', ?, ?, 2001, now(), now())`, me.id, ring, key);
+  const okreg = await old('PL-01-96-123456', 'PL|2001|96|123456');
+  const dup1 = await old('PL-02-97-555', 'PL|2002|97|555');
+  const dup2 = await old('PL 02 97 555', 'PL|1997|2|555');
+  const modern = (await call('/api/pigeons', { method: 'POST', cookie: a, body: { kind: 'external', ring: 'PL-0424-18-1062' } })).data.pigeon;
+  const first = await rekeyPolishRings();
+  assert.ok(first.fixed >= 1, JSON.stringify(first));
+  const row = (id) => db.one('SELECT ring_key, ring_year, ring_club FROM pigeons WHERE id = ?', id);
+  assert.deepEqual(await row(okreg), { ring_key: 'PL|1996|1|123456', ring_year: 1996, ring_club: '1' });
+  assert.equal((await row(dup1)).ring_key, 'PL|2002|97|555', 'ar dubla alt porumbel din cont: rămâne');
+  assert.equal((await row(modern.id)).ring_key, 'PL|2018|424|1062');
+  assert.equal((await rekeyPolishRings()).fixed, 0);
+  void dup2;
+});

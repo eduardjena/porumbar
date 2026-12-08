@@ -18,24 +18,33 @@ export const BREEDS = [
 // (BB = blue bar, BC = blue check, DC = dark check, PD = pied, GRZ = grizzle). Literele singure se recunosc doar
 // când sunt tot textul culorii (altfel „A fost neinelat” ar însemna albastru).
 export const COLORS = [
-  { code: 'albastru', label: 'Albastru', synonyms: ['albastra', 'albastru cu dungi', 'blue', 'bleu', 'blue bar', 'bb', 'a', 'kek', 'kek szalagos', 'kekszalagos', 'kek csikos', 'k cs'] },
-  { code: 'albastru-brocat', label: 'Albastru brocat', synonyms: ['albastra brocata', 'brocat', 'brocata', 'vilagos kovacsolt'] },
-  { code: 'solzat', label: 'Solzat', synonyms: ['solzata', 'cenusiu solzat', 'blue check', 'check', 'bc', 's', 'kek kovacsolt', 'kekkovacsolt', 'k kov', 'kk', 'kek kockas', 'pikkelyes'] },
-  { code: 'solzat-inchis', label: 'Solzat închis', synonyms: ['solzata inchisa', 'dark check', 'dark', 'dc', 'sotet kovacsolt', 'skt'] },
-  { code: 'gut', label: 'Gut', synonyms: ['guta', 'g', 'sotet', 'barsonypajzsos', 't mintas'] },
-  { code: 'negru', label: 'Negru', synonyms: ['neagra', 'black', 'fekete'] },
-  { code: 'pestrit', label: 'Pestriț', synonyms: ['pestrita', 'pestrit alb', 'babos'] },
-  { code: 'baltat', label: 'Bălțat', synonyms: ['baltata', 'pied', 'pd', 'b', 'tarka'] },
+  { code: 'albastru', label: 'Albastru', synonyms: ['albastra', 'albastru cu dungi', 'blue', 'bleu', 'blue bar', 'bb', 'a', 'kek', 'kek szalagos', 'kekszalagos', 'kek csikos', 'k cs',
+    'niebieska', 'niebieski', 'niebies', 'nieb'] },
+  { code: 'albastru-brocat', label: 'Albastru brocat', synonyms: ['albastra brocata', 'brocat', 'brocata', 'vilagos kovacsolt', 'jasna nakrapiana'] },
+  { code: 'solzat', label: 'Solzat', synonyms: ['solzata', 'cenusiu solzat', 'blue check', 'check', 'bc', 's', 'kek kovacsolt', 'kekkovacsolt', 'k kov', 'kk', 'kek kockas', 'pikkelyes',
+    'niebieska nakrapiana', 'niebiesko nakrapiana', 'nakrapiana', 'nakrapiany', 'nakr', 'n nakrap', 'n nakr', 'nieb nakr', 'niebiesko nakr', 'grochowy', 'karpiaty'] },
+  { code: 'solzat-inchis', label: 'Solzat închis', synonyms: ['solzata inchisa', 'dark check', 'dark', 'dc', 'sotet kovacsolt', 'skt',
+    'ciemna nakrapiana', 'ciemno nakrapiana', 'c nakrap', 'c nakr', 'ciemno nakrap', 'ciem nakr'] },
+  { code: 'gut', label: 'Gut', synonyms: ['guta', 'g', 'sotet', 'barsonypajzsos', 't mintas', 'ciemna', 'ciemny'] },
+  { code: 'negru', label: 'Negru', synonyms: ['neagra', 'black', 'fekete', 'czarna', 'czarny'] },
+  { code: 'pestrit', label: 'Pestriț', synonyms: ['pestrita', 'pestrit alb', 'babos', 'cetkowana'] },
+  { code: 'baltat', label: 'Bălțat', synonyms: ['baltata', 'pied', 'pd', 'b', 'tarka',
+    // Poloneza: „pstra” e mereu lângă o culoare („niebieska pstra”); formele cu două cuvinte bat culoarea singură.
+    'pstra', 'pstry', 'pstrokaty', 'sroczka', 'niebieska pstra', 'nieb pstra', 'n pstra', 'nakrapiana pstra', 'ciemna pstra', 'c pstra',
+    'czerwona pstra', 'czer pstra', 'czer pst', 'czarna pstra', 'czarno pstra', 'plowa pstra'] },
   // Vânăt = albastru cu dungi, culoarea porumbelului sălbatic (utilizatorul, 2026-11-16).
-  { code: 'vanat', label: 'Vânăt', synonyms: ['vanata', 'vnata', 'vanat inchis'] },
-  { code: 'rosu', label: 'Roșu', synonyms: ['rosie', 'rosu solzat', 'red', 'mealy', 'r', 'voros', 'hamuvoros', 'fako', 'vorosfako'] },
-  { code: 'rosu-brocat', label: 'Roșu brocat', synonyms: ['rosie brocata', 'red check', 'voros kovacsolt', 'voroskovacsolt', 'vk'] },
+  { code: 'vanat', label: 'Vânăt', synonyms: ['vanata', 'vnata', 'vanat inchis', 'niebieska dzika'] },
+  { code: 'rosu', label: 'Roșu', synonyms: ['rosie', 'rosu solzat', 'red', 'mealy', 'r', 'voros', 'hamuvoros', 'fako', 'vorosfako',
+    'czerwona', 'czerwony', 'czer', 'czerw', 'rudy', 'plowa', 'plowy'] },
+  { code: 'rosu-brocat', label: 'Roșu brocat', synonyms: ['rosie brocata', 'red check', 'voros kovacsolt', 'voroskovacsolt', 'vk',
+    'czerwona nakrapiana', 'czerwono nakrapiana', 'czer nak', 'czer nakr', 'czerwono nakr', 'plowa nakrapiana'] },
   // Gălbui = roșu diluat; dun = negru diluat, altă culoare (utilizatorul, 2026-11-16).
-  { code: 'galbui', label: 'Gălbui', synonyms: ['galbuie', 'galben', 'galbena', 'sarga', 'sargafako'] },
+  { code: 'galbui', label: 'Gălbui', synonyms: ['galbuie', 'galben', 'galbena', 'sarga', 'sargafako', 'zolta', 'zolty'] },
   { code: 'dun', label: 'Dun (maro-cenușiu)', synonyms: ['dun', 'maro cenusiu', 'fumuriu', 'olajszin'] },
-  { code: 'alb', label: 'Alb', synonyms: ['alba', 'white', 'feher'] },
-  { code: 'tarcat', label: 'Tărcat', synonyms: ['tarcata', 'grizzle', 'gris', 'grizonat', 'grz', 'deres'] },
-  { code: 'argintiu', label: 'Argintiu', synonyms: ['argintie', 'silver', 'ezust', 'kekfako'] },
+  { code: 'alb', label: 'Alb', synonyms: ['alba', 'white', 'feher', 'biala', 'bialy'] },
+  { code: 'tarcat', label: 'Tărcat', synonyms: ['tarcata', 'grizzle', 'gris', 'grizonat', 'grz', 'deres',
+    'szpakowata', 'szpakowaty', 'szpak', 'c szpak', 'czerwono szpak', 'czer szp', 'plowo szpak'] },
+  { code: 'argintiu', label: 'Argintiu', synonyms: ['argintie', 'silver', 'ezust', 'kekfako', 'srebrna', 'srebrny'] },
 ];
 
 export const EYE_COLORS = [
@@ -118,11 +127,13 @@ export const RACE_LEVELS = [
 
 export const codes = (list) => list.map((x) => x.code);
 
-/** Fără diacritice, litere mici, spații simple. */
+/** Fără diacritice, litere mici, spații simple. „ł” nu se descompune în NFD: se scrie „l” (poloneza: płowa → plowa). */
 export const fold = (s) =>
   String(s ?? '')
     .normalize('NFD')
     .replace(/[̀-ͯ]/g, '')
+    .replace(/ł/g, 'l')
+    .replace(/Ł/g, 'L')
     .toLowerCase()
     .replace(/\s+/g, ' ')
     .trim();

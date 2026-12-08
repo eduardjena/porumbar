@@ -1,4 +1,4 @@
-import { fallbackKey, formatRing, japaneseRingText, parseRing } from '../../../../src/rings.js';
+import { fallbackKey, formatRing, localRingText, parseRing } from '../../../../src/rings.js';
 
 /*
  * Ce a înțeles programul din inelul scris: aceleași reguli ca pe server (src/rings.js, importat direct), ca telefonul să
@@ -20,7 +20,7 @@ export interface RingPreview {
 
 /** `lang` = limba contului: la `ja` inelul japonez scris fără „JPN” (25-AB-01234) se citește ca JP, ca pe server. */
 export function previewRing(text: string, lang?: string | null): RingPreview {
-  const r = parseRing(lang === 'ja' ? japaneseRingText(text) : text);
+  const r = parseRing(localRingText(text, lang));
   return {
     ok: r.ok,
     display: r.ok && !r.unringed ? formatRing(r) : '',

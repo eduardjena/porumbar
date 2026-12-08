@@ -118,7 +118,7 @@ const PINNED = [
   {"raw":"CZ-08-0154-1723","ok":true,"unringed":false,"country":"CZ","year":2008,"club":"154","number":"1723","sex":null,"key":"CZ|2008|154|1723","display":"CZ-08-154-1723"},
   {"raw":"CZ-01-0148-123","ok":true,"unringed":false,"country":"CZ","year":2001,"club":"148","number":"123","sex":null,"key":"CZ|2001|148|123","display":"CZ-01-148-123"},
   {"raw":"PL-11-1234567","ok":true,"unringed":false,"country":"PL","year":2011,"club":null,"number":"1234567","sex":null,"key":"PL|2011||1234567","display":"PL-11-1234567"},
-  {"raw":"PL 18-301-1405","ok":true,"unringed":false,"country":"PL","year":2018,"club":"301","number":"1405","sex":null,"key":"PL|2018|301|1405","display":"PL-18-301-1405"},
+  {"raw":"PL 18-301-1405","ok":true,"unringed":false,"country":"PL","year":2018,"club":"301","number":"1405","sex":null,"key":"PL|2018|301|1405","display":"PL-0301-18-1405"},
   {"raw":"GB 22 12345","ok":true,"unringed":false,"country":"GB","year":2022,"club":null,"number":"12345","sex":null,"key":"GB|2022||12345","display":"GB-22-12345"},
   {"raw":"GBR-22-12345","ok":true,"unringed":false,"country":"GB","year":2022,"club":null,"number":"12345","sex":null,"key":"GB|2022||12345","display":"GB-22-12345"},
   {"raw":"BG 23 19087","ok":true,"unringed":false,"country":"BG","year":2023,"club":null,"number":"19087","sex":null,"key":"BG|2023||19087","display":"BG-23-19087"},

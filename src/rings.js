@@ -51,11 +51,12 @@ const ALIASES = {
 
 // Familiile (după partea din mijloc). Restul: țară / emitent + an + număr.
 /**
- * Clubul (secția, organizația) e un număr, înaintea anului sau după el. Când amândouă pot fi an: clubul primul la DV și
- * LT, anul primul la celelalte (așa se afișează și așa se citește înapoi afișarea; DK cu club era deja salvat cu anul
- * primul, DK-15-151-1958).
+ * Clubul (secția, organizația) e un număr, înaintea anului sau după el. Când amândouă pot fi an: clubul primul la DV,
+ * LT și PL, anul primul la celelalte (așa se afișează și așa se citește înapoi afișarea; DK cu club era deja salvat cu
+ * anul primul, DK-15-151-1958). PL: la PZHGP unitatea (okręg pe 2 cifre, oddział pe 4) e mereu înaintea anului
+ * (PL-01-96-123456 = okręgul 01, anul 1996; docs/cercetare/termeni-polonezi.md §5).
  */
-const CLUB_FIRST = new Set(['DV', 'LT']);
+const CLUB_FIRST = new Set(['DV', 'LT', 'PL']);
 const CLUB_YEAR = new Set(['DV', 'AT', 'DK', 'PL', 'LT', 'CZ', 'SK', 'SI']);
 /** Clubul păstrat cum e scris (cod de regiune pe 2 cifre), nu fără zerouri. */
 const CLUB_AS_WRITTEN = new Set(['LT']);
@@ -66,7 +67,7 @@ const FREE = new Set(['AU', 'IF', 'CU', 'NPA', 'ZA', 'ZW', 'MX', 'NZ', 'KR', 'VN
 /** Emitenții americani: pe pedigree-uri prefixul apare oriunde (25138 RMR AU 2025, 19970-AU19-RMR). */
 const ANYWHERE = new Set(['AU', 'IF', 'CU', 'NPA']);
 /** Afișarea cu clubul înaintea anului, ca pe inel (DV are și zerourile clubului). */
-const SHOW_CLUB_FIRST = new Set(['LT']);
+const SHOW_CLUB_FIRST = new Set(['LT', 'PL']);
 /**
  * Numărul cu lățime fixă (raportul, nivel O / E): la afișare se pun la loc zerourile din față (cheia nu le ține). Doar la
  * familiile noi: cele vechi se afișează ca înainte (FR-21-6470). China cu provincie: 7 cifre din 2014, 6 înainte; JP cu
@@ -83,8 +84,8 @@ const MAX_LENGTH = 120;
 // pe pedigree-urile tipărite (mai ales maghiare) și ♂ / ♀; englezii COCK / HEN (și H = hen, vezi ENGLISH); germanii
 // V / W (doar după un inel DV); în cuvinte și HÍM / TOJÓ, MALE / FEMALE.
 const SEX = { L: 'M', M: 'M', H: 'M', T: 'F', F: 'F', '♂': 'M', '♀': 'F', V: 'M', W: 'F' };
-const SEX_WORDS = { COCK: 'M', HEN: 'F', HIM: 'M', TOJO: 'F', MALE: 'M', FEMALE: 'F' };
-const SEX_WORD_AT_END = /(?:^|[^\p{L}])(?:COCK|HEN|H[IÍ]M|TOJ[OÓ]|MALE|FEMALE)$/u;
+const SEX_WORDS = { COCK: 'M', HEN: 'F', HIM: 'M', TOJO: 'F', MALE: 'M', FEMALE: 'F', SAMIEC: 'M', SAMCZYK: 'M', SAMICA: 'F', SAMICZKA: 'F' };
+const SEX_WORD_AT_END = /(?:^|[^\p{L}])(?:COCK|HEN|H[IÍ]M|TOJ[OÓ]|MALE|FEMALE|SAMIEC|SAMCZYK|SAMICA|SAMICZKA)$/u;
 
 /** Textul de citit: formele late (ＲＯ) devin obișnuite, caracterele invizibile (cratimă moale, spațiu de lățime 0) cad. */
 const clean = (text) => text.normalize('NFKC').replace(/\p{Cf}/gu, '').toUpperCase().replace(/\s+/g, ' ').trim();
@@ -318,7 +319,7 @@ function worldParts(s, result, now) {
 /**
  * Afișarea uniformă: RO-25-276971, DV-08778-24-271 (Germania: clubul pe 5 cifre, înaintea anului),
  * AT-18-301-1405 (alte țări cu club sau literă de serie: anul, clubul, numărul: GB-22-T-12345, AU-18-RMR-18861),
- * LT-01-03-14003 (clubul înaintea anului, ca pe inel); numărul cu zerourile din față la familiile noi cu lățime fixă
+ * LT-01-03-14003 și PL-0424-18-1062 (clubul înaintea anului, ca pe inel); numărul cu zerourile din față la familiile noi cu lățime fixă
  * (CN-26-15-0443185, HKPA-26-0001384); Japonia ca pe inel, cu spațiu după emitent (JPN 25-AB-01234, NIPPON 2009-123456);
  * un inel necitit sau lipsă rămâne cum a fost scris. Orice afișare se citește înapoi la aceeași cheie.
  */
@@ -335,6 +336,8 @@ export function formatRing(r) {
   if (r.country === 'JP') return `JPN ${yy}-${r.club ? `${r.club}-` : ''}${number}`;
   if (!r.club) return `${r.country}-${yy}-${number}`;
   if (r.country === 'DV') return `${r.country}-${r.club.padStart(5, '0')}-${yy}-${number}`;
+  // Polonia, ca pe inel: oddziałul pe 4 cifre (din jurul lui 2001), okręgul vechi pe 2 (PL-0424-18-1062, PL-01-96-123456).
+  if (r.country === 'PL' && /^\d+$/.test(r.club)) return `PL-${r.club.padStart(r.year > 2000 ? 4 : 2, '0')}-${yy}-${number}`;
   if (SHOW_CLUB_FIRST.has(r.country)) return `${r.country}-${r.club}-${yy}-${number}`;
   return `${r.country}-${yy}-${r.club}-${number}`;
 }
@@ -381,6 +384,24 @@ export function japaneseRingText(text) {
   const withIssuer = `JPN ${text.trim()}`;
   return parseRing(withIssuer).ok ? withIssuer : text;
 }
+
+/** Forma inelului polonez scris fără „PL”: unitatea (oddział / okręg, 2–4 cifre), anul (2 sau 4 cifre), numărul. */
+const POLISH_SHAPE = /^\d{2,4}\s*[-./ ]\s*(\d{2}|\d{4})\s*[-./ ]\s*\d{1,7}$/;
+
+/**
+ * Crescătorii polonezi își scriu des inelele fără „PL” (0229 20 9310, 0216.14.9089). Ca `japaneseRingText`: dacă textul
+ * are forma poloneză și cu „PL ” în față se citește, întoarce textul cu „PL ” în față; altfel textul neschimbat.
+ */
+export function polishRingText(text) {
+  if (typeof text !== 'string' || text.length > MAX_LENGTH) return text;
+  // Sexul scris după inel (0229 20 9310 samiec, … ♀) nu strică forma.
+  if (!POLISH_SHAPE.test(clean(text).replace(/\s*(?:SAMIEC|SAMCZYK|SAMICA|SAMICZKA|[♂♀])$/u, ''))) return text;
+  const withIssuer = `PL ${text.trim()}`;
+  return parseRing(withIssuer).ok ? withIssuer : text;
+}
+
+/** Inelul scris fără țară, întregit după limba contului: „JPN ” la `ja`, „PL ” la `pl`; la celelalte, neschimbat. */
+export const localRingText = (text, lang) => (lang === 'ja' ? japaneseRingText(text) : lang === 'pl' ? polishRingText(text) : text);
 
 /** Inelul dintr-un rând de clasament columba.ro: coloanele MATRICOL (0276971) și AN (2025). */
 export function ringFromColumba(matricol, an) {

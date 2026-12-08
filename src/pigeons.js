@@ -1,6 +1,6 @@
 import { one, all, run, insert, tx, nowIso, lockAccount } from './db.js';
 import { HttpError, badRequest, notFound, text, oneOf, realDate } from './http.js';
-import { parseRing, formatRing, ringKey, fallbackKey, storedRingKey, japaneseRingText } from './rings.js';
+import { parseRing, formatRing, ringKey, fallbackKey, storedRingKey, localRingText } from './rings.js';
 import { BREEDS, COLORS, EYE_COLORS, STATUSES, EVAL_CRITERIA, codes, fold } from './catalog.js';
 
 /*
@@ -130,7 +130,7 @@ function validate(input, existing = null, lang = null) {
 
   const ringText = pick('ring', existing?.ring?.raw ?? null);
   const raw = ringText == null || String(ringText).trim() === '' ? null : text(ringText, 'camp.inel', { max: 80 });
-  const written = raw && lang === 'ja' && raw !== existing?.ring?.raw ? japaneseRingText(raw) : raw;
+  const written = raw && raw !== existing?.ring?.raw ? localRingText(raw, lang) : raw;
   const ring = written ? parseRing(written) : null;
   // Un porumbel propriu are inel. Unul nerecunoscut se păstrează cum l-a scris omul (cheia de rezervă, ringKeyOf);
   // doar „fără inel”, textul fără nicio literă sau cifră („??”) și inelul maghiar fără organizator (numerele se repetă

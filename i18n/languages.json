@@ -3,6 +3,7 @@
   { "code": "hu", "name": "Magyar", "locale": "hu-HU", "zone": "Europe/Budapest", "public": true },
   { "code": "en", "name": "English", "locale": "en-GB", "zone": "Europe/London", "public": true },
   { "code": "pl", "name": "Polski", "locale": "pl-PL", "zone": "Europe/Warsaw", "public": true },
+    { "code": "pt", "name": "Português", "locale": "pt-PT", "zone": "Europe/Lisbon", "public": true },
   { "code": "ja", "name": "日本語", "locale": "ja-JP", "zone": "Asia/Tokyo", "public": true,
     "semne": { ".": "。", ",": "、", ":": "：", "(": "（", ")": "）", "„": "「", "”": "」", "–": "〜", " ": "", "\u00a0": "" } }
 ]

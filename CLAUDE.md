@@ -116,6 +116,9 @@ src/            serverul (Node 24, ESM, Express 5, PostgreSQL prin `pg`)
                   e mereu înaintea anului (PL-01-96-123456 = okręgul 01, anul 1996); afișarea e ca pe inel, PL-0424-18-1062
                   (oddziałul pe 4 cifre după 2000, pe 2 înainte), Derby PL-DE-19-612962. Cheile poloneze salvate înainte cu anul
                   primul se refac la pornire (`rekeyPolishRings` în ring-backfill.js). Sexul scris după inel: samiec / samica.
+                  Portugalia (din 2026-12-08, docs/cercetare/termeni-portughezi.md §5): inelul FPC e numărul de 7 cifre, anul
+                  și țara (5332572/25 POR, 9192168./19 POR → PT-25-5332572); codurile FPC de 3 litere POR, HOL, ALE, FRA, SUI,
+                  ROM, SER, POL (NOR nu: formatul norvegian e nesigur); liniuța lungă (–) e o liniuță. Sexul scris după inel: macho / fêmea.
                   Maghiarul fără organizator se refuză (și cu „tojó” / HUNGARY). Un inel nerecunoscut rămâne `ok: false`,
                   dar un porumbel PROPRIU se salvează așa, cu cheia de rezervă `?|` + textul curățat, fără sex
                   (storedRingKey; dubluri, căutare, rezultate); fără nicio literă / cifră („??”) se refuză; strămoșii
@@ -123,7 +126,8 @@ src/            serverul (Node 24, ESM, Express 5, PostgreSQL prin `pg`)
                   web/src/app/shared/ring-preview.ts importă src/rings.js, iar core/today.ts src/zones.js (Dockerfile le copiază la build-ul interfeței)
                   (`previewRing(text, lang)`). La conturile `ja`, inelul japonez scris fără „JPN” (25-AB-01234: an +
                   două litere + număr) primește „JPN ” în față (`japaneseRingText`), iar la conturile `pl` inelul polonez
-                  fără „PL” (0229 20 9310, 0216.14.9089) primește „PL ” (`polishRingText`); amândouă prin
+                  fără „PL” (0229 20 9310, 0216.14.9089) primește „PL ” (`polishRingText`), la conturile `pt` cel fără țară
+                  (6024376/16) primește „POR ” (`portugueseRingText`); toate prin
                   `localRingText(text, lang)`, doar pe ce scrie / aduce omul
                   (formular, căutarea părintelui, pui inelați, serii, clasament lipit, Excel înaintea țării coloanei,
                   poză); un inel doar din cifre rămâne cum e scris; vânzarea și „Preia” păstrează `ring_raw`.
@@ -222,8 +226,8 @@ A4; serverul: `GET /api/sheets`, `POST /api/sheets/public` în `src/routes/publi
 ## Limbi (i18n)
 
 - Dicționarele: `i18n/languages.json` (lista: cod, nume, locale, `public`), `i18n/ro.json` (sursa, cu `sens` pentru
-  traducători: `{ "text": "...", "sens": "..." }`), `i18n/hu.json`, `i18n/en.json`, `i18n/pl.json` și `i18n/ja.json` (aceleași chei, doar textul). Plural: obiect cu
-  formele `Intl.PluralRules` (`one` / `few` / `other`; poloneza are și `many`), apelat cu `{ count: n }`. Valori: `{nume}`.
+  traducători: `{ "text": "...", "sens": "..." }`), `i18n/hu.json`, `i18n/en.json`, `i18n/pl.json`, `i18n/pt.json` și `i18n/ja.json` (aceleași chei, doar textul). Plural: obiect cu
+  formele `Intl.PluralRules` (`one` / `few` / `other`; poloneza și portugheza au și `many`), apelat cu `{ count: n }`. Valori: `{nume}`.
 - Serverul: `t(lang, cheie, valori)`; în cereri `tr(cheie)` (limba cererii prin AsyncLocalStorage); erorile se aruncă cu
   chei (`badRequest('eroare.x', { ... })`), iar numele câmpurilor sunt și ele chei (`text(v, 'camp.nume')`).
   Limba cererii: a contului; fără cont `Accept-Language`, doar dacă limba e publică; altfel română.
@@ -234,7 +238,7 @@ A4; serverul: `GET /api/sheets`, `POST /api/sheets/public` în `src/routes/publi
   în cod `glue(', ')` (`glueIn` pe limba foii), pe server `glue(lang, ', ')`. Harta e `semne` din `languages.json` (doar japoneza o
   are: 。、：（）「」〜, fără spații); ro/hu rămân cum sunt scrise. „ · ” nu se schimbă. Paza: `test/lipici.test.js`.
   O propoziție din mai multe bucăți într-o cutie `.notice` / `.warning` / `.error` (flex) stă în `<span class="flow">`.
-- **Regulă:** orice text nou pe care îl vede crescătorul intră în `ro.json`, `hu.json`, `en.json`, `pl.json` **și** `ja.json`, în același commit.
+- **Regulă:** orice text nou pe care îl vede crescătorul intră în `ro.json`, `hu.json`, `en.json`, `pl.json`, `pt.json` **și** `ja.json`, în același commit.
   Un prefix nou de chei intră și în `GROUPS` din `test/ja.test.js` (o valoare japoneză scrisă doar cu litere latine sau semne:
   în `ALLOW_NONJA`, cu motivul). Testul `test/i18n.test.js` cere aceleași chei în toate limbile; `test/texte-ramase.test.js`
   pică dacă rămâne text cu diacritice românești în cod (excepții: comentarii, consola vânzătorului, rânduri marcate `// i18n: ro`).
@@ -277,6 +281,15 @@ A4; serverul: `GET /api/sheets`, `POST /api/sheets/public` în `src/routes/publi
   `fold` scrie „ł” ca „l”), codurile numerice de culoare nu (diferă pe okręg); sexul din Excel: samiec / samica, 1:0 / 0:1,
   iar „1” / „0” singure doar la conturile `pl` (formularele PZHGP); titlurile coloanelor poloneze (Nr obrączki, Płeć,
   Barwa, Ojciec, Matka …) în `tabel-coloane.ts`; citirea din poză știe fișele „RODOWÓD”. Prețul rămâne în euro (30 €).
+- **Portugheza din Portugalia** (`pt`, pt-PT, din 2026-12-08, publică; nu braziliana): ora Lisabonei, steagul portughez,
+  termenii `termos.html` pe sit, data 21/11/2026, inelele implicit PT. Cuvintele columbofililor (columbófilo, pombal,
+  borracho, anilha, Macho / Fêmea, prova, classificação), tonul (a III-a de politețe fără pronume, butoane la infinitiv,
+  fără „tu” / „você”) și ce rămâne de confirmat: `docs/cercetare/termeni-portughezi.md`. Culorile (azul, pedrado,
+  vermelho pedrado, pigarço …) și penele albe (guias brancas, g.b.) se citesc în `catalog.js`; „rodado”, „lilás” … nu.
+  Titlurile coloanelor (Anilha, Sexo, Cor, Pai, Mãe, Criador …; „Raça” e linia, nu rasa) în `tabel-coloane.ts`; citirea din
+  poză știe fișele portugheze. Clasamentul lipit (`shared/clasament.ts`) citește și lista portalurilor FPC
+  („Prova: 123 - Salamanca  Data: … Enviados: …”, rândurile „1º  4400016/24 POR  sócio  nume  14:00:46  1698.269”):
+  rândurile omului după numărul de sócio sau după inele; distanța (care nu apare) = viteza × timpul de zbor din ora lansării.
 - O limbă nouă: un fișier `i18n/<cod>.json` cu toate cheile + un rând în `languages.json` (cu `zone` și `public: true`: orice limbă nouă e publică și oficială de la început).
 
 ## Situl de prezentare

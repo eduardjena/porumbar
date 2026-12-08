@@ -19,5 +19,6 @@ export function fallbackKey(r: Partial<ParsedRing> | null | undefined): string |
 export function storedRingKey(r: Partial<ParsedRing> | null | undefined): string | null;
 export function japaneseRingText(text: string): string;
 export function polishRingText(text: string): string;
+export function portugueseRingText(text: string): string;
 export function localRingText(text: string, lang?: string | null): string;
 export function ringFromColumba(matricol: string | number, an: string | number): ParsedRing;

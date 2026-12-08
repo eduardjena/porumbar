@@ -28,6 +28,7 @@ const TERMS: Record<string, string> = {
   hu: 'https://www.pigeonrama.com/feltetelek.html',
   en: 'https://www.pigeonrama.com/terms.html',
   pl: 'https://www.pigeonrama.com/regulamin.html',
+  pt: 'https://www.pigeonrama.com/termos.html',
   ja: 'https://www.pigeonrama.com/ja-kiyaku.html',
 };
 

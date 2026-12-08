@@ -36,7 +36,9 @@ const LEGACY = {
  */
 const ALIASES = {
   ...LEGACY,
-  BEL: 'BE', HOLL: 'NL', FRANCE: 'FR', DVX: 'DV', DDR: 'DV', AUSTRIA: 'AT', POR: 'PT', PORT: 'PT', ITALIA: 'IT', ITA: 'IT',
+  BEL: 'BE', HOLL: 'NL', HOL: 'NL',
+  // Codurile FPC de pe listele portugheze (docs/cercetare/termeni-portughezi.md §5.3).
+  FRA: 'FR', SUI: 'CH', ROM: 'RO', SER: 'RS', POL: 'PL', ALE: 'DV', FRANCE: 'FR', DVX: 'DV', DDR: 'DV', AUSTRIA: 'AT', POR: 'PT', PORT: 'PT', ITALIA: 'IT', ITA: 'IT',
   LUX: 'LU', LU: 'LU', MALTA: 'MT', MT: 'MT', UK: 'GB', NEHU: 'NEHU', NWHU: 'NWHU', SU: 'SU', WHU: 'WHU', WHPU: 'WHU', WALES: 'WHU',
   IHU: 'IHU', RP: 'PL', CS: 'CZ', HUNG: 'HU', RSR: 'RO', CRO: 'HR', HR: 'HR', SLO: 'SI', SLOVENIA: 'SI', SI: 'SI',
   LTU: 'LT', LT: 'LT', TR: 'TR', EG: 'EG',
@@ -84,11 +86,12 @@ const MAX_LENGTH = 120;
 // pe pedigree-urile tipărite (mai ales maghiare) și ♂ / ♀; englezii COCK / HEN (și H = hen, vezi ENGLISH); germanii
 // V / W (doar după un inel DV); în cuvinte și HÍM / TOJÓ, MALE / FEMALE.
 const SEX = { L: 'M', M: 'M', H: 'M', T: 'F', F: 'F', '♂': 'M', '♀': 'F', V: 'M', W: 'F' };
-const SEX_WORDS = { COCK: 'M', HEN: 'F', HIM: 'M', TOJO: 'F', MALE: 'M', FEMALE: 'F', SAMIEC: 'M', SAMCZYK: 'M', SAMICA: 'F', SAMICZKA: 'F' };
-const SEX_WORD_AT_END = /(?:^|[^\p{L}])(?:COCK|HEN|H[IÍ]M|TOJ[OÓ]|MALE|FEMALE|SAMIEC|SAMCZYK|SAMICA|SAMICZKA)$/u;
+const SEX_WORDS = { COCK: 'M', HEN: 'F', HIM: 'M', TOJO: 'F', MALE: 'M', FEMALE: 'F', SAMIEC: 'M', SAMCZYK: 'M', SAMICA: 'F', SAMICZKA: 'F', MACHO: 'M', FEMEA: 'F', 'FÊMEA': 'F' };
+const SEX_WORD_AT_END = /(?:^|[^\p{L}])(?:COCK|HEN|H[IÍ]M|TOJ[OÓ]|MALE|FEMALE|SAMIEC|SAMCZYK|SAMICA|SAMICZKA|MACHO|F[EÊ]MEA)$/u;
 
 /** Textul de citit: formele late (ＲＯ) devin obișnuite, caracterele invizibile (cratimă moale, spațiu de lățime 0) cad. */
-const clean = (text) => text.normalize('NFKC').replace(/\p{Cf}/gu, '').toUpperCase().replace(/\s+/g, ' ').trim();
+// Liniuța lungă (PT26 – 6079100, DV–00016–22-890) e o liniuță obișnuită.
+const clean = (text) => text.normalize('NFKC').replace(/\p{Cf}/gu, '').replace(/[\u2012-\u2015\u2212]/g, '-').toUpperCase().replace(/\s+/g, ' ').trim();
 
 const stripZeros = (s) => s.replace(/^0+(?=\d)/, '');
 const country = (code) => (code ? LEGACY[code] ?? null : 'RO');
@@ -400,8 +403,26 @@ export function polishRingText(text) {
   return parseRing(withIssuer).ok ? withIssuer : text;
 }
 
-/** Inelul scris fără țară, întregit după limba contului: „JPN ” la `ja`, „PL ” la `pl`; la celelalte, neschimbat. */
-export const localRingText = (text, lang) => (lang === 'ja' ? japaneseRingText(text) : lang === 'pl' ? polishRingText(text) : text);
+/** Forma inelului portughez scris fără „POR”: numărul (5–7 cifre), uneori un punct, bara sau liniuța, anul (2 sau 4 cifre). */
+const PORTUGUESE_SHAPE = /^\d{5,7}\.?\s*[-/ ]\s*(\d{2}|\d{4})$/;
+
+/**
+ * Crescătorii portughezi scriu inelul FPC ca „5332572/25 POR”, dar în liste și pe fugă și fără țară („6024376/16”). Ca
+ * `polishRingText`: dacă textul are forma portugheză și cu „POR ” în față se citește, întoarce textul cu „POR ” în față;
+ * altfel textul neschimbat. Fără prefix, parserul l-ar lua drept inel românesc (RO e țara implicită).
+ */
+export function portugueseRingText(text) {
+  if (typeof text !== 'string' || text.length > MAX_LENGTH) return text;
+  // Sexul scris după inel (… macho, … fêmea, … M / F, ♂ / ♀) nu strică forma.
+  if (!PORTUGUESE_SHAPE.test(clean(text).replace(/\s*(?:MACHO|F[EÊ]MEA|[MF♂♀])$/u, ''))) return text;
+  const withIssuer = `POR ${text.trim()}`;
+  return parseRing(withIssuer).ok ? withIssuer : text;
+}
+
+const LOCAL_RING_TEXT = { ja: japaneseRingText, pl: polishRingText, pt: portugueseRingText };
+
+/** Inelul scris fără țară, întregit după limba contului: „JPN ” la `ja`, „PL ” la `pl`, „POR ” la `pt`; la celelalte, neschimbat. */
+export const localRingText = (text, lang) => (LOCAL_RING_TEXT[lang] ?? ((t) => t))(text);
 
 /** Inelul dintr-un rând de clasament columba.ro: coloanele MATRICOL (0276971) și AN (2025). */
 export function ringFromColumba(matricol, an) {

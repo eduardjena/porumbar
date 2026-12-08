@@ -156,6 +156,7 @@ test('țara inelelor fără țară: japonezii au JP, primul și implicit; român
   assert.deepEqual(ringCountries('pl'), before);
   assert.deepEqual(ringCountries(undefined), before);
   assert.deepEqual(ringCountries('ja'), ['JP', ...before]);
-  assert.deepEqual(['ro', 'hu', 'en', 'pl', 'ja', undefined].map(defaultRingCountry), ['RO', 'HU', 'GB', 'PL', 'JP', 'RO']);
-  for (const lang of ['ro', 'hu', 'en', 'pl', 'ja']) assert.ok(ringCountries(lang).includes(defaultRingCountry(lang)), lang);
+  assert.deepEqual(ringCountries('pt'), ['PT', ...before]);
+  assert.deepEqual(['ro', 'hu', 'en', 'pl', 'pt', 'ja', undefined].map(defaultRingCountry), ['RO', 'HU', 'GB', 'PL', 'PT', 'JP', 'RO']);
+  for (const lang of ['ro', 'hu', 'en', 'pl', 'pt', 'ja']) assert.ok(ringCountries(lang).includes(defaultRingCountry(lang)), lang);
 });

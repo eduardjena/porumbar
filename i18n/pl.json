@@ -1319,6 +1319,7 @@
   "concurs.lipeste_cum": "Jeśli masz wyniki zapisane gdzie indziej, skopiuj je stamtąd i wklej tutaj. Tekst jest czytany tylko w twoim telefonie: zachowujemy tylko twoje wiersze, według numeru hodowcy albo obrączek twoich gołębi.",
   "concurs.codul_tau": "Twój numer hodowcy (z listy konkursowej)",
   "concurs.codul_ajutor": "Tak jak w kolumnie COD listy konkursowej, np. VL9001. Wpisujesz go tylko raz.",
+  "concurs.cod_exemplu": "VL9001",
   "concurs.textul": "Skopiowana lista konkursowa",
   "concurs.lipeste_aici": "Wklej tu skopiowany tekst",
   "concurs.citeste": "Znajdź moje wyniki",

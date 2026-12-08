@@ -289,7 +289,11 @@ A4; serverul: `GET /api/sheets`, `POST /api/sheets/public` în `src/routes/publi
   Titlurile coloanelor (Anilha, Sexo, Cor, Pai, Mãe, Criador …; „Raça” e linia, nu rasa) în `tabel-coloane.ts`; citirea din
   poză știe fișele portugheze. Clasamentul lipit (`shared/clasament.ts`) citește și lista portalurilor FPC
   („Prova: 123 - Salamanca  Data: … Enviados: …”, rândurile „1º  4400016/24 POR  sócio  nume  14:00:46  1698.269”):
-  rândurile omului după numărul de sócio sau după inele; distanța (care nu apare) = viteza × timpul de zbor din ora lansării.
+  rândurile omului după numărul de sócio sau după inele; distanța (care nu apare) = viteza × timpul de zbor. Ora lansării se
+  deduce din porumbeii aceluiași sócio (aceeași distanță); fără perechi e ora din antet, minus 2 ore pe portalul
+  districtual (acolo antetul arată mereu cu 2 ore mai mult, verificat pe 3 probe reale), cea de pe portalul național e
+  corectă. Organizatorul vine din pagină: „Lisboa :: Classificações…” → „ACD Lisboa” (districtual), „Resultados por
+  Distrito: …” → „FPC” (național). Exemplul din câmpul codului de crescător e cheia `concurs.cod_exemplu` (59464 la pt).
 - O limbă nouă: un fișier `i18n/<cod>.json` cu toate cheile + un rând în `languages.json` (cu `zone` și `public: true`: orice limbă nouă e publică și oficială de la început).
 
 ## Situl de prezentare

@@ -17,8 +17,15 @@
  *   Prova: 123 - Salamanca   Data: 2026/03/07 12:40   Especialidade: Meio-Fundo   Enviados: 5659
  *   Class. Anilha Sócio Nome Chegada Média [Pontos]
  *   1º 4400016/24 POR 59464 (crescătorul) 14:00:46 1698.269
- * Distanța nu apare: se calculează din viteză × timpul de zbor (ora lansării e în antet). La cursele de mai multe zile
- * sosirea are ziua lunii în față („27 21:18:32”). Codul de crescător e numărul de sócio.
+ * Distanța nu apare: se calculează din viteză × timpul de zbor. Pe portalul districtual ora din antet NU e ora
+ * lansării, ci cu 2 ore mai mare (verificat 2026-12-08 pe Sabugal 121, Salamanca 123 și Valencia 904, Lisabona); pe cel
+ * național („Resultados por Distrito: Lisboa”, „Prova: 1 - Llíria - Valência  Data: 2026-05-16 06:15  Enviados: 2725”,
+ * fără Especialidade, cu coloana Pontos) e chiar ora lansării. Ora lansării se deduce din listă: porumbeii aceluiași
+ * sócio au aceeași distanță, deci v1·(t1 − L) = v2·(t2 − L) dă L (mediana perechilor, rotunjită la minut); fără perechi
+ * (un singur rând lipit) rămâne ora din antet (minus 2 ore pe portalul districtual).
+ * Organizatorul: „Lisboa :: Classificações de Pombos nas Provas” (districtual) → „ACD Lisboa”, clasament districtual;
+ * „Resultados por Distrito: Lisboa” (național) → „FPC”, clasament național.
+ * La cursele de mai multe zile sosirea are ziua lunii în față („27 21:18:32”). Codul de crescător e numărul de sócio.
  */
 
 export interface PastedRace {
@@ -32,6 +39,8 @@ export interface PastedRace {
   /** HH:MM:SS */
   releaseTime: string | null;
   entered: number | null;
+  /** Clasamentul (club, filiala, zona, national), când lista îl spune (doar la FPC). */
+  level?: string;
 }
 
 export interface PastedRow {
@@ -94,11 +103,39 @@ const num = (s: string | undefined) => {
 const ROW =
   /^(\d+) (.+?) ([A-Z]{1,4}\d{2,6}) (.+?) (\d{4,7}) (\d{3,8}) (\d{4}) (?:\S )?([MF]) (\d) (\d{1,2}) (\d{1,2}) (\d{1,2}) ([\d.,]+) ([\d.,]+) ([\d.,]+) ([\d.,]+) (\d+)$/;
 
+type FpcRow = PastedRow & { fpc?: true };
+const arrivalSeconds = (row: PastedRow) => {
+  const [h, m, s] = row.time.split(':').map(Number);
+  return seconds(h, m, s) + (row.day - 1) * 86400;
+};
+
+/** Ora lansării (secunde de la miezul nopții) din perechile de porumbei ai aceluiași sócio; null fără perechi. */
+function fpcRelease(rows: PastedRow[]): number | null {
+  const bySocio = new Map<string, PastedRow[]>();
+  for (const r of rows) if (r.speed) bySocio.set(r.code, [...(bySocio.get(r.code) ?? []), r]);
+  const found: number[] = [];
+  for (const list of bySocio.values()) {
+    for (let i = 0; i < list.length; i++) {
+      for (let j = i + 1; j < list.length; j++) {
+        const [a, b] = [list[i], list[j]];
+        // Vitezele prea apropiate dau o împărțire nesigură.
+        if (Math.abs(a.speed! - b.speed!) < 2) continue;
+        found.push((a.speed! * arrivalSeconds(a) - b.speed! * arrivalSeconds(b)) / (a.speed! - b.speed!));
+      }
+    }
+  }
+  if (!found.length) return null;
+  found.sort((x, y) => x - y);
+  return Math.round(found[Math.floor(found.length / 2)] / 60) * 60;
+}
+
 /** Citește antetul și toate rândurile din textul lipit. Ce nu se recunoaște rămâne null / se sare. */
 export function readPasted(text: string): Pasted {
   const lines = String(text ?? '').split(/\r?\n/);
   const race: PastedRace = { number: null, organizer: null, category: null, date: null, releasePlace: null, releaseTime: null, entered: null };
   const rows: PastedRow[] = [];
+  let fpcHeaderTime: number | null = null;
+  let fpcDistrictPortal = false;
   for (const raw of lines) {
     const line = raw.replace(/\s+/g, ' ').trim();
     if (!line) continue;
@@ -120,10 +157,20 @@ export function readPasted(text: string): Pasted {
     }
     if ((m = line.match(/Data: ?(\d{4})[/-](\d{2})[/-](\d{2})(?: (\d{1,2}):(\d{2}))?/i))) {
       race.date = `${m[1]}-${m[2]}-${m[3]}`;
-      if (m[4]) race.releaseTime = `${two(m[4])}:${m[5]}:00`;
+      fpcDistrictPortal = /Especialidade:/i.test(line);
+      if (m[4]) fpcHeaderTime = seconds(Number(m[4]), Number(m[5]), 0);
     }
     if ((m = up.match(/(?:ESPECIALIDADE|TIPO): ?([A-Z -]+?)(?= ENVIADOS| \||$)/))) race.category = CATEGORIES.find(([re]) => re.test(m![1].trim()))?.[1] ?? 'altele';
     if ((m = up.match(/ENVIADOS: ?(\d+)/))) race.entered = Number(m[1]);
+    if ((m = line.match(/^(.+?) :: Classifica[cç][oõ]es de Pombos/i))) {
+      race.organizer = `ACD ${m[1].trim()}`;
+      race.level = 'filiala';
+    }
+    if (/^Resultados por Distrito: /i.test(line)) {
+      race.organizer = 'FPC';
+      race.level = 'national';
+    }
+    if (!race.category && (m = up.match(/^CAMPEONATO NACIONAL DE (\S+)/))) race.category = CATEGORIES.find(([re]) => re.test(m![1]))?.[1] ?? null;
     const r = line.match(ROW);
     if (r) {
       const year = Number(r[7]);
@@ -162,19 +209,22 @@ export function readPasted(text: string): Pasted {
         distanceKm: 0,
         speed: num(f[11]),
         fci: null,
-      });
+        fpc: true,
+      } as PastedRow);
     }
   }
-  // FPC: distanța = viteza (m/min) × minutele de zbor, din ora lansării din antet.
-  if (race.releaseTime) {
-    const [h, mi, se] = race.releaseTime.split(':').map(Number);
-    const start = seconds(h, mi, se);
-    for (const row of rows) {
-      if (row.distanceKm || !row.speed) continue;
-      const [ah, am, as] = row.time.split(':').map(Number);
-      const flight = seconds(ah, am, as) + (row.day - 1) * 86400 - start;
-      if (flight > 0) row.distanceKm = Math.round((row.speed * flight) / 60) / 1000;
+  // FPC: ora lansării dedusă din listă (vezi sus), apoi distanța = viteza (m/min) × minutele de zbor.
+  const fpcRows = rows.filter((r) => (r as FpcRow).fpc);
+  if (fpcRows.length) {
+    const start = fpcRelease(fpcRows) ?? (fpcHeaderTime != null ? fpcHeaderTime - (fpcDistrictPortal ? 2 * 3600 : 0) : null);
+    if (start != null && start >= 0) {
+      race.releaseTime = `${two(Math.floor(start / 3600))}:${two(Math.floor(start / 60) % 60)}:${two(start % 60)}`;
+      for (const row of fpcRows) {
+        const flight = arrivalSeconds(row) - start;
+        if (row.speed && flight > 0) row.distanceKm = Math.round((row.speed * flight) / 60) / 1000;
+      }
     }
+    for (const row of fpcRows) delete (row as FpcRow).fpc;
   }
   return { race, rows };
 }

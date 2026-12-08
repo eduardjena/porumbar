@@ -31,6 +31,7 @@ export const ALLOW_NONJA = new Set(['sex.m', 'sex.f', 'genetica.baza_si_desen', 
   'tratament.jurnal_text', // doar substituenți și semne: „{nume}（{mod}、{perioada}）”
   'tratament.jurnal_nota', // doar „：” și {nota}, lipit de intrarea din jurnal
   'tratamente.repetare_interval', // doar intervalul „1〜365”
+  'concurs.cod_exemplu', // doar codul de crescător de exemplu (VL9001), în câmpul gol
 ]);
 
 export const isJapanese = (s) => /[぀-ヿ㐀-鿿ｦ-ﾟ]/.test(s);

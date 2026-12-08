@@ -1021,6 +1021,7 @@
   "concurs.lipeste_cum": "結果がほかの場所に書かれている場合は、そこからコピーして、ここに貼り付けられます。貼り付けた文章はお使いの端末の中だけで読み取られ、サーバーには送られません。使翔者コード、または鳩の脚環番号が一致する行だけを残します。",
   "concurs.codul_tau": "使翔者コード（順位表に載っているもの）",
   "concurs.codul_ajutor": "順位表の「COD」列に書かれているコードです。例：VL9001。入力は1回だけです。",
+  "concurs.cod_exemplu": "VL9001",
   "concurs.textul": "コピーした順位表",
   "concurs.lipeste_aici": "コピーした文章をここに貼り付け",
   "concurs.citeste": "私の結果を探す",

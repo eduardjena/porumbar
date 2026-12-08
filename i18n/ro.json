@@ -1917,6 +1917,7 @@
   },
   "concurs.codul_tau": "Codul tău de crescător (de pe clasament)",
   "concurs.codul_ajutor": "Așa cum apare în coloana COD a clasamentului, de exemplu VL9001. Îl scrii o singură dată.",
+  "concurs.cod_exemplu": { "text": "VL9001", "sens": "Exemplul din câmpul codului de crescător, ca pe clasamentele din țara respectivă; la Portugalia e numărul de sócio (59464)." },
   "concurs.textul": "Clasamentul copiat",
   "concurs.lipeste_aici": "Lipește aici textul copiat",
   "concurs.citeste": "Caută rezultatele mele",

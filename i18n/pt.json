@@ -1298,6 +1298,7 @@
   "concurs.lipeste_cum": "Copie a classificação do portal da FPC (resultados distritais ou nacionais, página «Classificação de Pombos nas Provas») e cole-a aqui. O texto é lido apenas no seu telemóvel: guardamos só as suas linhas, pelo seu número de sócio ou pelas anilhas dos seus pombos.",
   "concurs.codul_tau": "O seu n.º de sócio (da classificação)",
   "concurs.codul_ajutor": "Tal como aparece na coluna «Sócio» da classificação, por exemplo 59464. Escreve-se só uma vez.",
+  "concurs.cod_exemplu": "59464",
   "concurs.textul": "Classificação copiada",
   "concurs.lipeste_aici": "Cole aqui o texto copiado",
   "concurs.citeste": "Procurar os meus resultados",

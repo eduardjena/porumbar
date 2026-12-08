@@ -78,27 +78,61 @@ test('culorile scrise de columbofilii portughezi și penele albe (guias brancas)
   assert.equal(matchColor('Rodado').code, null);
 });
 
-test('lista FPC lipită: antetul, rândurile, inelele străine, distanța din viteză și ora lansării', async () => {
+test('lista FPC lipită (copiată de pe portal): antetul, rândurile, inelele străine, ora lansării dedusă, distanța', async () => {
   const { readPasted, ownRows, ringKeyOf } = await import('../web/src/app/shared/clasament.ts');
+  // Ca la Ctrl+A pe portal (2026-12-08): meniul și listele de alegere, antetul cu spații, rândurile cu tab-uri, subsolul.
+  // Numele sunt inventate; inelele, orele și vitezele sunt cele reale (Lisabona, proba 123).
   const text = [
-    'Prova: 123 - Salamanca\tData: 2026/03/07 12:40\tEspecialidade: Meio-Fundo\tEnviados: 5659',
-    'Progresso: 14 de 16 Colectividades',
+    'Portal de Classificações Distritais 2026', 'Início', 'Classificações', 'Lisboa :: Classificações de Pombos nas Provas', '    Prova: ', 'Escolha uma Prova', '121 - Sabugal (V)', '123 - Salamanca (M)',
+    'Prova: 123 - Salamanca     Data: 2026/03/07 12:40     Especialidade: Meio-Fundo     Enviados: 5659',
+    'Progresso: 14 de 16 Colectividades ', 'Página: 12345678910...', 'Pesquisar:',
     'Class.\tAnilha\tSócio\tNome\tChegada\tMédia',
     '1º\t4400016/24 POR\t59464\tJoão Silva & Filhos\t14:00:46\t1698.269',
     '2º\t3272173/23 POR\t60765\tManuel Costa\t14:00:58\t1697.861',
-    '3º\t8609379/25 ALE\t59464\tJoão Silva & Filhos\t14:01:10\t1697.000',
-    '1415º\t0114349/20 POR\t70001\t(sem nome)\t27 08:00:00\t900.5\t52',
+    '6º\t4400169/24 POR\t59464\tJoão Silva & Filhos\t14:02:29\t1683.871',
+    '44º\t8609379/25 ALE\t59888\tRui "Tintim" Lopes\t14:27:54\t1657.172',
+    '82º\t2110005/22 POR\t59464\tJoão Silva & Filhos\t14:08:35\t1634.626',
+    '1415º\t0114349/20 POR\t70001\t(sem nome)\t8 08:00:00\t900.5\t52',
+    'Página: 12345678910...', 'Mostrar: ', '10', 'Tudo', ' Itens por Página',
+    'Portal de Classificações Distritais :: © 2016-2022 Federação Portuguesa de Columbofilia',
   ].join('\n');
   const { race, rows } = readPasted(text);
-  assert.deepEqual(race, { number: 123, organizer: null, category: 'semifond', date: '2026-03-07', releasePlace: 'Salamanca', releaseTime: '12:40:00', entered: 5659 });
-  assert.equal(rows.length, 4);
-  assert.deepEqual(rows.map((r) => r.ring), ['PT-24-4400016', 'PT-23-3272173', 'DV-25-8609379', 'PT-20-114349']);
+  // Ora din antet (12:40) e cu 2 ore mai mare decât lansarea reală; porumbeii lui 59464 dau 10:40.
+  assert.deepEqual(race, { number: 123, organizer: 'ACD Lisboa', category: 'semifond', date: '2026-03-07', releasePlace: 'Salamanca', releaseTime: '10:40:00', entered: 5659, level: 'filiala' });
+  assert.deepEqual(rows.map((r) => r.ring), ['PT-24-4400016', 'PT-23-3272173', 'PT-24-4400169', 'DV-25-8609379', 'PT-22-2110005', 'PT-20-114349']);
   assert.deepEqual([rows[0].place, rows[0].code, rows[0].time, rows[0].day, rows[0].speed], [1, '59464', '14:00:46', 1, 1698.269]);
-  // 1698,269 m/min × (14:00:46 − 12:40:00 = 80,77 min) ≈ 137,16 km.
-  assert.ok(Math.abs(rows[0].distanceKm - 137.163) < 0.01, String(rows[0].distanceKm));
-  // „27 08:00:00” = a 21-a zi după 7 martie: ziua 21.
-  assert.equal(rows[3].day, 21);
+  // Același porumbar, aceeași distanță (Salamanca – Lisabona, ~341 km).
+  assert.deepEqual([rows[0], rows[2], rows[4]].map((r) => r.distanceKm), [340.956, 340.956, 340.956]);
+  assert.ok(!('fpc' in rows[0]));
+  // „8 08:00:00” = a doua zi după 7 martie.
+  assert.equal(rows[5].day, 2);
   // Doar rândurile omului: după numărul de sócio sau după inelele lui.
-  assert.equal(ownRows({ race, rows }, '59464', new Set()).length, 2);
+  assert.equal(ownRows({ race, rows }, '59464', new Set()).length, 3);
   assert.equal(ownRows({ race, rows }, null, new Set([ringKeyOf('PT', 2023, '3272173')])).length, 1);
+});
+
+test('lista FPC cu un singur rând: ora lansării = ora din antet minus 2 ore', async () => {
+  const { readPasted } = await import('../web/src/app/shared/clasament.ts');
+  const { race, rows } = readPasted('Prova: 121 - Sabugal     Data: 2026/02/21 10:50     Especialidade: Velocidade     Enviados: 6146\n1º\t4400016/24 POR\t59464\tJoão Silva\t10:30:00\t1500.000');
+  assert.equal(race.releaseTime, '08:50:00');
+  assert.equal(race.category, 'viteza');
+  assert.equal(rows[0].distanceKm, 150);
+});
+
+test('lista de pe portalul național FPC: ora din antet e chiar lansarea, organizatorul FPC, clasament național', async () => {
+  const { readPasted } = await import('../web/src/app/shared/clasament.ts');
+  // Copiată pe 2026-12-08 (nacionais2026, Fundo Nacional, proba 1, Lisabona); numele sunt inventate.
+  const text = [
+    'Portal de Classificações Nacionais 2026', 'Campeonato Nacional de Fundo - Resultados da 1ª Prova', 'Campeonato do Pombo Ás',
+    'Resultados por Distrito: Lisboa',
+    'Prova: 1 - Llíria - Valência     Data: 2026-05-16 06:15     Enviados: 2725',
+    'Página: 1234567', 'Pesquisar:',
+    'Class.\tAnilha\tSócio\tNome\tChegada\tMédia\tPontos',
+    '1º\t4436561/24 POR\t48668\tAntónio & Filho\t16:16:30\t1252.042\t859',
+  ].join('\n');
+  const { race, rows } = readPasted(text);
+  assert.deepEqual(race, { number: 1, organizer: 'FPC', category: 'fond', date: '2026-05-16', releasePlace: 'Llíria - Valência', releaseTime: '06:15:00', entered: 2725, level: 'national' });
+  assert.deepEqual([rows[0].ring, rows[0].code, rows[0].speed], ['PT-24-4436561', '48668', 1252.042]);
+  // 1252,042 m/min × 601,5 min ≈ 753,1 km.
+  assert.equal(rows[0].distanceKm, 753.103);
 });

@@ -132,6 +132,22 @@ test('cont ja: inelele japoneze citite din poză se salvează ca JP; cele doar d
   assert.equal(r.mother.ring.raw, '24-EF-00555');
 });
 
+test('numele citit între ghilimele sau între 「」 se păstrează fără ele (fișa le pune pe ale ei)', async () => {
+  const names = ['「疾風」', '『星』', '„Fulgerul”', '«Relâmpago»', '"Old Boy"', '“Starlight”', 'Kaze', '「老雄」 BC', 'O\'Brien'];
+  reader.setPedigreeModel(async () => ({
+    rootSex: null,
+    notes: null,
+    slots: names.map((name, i) => ({ slot: i + 1, ring: null, name, color: null, text: null, breeder: null })),
+  }));
+  const r = await send(await newAccount(call, 'Ghilimele'), photo);
+  assert.equal(r.status, 200, JSON.stringify(r.data));
+  const flat = [];
+  const walk = (n, i) => { if (!n) return; flat[i - 1] = n.name; walk(n.father, 2 * i); walk(n.mother, 2 * i + 1); };
+  walk(r.data.root, 1);
+  // Doar ghilimelele din jurul întregului nume; „「老雄」 BC” și „O'Brien” rămân cum sunt.
+  assert.deepEqual(flat, ['疾風', '星', 'Fulgerul', 'Relâmpago', 'Old Boy', 'Starlight', 'Kaze', '「老雄」 BC', 'O\'Brien']);
+});
+
 test('instrucțiunile cunosc fișa japoneză: titlul, părinții, crescătorul, semnele de sex și inelul cu / fără JPN', () => {
   const text = reader.instructionsFor('ro');
   for (const token of ['血統書', '父', '母', '作出者', '♂', '♀', 'JPN 25-AB-01234', '25-AB-01234']) {

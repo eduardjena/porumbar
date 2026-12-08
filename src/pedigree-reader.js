@@ -158,13 +158,18 @@ function unclearRings(node, lang = currentLang()) {
   return here + unclearRings(node.father, lang) + unclearRings(node.mother, lang);
 }
 
+// Numele scris pe fișă între ghilimele („Fulgerul”, «Relâmpago», „Błysk”) sau între parantezele japoneze (「疾風」,
+// 『星』) se păstrează fără ele: fișa tipărită și ecranele le pun pe ale lor, altfel ar ieși dublate (「「疾風」」).
+const QUOTED = /^\s*[„“”"«»‚‘’'「『]\s*(.+?)\s*[“”"«»‘’'」』]\s*$/su;
+const unquoted = (v) => (typeof v === 'string' ? v.replace(QUOTED, '$1') : v);
+
 function toTree(slots, rootSex) {
   const bySlot = new Map();
   for (const s of slots ?? []) {
     const i = Number(s?.slot);
     if (!Number.isInteger(i) || i < 1 || i > SLOTS || bySlot.has(i)) continue;
     const clean = (v, max) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, max) : null);
-    const node = { ring: clean(s.ring, 80), name: clean(s.name, 80), color: clean(s.color, 120), text: clean(s.text, 2000), breeder: clean(s.breeder, 200) };
+    const node = { ring: clean(s.ring, 80), name: clean(unquoted(s.name), 80), color: clean(s.color, 120), text: clean(s.text, 2000), breeder: clean(s.breeder, 200) };
     if (Object.values(node).some(Boolean)) bySlot.set(i, node);
   }
   const build = (i) => {

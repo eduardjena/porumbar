@@ -89,6 +89,8 @@ test('„Adaugă pedigree-ul” din ciornă: porumbeii intră în cont și ciorn
   const { data } = await readAs(a, [{ slot: 1, ring: 'RO-25-700011', name: 'DIN CIORNA', color: null, text: null, breeder: null }]);
   const imp = await call('/api/pedigrees/import', { method: 'POST', cookie: a, body: { root: { ring: 'RO-25-700011', name: 'DIN CIORNA' }, rootKind: 'own', draftId: data.draftId } });
   assert.equal(imp.status, 201, JSON.stringify(imp.data));
+  // Ciorna e o citire din poză: pedigree-ul salvat din ea nu se mai schimbă (ca fișa originală).
+  assert.equal((await call(`/api/pigeons/${imp.data.pigeonId}`, { cookie: a })).data.pigeon.pedigreeLock, 'poza');
   assert.equal((await call(`/api/pedigrees/drafts/${data.draftId}`, { cookie: a })).status, 404);
   assert.ok(!(await call('/api/pedigrees/drafts', { cookie: a })).data.drafts.some((d) => d.id === data.draftId));
 });

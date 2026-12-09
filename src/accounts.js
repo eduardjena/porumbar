@@ -58,6 +58,8 @@ export const publicAccount = (a) => ({
   // În probă: porumbelul ales, singurul a cărui fișă / QR iese din aplicație (src/trial-export.js).
   trialPigeonId: a.trial_pigeon_id ?? null,
   trialPigeonRing: a.trial_pigeon_ring ?? null,
+  // Până când a deblocat vânzătorul pedigree-urile importate (pentru o greșeală de citire); altfel null.
+  pedigreesUnlockedUntil: a.pedigrees_unlocked_until ?? null,
 });
 
 export function parseCookies(header = '') {
@@ -108,7 +110,7 @@ export async function requireAccount(req, res, next) {
     const hash = sha256(token);
     const row = await one(
       `SELECT a.id, a.email, a.name, a.pedigree_name, a.phone, a.address, a.tree_view, a.show_phone, a.show_address, a.show_email,
-              a.print_phone, a.print_address, a.print_email, a.lang, a.breeder_code, a.reminder_email,
+              a.print_phone, a.print_address, a.print_email, a.lang, a.breeder_code, a.reminder_email, a.pedigrees_unlocked_until,
               a.subscription_start, a.subscription_end, a.email_confirmed_at, a.trial_end, a.country, a.trial_pigeon_id, a.trial_pigeon_ring, s.last_seen_at
          FROM sessions s JOIN accounts a ON a.id = s.account_id
         WHERE s.token_hash = ? AND s.last_seen_at > now() - make_interval(days => ?)`,

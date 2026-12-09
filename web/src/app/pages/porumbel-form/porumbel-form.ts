@@ -4,7 +4,8 @@ import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { Api, errorMessage } from '../../core/api';
 import { CatalogService, percent, ringText } from '../../core/catalog';
-import { CoiResult, LookupResult, Pigeon, PigeonSummary } from '../../core/models';
+import { CoiResult, LookupResult, Pigeon, PigeonSummary, lockedNow } from '../../core/models';
+import { AuthService } from '../../core/auth';
 import { RingInput } from '../../shared/ring-input';
 import { Breadcrumbs, Crumb } from '../../shared/breadcrumbs';
 import { PigeonPicker } from '../../shared/pigeon-picker';
@@ -84,6 +85,13 @@ function writeDraft(id: string | undefined, d: Draft | null) {
             <label class="check"><input type="radio" name="kind" value="own" [(ngModel)]="f.kind" /> {{ 'porumbel.din_porumbarul_meu' | t }}</label>
             <label class="check"><input type="radio" name="kind" value="external" [(ngModel)]="f.kind" /> {{ 'porumbel.nu_e_al_meu' | t }}</label>
           </div>
+          @if (ringLocked()) {
+            <div class="field ring-locked">
+              <strong>{{ 'inel.eticheta' | t }}</strong>
+              <span class="mono">{{ savedRing() }}</span>
+              <span class="hint">{{ 'blocat.inel_form' | t }}</span>
+            </div>
+          } @else {
           <app-ring-input [value]="f.ring" (valueChange)="f.ring = $event; ringTyped($event)" [required]="f.kind === 'own'" />
           <!-- Porumbel nou cu un inel pe care îl ai deja (de ex. din pedigree-ul citit sau din Excel): nu se adaugă a doua
                oară, ci se completează din fișa lui. Strămoșul „nu e al meu” devine al tău la salvare, cu ce are deja. -->
@@ -93,6 +101,7 @@ function writeDraft(id: string | undefined, d: Draft | null) {
               <span>{{ (e.kind === 'external' && f.kind === 'own' ? 'form.inel_devine_al_tau' : 'form.inel_completeaza_in_fisa') | t }}</span>
               <a class="btn primary" [routerLink]="['/porumbei', e.id]" (click)="openExisting()">{{ 'actiune.deschide_fisa' | t }}</a>
             </div>
+          }
           }
           <fieldset class="row sexes">
             <legend>{{ 'porumbel.sexul' | t }}</legend>
@@ -185,6 +194,8 @@ function writeDraft(id: string | undefined, d: Draft | null) {
     </div>
   `,
   styles: `
+    .ring-locked { display: flex; flex-direction: column; gap: 4px; }
+    .ring-locked .mono { font-size: 1.15rem; font-weight: 700; }
     /* Pașii de pe „Adaugă” (1. pedigree, 2. alte detalii): fără chenar, doar titlul și spațiu între ei. */
     .step { margin-bottom: 28px; }
     .step > h2 { margin: 0 0 14px; }
@@ -222,6 +233,9 @@ export default class PorumbelForm implements OnInit {
   );
   readonly restored = signal(false);
   private readonly confirm = inject(ConfirmService);
+  private readonly auth = inject(AuthService);
+  /** Porumbel dintr-un pedigree importat și blocat: inelul rămâne cel de pe fișa originală. */
+  readonly ringLocked = signal(false);
   /** Fișa salvată (sau goală, la porumbel nou): de aici se văd schimbările de confirmat. */
   private original: Draft = empty();
   readonly busy = signal(false);
@@ -238,7 +252,9 @@ export default class PorumbelForm implements OnInit {
       this.savedRing.set(saved?.ring?.display ?? '');
       const base = saved ? fromPigeon(saved) : empty();
       this.original = structuredClone(base); // copie: formularul modifică obiectul din d()
-      this.d.set(draft ?? base);
+      this.ringLocked.set(lockedNow(saved, this.auth.account()));
+      // O ciornă veche nu poate schimba inelul blocat.
+      this.d.set(this.ringLocked() && draft ? { ...draft, ring: base.ring } : (draft ?? base));
       this.restored.set(!!draft);
       if (!saved && draft?.ring) this.ringTyped(draft.ring);
     } catch (e) {

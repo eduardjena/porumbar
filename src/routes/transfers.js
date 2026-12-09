@@ -121,7 +121,7 @@ export function transfersRouter() {
       const t = await pendingFor(req.params.id, buyer, 'to_account');
       const seller = await one('SELECT name FROM accounts WHERE id = ?', t.from_account);
       const ped = await pedigreeV1(t.from_account, t.pigeon_id);
-      const imported = await importPedigree(buyer, toImportNode(ped.root), 'own');
+      const imported = await importPedigree(buyer, toImportNode(ped.root), 'own', { lock: 'vanzare' });
       // Notele și jurnalul vânzătorului intră doar într-un porumbel nou la cumpărător (sau un fost strămoș „din alt
       // porumbar”), niciodată peste notele lui (de ex. când își cumpără înapoi un porumbel vândut).
       const copyPrivate = t.include_private && imported.rootWas !== 'existing';

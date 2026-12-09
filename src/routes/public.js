@@ -132,7 +132,7 @@ export function publicRouter() {
     if (row.account_id === req.account.id) throw badRequest('eroare.deja_al_tau');
     const kind = req.body?.kind === 'own' ? 'own' : 'external';
     const ped = await pedigreeV1(row.account_id, row.id);
-    const result = await importPedigree(req.account.id, toImportNode(ped.root), kind);
+    const result = await importPedigree(req.account.id, toImportNode(ped.root), kind, { lock: 'link' });
     const note = `Preluat de la ${ped.owner.name} pe ${new Date().toLocaleDateString('ro-RO', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'Europe/Bucharest' })}`;
     await run('UPDATE pigeons SET source_note = COALESCE(source_note, ?) WHERE id = ? AND account_id = ?', note, result.pigeonId, req.account.id);
     // Pozele vin doar dacă se văd pe link; nu peste pozele pe care omul le are deja la porumbelul lui.

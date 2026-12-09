@@ -3,7 +3,7 @@ import { HttpError, badRequest, notFound } from './http.js';
 import { tr } from './i18n.js';
 import { matchColor } from './catalog.js';
 import { ancestorIds } from './genealogy.js';
-import { insertPigeons, loadNodes, ringOf, updatePigeon, validNewPigeon } from './pigeons.js';
+import { insertPigeons, loadNodes, ringOf, unlockedNow, updatePigeon, validNewPigeon } from './pigeons.js';
 import { fallbackKey, formatRing, localRingText, parseRing, ringKey } from './rings.js';
 import { cut, readBreed, readDate, readEyeColor, readLines, readSex, readStatus, ringWithCountry, slashOrder } from './table-values.js';
 
@@ -132,7 +132,7 @@ function rowFields(row, dateOrder, lang) {
 
 /** Rândul unui porumbel, așa cum îl ține importul în memorie (coloanele din baza de date). */
 const SELECT_COLUMNS = `id, kind, ring_raw, ring_key, ring_country, ring_year, ring_club, ring_number, sex, name, lines, color, color_pa,
-  color_text, eye_color, status, hatched_on, breeder_text, pedigree_text, father_id, mother_id`;
+  color_text, eye_color, status, hatched_on, breeder_text, pedigree_text, father_id, mother_id, pedigree_lock`;
 
 /**
  * Importul tabelului. `save: false` = previzualizarea (nimic nu rămâne în baza de date). Întoarce rezumatul:
@@ -304,6 +304,9 @@ async function runImport(accountId, rows, country, lang) {
   // A doua trecere: legăturile (regula 7), în memorie; la final se scriu toate odată.
   const changes = new Map(); // id → { f, m, s }
   const change = (id) => changes.get(id) ?? changes.set(id, { f: null, m: null, s: null }).get(id);
+  // Un porumbel dintr-un pedigree importat (din poză, QR, cumpărat) nu primește părinți: pe fișa lui originală căsuța
+  // era goală. Afară de cât a deblocat vânzătorul contul.
+  const unlocked = await unlockedNow(accountId);
   for (const { row, rec, label } of placed) {
     for (const [side, parentSex, col, nodeKey, word] of SIDES) {
       const pr = parentRing(row, side);
@@ -318,6 +321,10 @@ async function runImport(accountId, rows, country, lang) {
         if (!pr.keys.includes(current.ring_key)) {
           problem(row.line, label, 'conflict', tr(word === 'tata' ? 'import_excel.conflict_alt_tata' : 'import_excel.conflict_alta_mama', { inel: label, are: labelOf(current), tabel: pr.label }));
         }
+        continue;
+      }
+      if (rec.pedigree_lock && !unlocked) {
+        problem(row.line, label, 'conflict', tr('import.conflict_blocat', { inel: label, hartie: pr.label }));
         continue;
       }
       const parent = find(pr);

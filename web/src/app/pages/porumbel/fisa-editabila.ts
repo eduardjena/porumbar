@@ -1,4 +1,4 @@
-import { Component, effect, inject, input, output, signal, untracked } from '@angular/core';
+import { Component, computed, effect, inject, input, output, signal, untracked } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { NgTemplateOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -6,7 +6,8 @@ import { Api, errorMessage } from '../../core/api';
 import { CatalogService, sexLabel } from '../../core/catalog';
 import { ConfirmService } from '../../core/confirm';
 import { TPipe, formatDay, t, GluePipe } from '../../core/i18n';
-import { Pigeon } from '../../core/models';
+import { Pigeon, lockedNow } from '../../core/models';
+import { AuthService } from '../../core/auth';
 import { Icon } from '../../shared/icon';
 import { RingInput } from '../../shared/ring-input';
 import { Draft, draftBody, draftChanges, draftOf, emptyDraft } from '../porumbel-form/pigeon-draft';
@@ -36,7 +37,16 @@ type Section = 'identitate' | 'rasa' | 'culoare' | 'evaluare' | 'text';
               <label class="check"><input type="radio" name="kind" value="own" [(ngModel)]="d.kind" /> {{ 'porumbel.din_porumbarul_meu' | t }}</label>
               <label class="check"><input type="radio" name="kind" value="external" [(ngModel)]="d.kind" /> {{ 'porumbel.nu_e_al_meu' | t }}</label>
             </div>
-            <app-ring-input [(value)]="d.ring" [required]="d.kind === 'own'" />
+            @if (ringLocked()) {
+              <!-- Pedigree importat și blocat: inelul rămâne cel de pe fișa originală. -->
+              <div class="field ring-locked">
+                <strong>{{ 'inel.eticheta' | t }}</strong>
+                <span class="mono">{{ p.ring?.display }}</span>
+                <span class="hint">{{ 'blocat.inel_form' | t }}</span>
+              </div>
+            } @else {
+              <app-ring-input [(value)]="d.ring" [required]="d.kind === 'own'" />
+            }
             <fieldset class="row sexes">
               <legend>{{ 'porumbel.sexul' | t }}</legend>
               <label class="check"><input type="radio" name="sex" value="M" [(ngModel)]="d.sex" /> {{ 'sex.mascul' | t }}</label>
@@ -209,6 +219,8 @@ type Section = 'identitate' | 'rasa' | 'culoare' | 'evaluare' | 'text';
     .pre { white-space: pre-wrap; }
     .value { margin: 0; }
     .mono { white-space: nowrap; }
+    .ring-locked { display: flex; flex-direction: column; gap: 4px; }
+    .ring-locked .mono { font-size: 1.15rem; font-weight: 700; }
     .stars { color: var(--accent); letter-spacing: 1px; }
     /* Pe telefon: denumirea deasupra, valoarea dedesubt, pe toată lățimea. */
     @media (max-width: 600px) {
@@ -223,7 +235,10 @@ export class FisaEditabila {
   private readonly api = inject(Api);
   private readonly confirm = inject(ConfirmService);
   protected readonly catalog = inject(CatalogService);
+  private readonly auth = inject(AuthService);
   readonly pigeon = input.required<Pigeon>();
+  /** Porumbel dintr-un pedigree importat și blocat: inelul nu se schimbă (serverul răspunde oricum 409). */
+  protected readonly ringLocked = computed(() => lockedNow(this.pigeon(), this.auth.account()));
   /** Porumbelul salvat (fișa părintelui îl pune în locul celui vechi). */
   readonly saved = output<Pigeon>();
   protected readonly sexLabel = sexLabel;

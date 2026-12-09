@@ -1,7 +1,7 @@
 import { one, all, run, insert, tx, nowIso, lockAccount } from './db.js';
 import { ref } from './i18n.js';
 import { HttpError, badRequest, notFound, text, realDate } from './http.js';
-import { createPigeon, getPigeon, getPigeonRow, loadNodes, toSummary } from './pigeons.js';
+import { assertUnlocked, createPigeon, getPigeon, getPigeonRow, loadNodes, toSummary } from './pigeons.js';
 import { wrightCoi } from './genealogy.js';
 import { parseRing, formatRing, ringKey, localRingText } from './rings.js';
 import { HATCH_DAYS, RING_DAYS, OPEN_DAYS, isOpen, nestMoments } from './nest-schedule.js';
@@ -354,6 +354,8 @@ export async function ringYoung(accountId, clutchId, body, { lang = null } = {})
     if ((row.father_id && row.father_id !== pair.cock_id) || (row.mother_id && row.mother_id !== pair.hen_id)) {
       throw new HttpError(409, 'eroare.inel_alti_parinti');
     }
+    // Un inel dintr-un pedigree importat (blocat) nu primește alți părinți decât cei de pe fișa originală.
+    if (row.father_id !== pair.cock_id || row.mother_id !== pair.hen_id) await assertUnlocked(accountId, row);
     await run('UPDATE pigeons SET father_id = ?, mother_id = ?, clutch_id = ?, updated_at = now() WHERE id = ?', pair.cock_id, pair.hen_id, clutch.id, row.id);
     return getPigeon(accountId, row.id);
   });

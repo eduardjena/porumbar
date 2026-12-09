@@ -393,3 +393,10 @@ feat/plata-paddle intră după, migrările ei se renumerotează după cele din `
   neschimbat și nefolosit (judecat după conținut, nu după `updated_at`), câmpurile completate se golesc doar dacă au
   încă valoarea pusă de import; ce a scris omul rămâne. Contul „doar citire” primește 402 la previzualizare, salvare și
   anulare.
+- Pedigree-ul importat (citit din poză / PDF, preluat cu QR / link, cumpărat) nu se mai schimbă, ca să rămână ca fișa
+  originală: părinții (și căsuțele goale) și inelul strămoșilor creați la import sunt blocați și pe server
+  (`pigeons.pedigree_lock`). Cel scris de mână rămâne liber. Vânzătorul deblochează tot contul 7 zile din consolă
+  (`accounts.pedigrees_unlocked_until`), fără să vadă porumbeii omului. Și importul din Excel, și inelarea puilor lasă
+  neschimbați părinții unui porumbel blocat. Migrarea **32** (din 2026-12-09; ramura e din 2026-11-19, unde era 20).
+  Tot de atunci: strămoșul lipsă se adaugă pe loc în arbore („Adaugi: Tatăl tatălui”), iar apăsat pe un strămoș
+  apar „Deschide fișa” și „Scoate-l din pedigree”. Design: `docs/superpowers/specs/2026-11-19-pedigree-blocat-design.md`.

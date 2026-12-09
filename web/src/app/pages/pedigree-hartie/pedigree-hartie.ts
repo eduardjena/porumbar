@@ -241,6 +241,8 @@ export default class PedigreeHartie {
   readonly error = signal('');
   readonly saving = signal(false);
   readonly result = signal<ImportResult | null>(null);
+  /** Căsuțele au fost completate dintr-o citire din poză / PDF: după salvare pedigree-ul nu se mai schimbă. */
+  readonly fromPhoto = signal(false);
   protected readonly count = computed(() => this.d().slots.filter(filled).length);
   /** Ceva completat (citit din poză sau scris) și nesalvat: la plecare din pagină întrebăm. */
   readonly unsaved = computed(() => !this.result() && this.count() > 0 && (!this.draftId() || this.draftText() !== this.savedText()));
@@ -450,6 +452,7 @@ export default class PedigreeHartie {
     this.readDone.set(true);
     const sex = this.d().sex || (root.sex === 'M' || root.sex === 'F' ? root.sex : '');
     this.d.set({ ...this.d(), sex, slots });
+    this.fromPhoto.set(true);
     this.hints.set({});
     for (let i = 1; i <= SLOTS; i++) if (slots[i].ring) this.check(i);
   }
@@ -483,6 +486,7 @@ export default class PedigreeHartie {
       lines: [
         t(this.d().kind === 'own' ? 'hartie.adaug_al_meu' : 'hartie.adaug_extern', { n: this.count(), inel: root.ring.trim() }),
         t('hartie.adaug_text'),
+        ...(this.fromPhoto() ? [t('hartie.adaug_blocat')] : []),
       ],
       confirmLabel: t('hartie.adaug_da'),
     });
@@ -490,7 +494,12 @@ export default class PedigreeHartie {
     this.saving.set(true);
     try {
       clearTimeout(this.saveTimer);
-      const r = await this.api.post<ImportResult>('/pedigrees/import', { root: this.tree(1), rootKind: this.d().kind, draftId: this.draftId() });
+      const r = await this.api.post<ImportResult>('/pedigrees/import', {
+        root: this.tree(1),
+        rootKind: this.d().kind,
+        draftId: this.draftId(),
+        source: this.fromPhoto() ? 'poza' : null,
+      });
       this.result.set(r);
       this.draftId.set(null); // serverul a șters ciorna
       if (this.ciorna()) void this.router.navigate([], { queryParams: { ciorna: null }, queryParamsHandling: 'merge', replaceUrl: true });
@@ -545,6 +554,7 @@ export default class PedigreeHartie {
     this.draftId.set(null);
     this.savedText.set('');
     this.readDone.set(false);
+    this.fromPhoto.set(false);
     this.result.set(null);
     this.hints.set({});
     this.d.set(emptyDraft());

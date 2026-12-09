@@ -33,6 +33,18 @@ export interface Account {
   pushDevices?: number;
   /** Țara de la înscriere (cod ISO, de ex. RO). */
   country?: string | null;
+  /** Până când a deblocat vânzătorul pedigree-urile importate (pentru o greșeală de citire). */
+  pedigreesUnlockedUntil?: string | null;
+}
+
+/** De unde vine un pedigree care nu se mai schimbă: citit din poză / PDF, preluat cu QR / link, cumpărat. */
+export type PedigreeLock = 'poza' | 'link' | 'vanzare';
+
+/** Porumbelul e dintr-un pedigree importat și blocat acum (nu e în cele 7 zile deblocate de vânzător)? */
+export function lockedNow(p: { pedigreeLock?: PedigreeLock | null } | null | undefined, account: Account | null | undefined): boolean {
+  if (!p?.pedigreeLock) return false;
+  const until = account?.pedigreesUnlockedUntil;
+  return !(until && new Date(until).getTime() > Date.now());
 }
 
 export interface Subscription {
@@ -80,6 +92,8 @@ export type Kind = 'own' | 'external';
 
 export interface PigeonSummary {
   id: number;
+  /** Pedigree importat (din poză, cu QR / link, cumpărat): strămoșii nu se schimbă. */
+  pedigreeLock?: PedigreeLock | null;
   kind: Kind;
   ring: Ring | null;
   sex: Sex | null;

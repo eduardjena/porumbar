@@ -1,11 +1,15 @@
-import { Component, computed, inject, input, output, signal, effect } from '@angular/core';
+import { Component, computed, inject, input, output, signal, effect, viewChild, ElementRef } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { Api, errorMessage } from '../../core/api';
 import { CatalogService, percent, ringText, sexShort } from '../../core/catalog';
-import { CoiResult, PigeonSummary, TreeNode } from '../../core/models';
+import { CoiResult, Pigeon, PigeonSummary, TreeNode, lockedNow } from '../../core/models';
+import { AuthService } from '../../core/auth';
 import { Icon } from '../../shared/icon';
 import { ShareButton } from '../../shared/share-button';
-import { TPipe, GluePipe } from '../../core/i18n';
+import { PigeonPicker } from '../../shared/pigeon-picker';
+import { TPipe, GluePipe, formatDate, t } from '../../core/i18n';
+import { ConfirmService } from '../../core/confirm';
+import { roleName } from '../retea/arbore-data';
 
 // Culori deschise pentru strămoșii care se repetă (textul negru rămâne lizibil pe toate).
 const REPEAT_COLORS = ['#ffe08a', '#b9e4ff', '#ffc9de', '#c8f0c2', '#e2d3ff', '#ffd6b0'];
@@ -19,17 +23,47 @@ interface Cell {
   row: string;
   node: TreeNode | null;
   side: 'father' | 'mother' | null;
-  /** La căsuța goală: puiul căruia îi lipsește părintele. */
-  childId: number | null;
+  /** Puiul acestui strămoș (la căsuța goală: puiul căruia îi lipsește părintele), cu celălalt părinte al lui. */
+  child: TreeNode | null;
+  /** Cine e strămoșul din căsuță sau cel care lipsește („Tatăl tatălui”, „Străbunic · linia mamei”…). */
+  role: string;
 }
+
+/** Strămoșul de adăugat din fereastra „Adaugi: …”. */
+interface Adding {
+  child: TreeNode;
+  side: 'father' | 'mother';
+  role: string;
+  childRing: string;
+}
+
+/** Strămoșul apăsat în arbore (fereastra „Deschide fișa” / „Scoate-l din pedigree”). */
+interface Menu {
+  id: number;
+  child: TreeNode;
+  side: 'father' | 'mother';
+  role: string;
+  ring: string;
+  name: string | null;
+  childRing: string;
+}
+
+/** Drumul de la porumbel la căsuța i (tatăl lui i e 2i, mama 2i + 1; 1 = porumbelul): F = prin tată, M = prin mamă. */
+const pathOf = (i: number): ('F' | 'M')[] => {
+  const out: ('F' | 'M')[] = [];
+  for (let x = i; x > 1; x = Math.floor(x / 2)) out.unshift(x % 2 ? 'M' : 'F');
+  return out;
+};
 
 /**
  * Arborele genealogic, așezat ca pe fișa de pedigree: porumbelul în stânga, câte o coloană pe generație, fiecare strămoș în
- * dreptul puiului lui; strămoșii repetați au aceeași culoare; unde lipsește un părinte, butonul „+ Adaugă”.
+ * dreptul puiului lui; strămoșii repetați au aceeași culoare. Unde lipsește un strămoș, butonul spune care („+ Adaugă:
+ * Tatăl tatălui”) și deschide o fereastră chiar aici: omul nu e mutat pe fișa altui porumbel (crescătorul nu înțelegea ce
+ * generație adaugă).
  */
 @Component({
   selector: 'app-arbore',
-  imports: [RouterLink, Icon, ShareButton, TPipe, GluePipe],
+  imports: [RouterLink, Icon, ShareButton, PigeonPicker, TPipe, GluePipe],
   template: `
     <div class="bar row">
       <button type="button" (click)="setGen(gen() - 1)" [disabled]="gen() <= 1">{{ 'arbore.mai_putine' | t }}</button>
@@ -48,6 +82,13 @@ interface Cell {
       </div>
     }
     @if (error()) { <div class="error">{{ error() }}</div> }
+    @if (rootPigeon()?.pedigreeLock; as src) {
+      @if (isLocked(tree())) {
+        <p class="notice" role="note">{{ 'blocat.banner_' + src | t }}</p>
+      } @else if (auth.account()?.pedigreesUnlockedUntil; as until) {
+        <p class="warning" role="note">{{ 'blocat.deblocat_pana' | t: { data: day(until) } }}</p>
+      }
+    }
     @if (tree()) {
       <!-- Așezat ca pe fișa de pedigree: o coloană pe generație, fiecare porumbel în dreptul puiului lui, strâns pe verticală. -->
       <div class="scroll" tabindex="0" [attr.aria-label]="'arbore.aria' | t">
@@ -57,9 +98,13 @@ interface Cell {
             <div class="cell" [class.root]="c.depth === 0" [class.f]="c.side === 'father'" [class.m]="c.side === 'mother'" [class.has-parents]="c.node && c.depth < gen()"
                  [style.grid-column]="c.depth + 1" [style.grid-row]="c.row">
               @if (c.node; as node) {
-                <div class="box" [class]="'box g' + (c.depth > 5 ? 5 : c.depth)" [style.background]="node.repeat && node.both ? color(node.repeat) : null"
+                <!-- Un strămoș: apăsat (oriunde în afară de inel, care e link) deschide fereastra cu „Deschide fișa” / „Scoate-l”. -->
+                <div class="box" [class]="'box g' + (c.depth > 5 ? 5 : c.depth)" [class.tap]="c.depth > 0" [style.background]="node.repeat && node.both ? color(node.repeat) : null"
                      [style.border]="node.repeat ? '2px solid ' + border(node.repeat) : null"
-                     (dblclick)="openPigeon(node.id)" [title]="'arbore.dublu_clic' | t">
+                     [attr.role]="c.depth > 0 ? 'button' : null" [attr.tabindex]="c.depth > 0 ? 0 : null"
+                     [attr.title]="c.depth > 0 ? ('arbore.apasa_casuta' | t) : null"
+                     [attr.aria-label]="c.depth > 0 ? c.role + ': ' + (pigeons()[node.id]?.ring?.display ?? '') : null"
+                     (click)="openMenu(c, $event)" (keydown.enter)="openMenu(c, $event)">
                   @if (pigeons()[node.id]; as p) {
                     <div class="line1">
                       @if (p.sex) { <span class="sx" [class]="'sx s' + p.sex">{{ sex(p.sex) }}</span> }
@@ -72,10 +117,11 @@ interface Cell {
                     @if (p.sheet?.text; as tx) { <div class="txt">{{ tx }}</div> }
                   }
                 </div>
+              } @else if (isLocked(c.child)) {
+                <!-- Pedigree importat: căsuța goală de pe fișa originală rămâne goală. -->
+                <div class="box empty locked">{{ 'blocat.casuta_goala' | t }}</div>
               } @else {
-                <button type="button" class="box empty" (click)="addParent.emit({ id: c.childId!, side: c.side! })">
-                  {{ (c.side === 'father' ? 'arbore.adauga_tatal' : 'arbore.adauga_mama') | t }}
-                </button>
+                <button type="button" class="box empty" (click)="openAdd(c)">{{ 'arbore.adauga_rol' | t: { rol: c.role } }}</button>
               }
             </div>
           }
@@ -92,6 +138,45 @@ interface Cell {
         </p>
       }
     }
+
+    <!-- Un strămoș din arbore: îi deschizi fișa sau îl scoți din pedigree (căsuța se golește; porumbelul rămâne în program). -->
+    <dialog #menuDlg class="add" (cancel)="$event.preventDefault(); closeMenu()" aria-labelledby="menu-title">
+      @if (menu(); as m) {
+        <div class="add-body stack">
+          <h2 id="menu-title">{{ m.role }}</h2>
+          <p class="who"><strong class="mono">{{ m.ring }}</strong>@if (m.name) {<span>{{ ' „' | glue }}{{ m.name }}{{ '”' | glue }}</span>}</p>
+          <button type="button" (click)="openPigeon(m.id)"><app-icon name="fisa" />{{ 'actiune.deschide_fisa' | t }}</button>
+          @if (isLocked(m.child)) {
+            <p class="notice" role="note">{{ 'blocat.banner_' + pigeons()[m.child.id].pedigreeLock | t }}</p>
+          } @else {
+            <button type="button" class="danger" (click)="removeAncestor()"><app-icon name="sterge" />{{ 'arbore.scoate' | t }}</button>
+          }
+          @if (menuError()) { <div class="error" role="alert">{{ menuError() }}</div> }
+        </div>
+        <div class="add-actions">
+          <button type="button" (click)="closeMenu()">{{ 'actiune.inchide' | t }}</button>
+        </div>
+      }
+    </dialog>
+
+    <!-- Strămoșul lipsă se adaugă aici: titlul spune care e, alegerea se salvează doar la „Salvează”. -->
+    <dialog #addDlg class="add" (cancel)="$event.preventDefault(); cancelAdd()" aria-labelledby="add-title">
+      @if (adding(); as a) {
+        <div class="add-body stack">
+          <h2 id="add-title">{{ 'arbore.adaugi_titlu' | t: { rol: a.role } }}</h2>
+          <app-pigeon-picker #picker [label]="(a.side === 'father' ? 'arbore.adaugi_tatal_lui' : 'arbore.adaugi_mama_lui') | t: { inel: a.childRing }"
+                             [sex]="a.side === 'father' ? 'M' : 'F'" [selected]="chosen()" (picked)="chosen.set($event); addError.set('')" />
+          @if (chosen(); as ch) {
+            <p class="notice" role="status">{{ (a.side === 'father' ? 'arbore.adaugi_devine_tata' : 'arbore.adaugi_devine_mama') | t: { ales: ring(ch), inel: a.childRing } }}</p>
+          }
+          @if (addError()) { <div class="error" role="alert">{{ addError() }}</div> }
+        </div>
+        <div class="add-actions">
+          <button type="button" (click)="cancelAdd()" [disabled]="addBusy()">{{ 'actiune.renunta' | t }}</button>
+          <button type="button" class="primary" (click)="saveAdd()" [disabled]="!chosen() || addBusy()">{{ 'actiune.salveaza' | t }}</button>
+        </div>
+      }
+    </dialog>
   `,
   styles: `
     .bar { margin-bottom: 12px; }
@@ -142,6 +227,20 @@ interface Cell {
     /* Un grup pe element: textul curge și se rupe pe rânduri înăuntru (la 320 px nu iese în lateral). */
     .legend .item { min-width: 0; }
     .swatch { display: inline-block; width: 18px; height: 18px; border-radius: 4px; border: 1px solid var(--border); vertical-align: middle; margin-right: 4px; }
+    dialog.add {
+      border: 0; border-radius: 20px; padding: 0; width: min(560px, calc(100vw - 24px)); max-height: calc(100dvh - 24px);
+      background: var(--surface); color: var(--text); box-shadow: 0 24px 60px -12px rgb(16 32 48 / 35%);
+    }
+    dialog.add[open] { display: flex; flex-direction: column; }
+    dialog.add::backdrop { background: rgb(16 32 48 / 45%); }
+    .add-body { padding: 22px 20px 8px; overflow-y: auto; }
+    .add-body h2 { margin: 0; font-size: 1.3rem; }
+    .add-actions { display: flex; gap: 10px; padding: 12px 20px 20px; border-top: 1px solid var(--border); }
+    .add-actions button { flex: 1; }
+    .box.empty.locked { border-style: dotted; color: var(--muted); font-style: italic; }
+    .box.tap { cursor: pointer; }
+    .box.tap:hover, .box.tap:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
+    .who { margin: 0; font-size: 1.1rem; }
   `,
 })
 export class Arbore {
@@ -151,7 +250,27 @@ export class Arbore {
   readonly pigeonId = input.required<number>();
   /** Crește când se schimbă părinții, ca arborele să se reîncarce. */
   readonly version = input(0);
-  readonly addParent = output<{ id: number; side: string }>();
+  /** Un strămoș a fost adăugat din fereastră: pagina își reîncarcă fișa (și, prin `version`, arborele). */
+  readonly changed = output<Pigeon>();
+
+  private readonly confirm = inject(ConfirmService);
+  protected readonly auth = inject(AuthService);
+  protected readonly day = formatDate;
+  protected readonly rootPigeon = computed(() => {
+    const r = this.tree();
+    return r ? (this.pigeons()[r.id] ?? null) : null;
+  });
+  /** Porumbelul din căsuță e dintr-un pedigree importat și blocat: părinții lui nu se schimbă. */
+  protected readonly isLocked = (n: TreeNode | null | undefined) => !!n && lockedNow(this.pigeons()[n.id], this.auth.account());
+  private readonly menuDlg = viewChild.required<ElementRef<HTMLDialogElement>>('menuDlg');
+  readonly menu = signal<Menu | null>(null);
+  readonly menuError = signal('');
+  private readonly addDlg = viewChild.required<ElementRef<HTMLDialogElement>>('addDlg');
+  private readonly picker = viewChild<PigeonPicker>('picker');
+  readonly adding = signal<Adding | null>(null);
+  readonly chosen = signal<PigeonSummary | null>(null);
+  readonly addError = signal('');
+  readonly addBusy = signal(false);
 
   // 5 generații (porumbelul + 4), ca pe fișa tipărită.
   readonly gen = signal(4);
@@ -178,17 +297,17 @@ export class Arbore {
       const span = rows / 2 ** depth;
       return `${(i - 2 ** depth) * span + 1} / span ${span}`;
     };
-    const walk = (n: TreeNode, i: number, depth: number, side: Cell['side']) => {
-      out.push({ key: `${i}`, depth, row: place(i, depth), node: n, side, childId: null });
+    const walk = (n: TreeNode, i: number, depth: number, side: Cell['side'], child: TreeNode | null) => {
+      out.push({ key: `${i}`, depth, row: place(i, depth), node: n, side, child, role: depth ? roleName(pathOf(i)) : '' });
       if (depth >= gen) return;
       (['father', 'mother'] as const).forEach((s, k) => {
-        const child = n[s];
+        const parent = n[s];
         const ci = 2 * i + k;
-        if (child) walk(child, ci, depth + 1, s);
-        else out.push({ key: `${ci}`, depth: depth + 1, row: place(ci, depth + 1), node: null, side: s, childId: n.id });
+        if (parent) walk(parent, ci, depth + 1, s, n);
+        else out.push({ key: `${ci}`, depth: depth + 1, row: place(ci, depth + 1), node: null, side: s, child: n, role: roleName(pathOf(ci)) });
       });
     };
-    if (root) walk(root, 1, 0, null);
+    if (root) walk(root, 1, 0, null, null);
     return out;
   });
 
@@ -199,7 +318,88 @@ export class Arbore {
     });
   }
 
+  openMenu(c: Cell, e: Event) {
+    // Inelul e un link spre fișă: apăsat acolo, merge la fișă, nu deschide fereastra.
+    if (!c.node || !c.child || !c.side || (e.target as HTMLElement).closest('a')) return;
+    const p = this.pigeons()[c.node.id];
+    this.menu.set({ id: c.node.id, child: c.child, side: c.side, role: c.role, ring: ringText(p), name: p?.name ?? null, childRing: ringText(this.pigeons()[c.child.id]) });
+    this.menuError.set('');
+    this.menuDlg().nativeElement.showModal();
+  }
+
+  closeMenu() {
+    this.menuDlg().nativeElement.close();
+    this.menu.set(null);
+  }
+
+  /** Golește căsuța: strămoșul nu mai e părintele puiului lui (cu confirmare); porumbelul rămâne în program. */
+  async removeAncestor() {
+    const m = this.menu();
+    if (!m) return;
+    const ok = await this.confirm.ask({
+      title: t('arbore.scoti_titlu', { inel: m.ring }),
+      lines: [t(m.side === 'father' ? 'arbore.scoti_tata' : 'arbore.scoti_mama', { inel: m.ring, pui: m.childRing }), t('arbore.scoti_ramane')],
+      confirmLabel: t('arbore.scoti_da'),
+      danger: true,
+    });
+    if (!ok) return;
+    this.menuError.set('');
+    try {
+      const r = await this.api.put<{ pigeon: Pigeon }>(`/pigeons/${m.child.id}/parents`, {
+        fatherId: m.side === 'father' ? null : (m.child.father?.id ?? null),
+        motherId: m.side === 'mother' ? null : (m.child.mother?.id ?? null),
+      });
+      this.closeMenu();
+      this.changed.emit(r.pigeon);
+    } catch (e) {
+      this.menuError.set(errorMessage(e));
+    }
+  }
+
+  openAdd(c: Cell) {
+    if (!c.child || !c.side) return;
+    this.adding.set({ child: c.child, side: c.side, role: c.role, childRing: ringText(this.pigeons()[c.child.id]) });
+    this.chosen.set(null);
+    this.addError.set('');
+    this.addDlg().nativeElement.showModal();
+  }
+
+  /** „Renunță”: un strămoș notat acum în fereastră, dar nesalvat, nu rămâne în cont. */
+  async cancelAdd() {
+    if (this.addBusy()) return;
+    await this.picker()?.discardCreated();
+    this.closeAdd();
+  }
+
+  async saveAdd() {
+    const a = this.adding();
+    const p = this.chosen();
+    if (!a || !p) return;
+    this.addBusy.set(true);
+    this.addError.set('');
+    try {
+      // Celălalt părinte al puiului rămâne cum era.
+      const r = await this.api.put<{ pigeon: Pigeon }>(`/pigeons/${a.child.id}/parents`, {
+        fatherId: a.side === 'father' ? p.id : (a.child.father?.id ?? null),
+        motherId: a.side === 'mother' ? p.id : (a.child.mother?.id ?? null),
+      });
+      this.closeAdd();
+      this.changed.emit(r.pigeon);
+    } catch (e) {
+      this.addError.set(errorMessage(e));
+    } finally {
+      this.addBusy.set(false);
+    }
+  }
+
+  private closeAdd() {
+    this.addDlg().nativeElement.close();
+    this.adding.set(null);
+    this.chosen.set(null);
+  }
+
   openPigeon(id: number) {
+    if (this.menuDlg().nativeElement.open) this.closeMenu();
     this.router.navigate(['/porumbei', id]);
   }
 

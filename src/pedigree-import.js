@@ -3,7 +3,7 @@ import { tr } from './i18n.js';
 import { ancestorIds } from './genealogy.js';
 import { badRequest } from './http.js';
 import { COLORS, matchColor } from './catalog.js';
-import { createPigeon, getPigeonRow, loadNodes, updatePigeon } from './pigeons.js';
+import { LOCK_SOURCES, createPigeon, getPigeonRow, isLocked, loadNodes, updatePigeon } from './pigeons.js';
 import { fallbackKey, formatRing, localRingText, parseRing, ringKey } from './rings.js';
 
 /*
@@ -96,9 +96,12 @@ function missing(row, node, sex) {
  * rootKind: 'own' (porumbelul meu) sau 'external' (de ex. un porumbel împrumutat pentru pui).
  * `lang`: limba contului, dată doar de importul omului (/api/pedigrees/import); copiile (vânzare, „Preia”) păstrează
  * inelele cum sunt scrise.
+ * `lock`: de unde vine pedigree-ul ('poza' | 'link' | 'vanzare'): rădăcina și strămoșii creați acum se blochează, ca să
+ * rămână ca fișa originală (cel scris de mână, fără lock, rămâne liber).
  */
-export async function importPedigree(accountId, rawRoot, rootKind = 'own', { lang = null } = {}) {
+export async function importPedigree(accountId, rawRoot, rootKind = 'own', { lang = null, lock = null } = {}) {
   if (rootKind !== 'own' && rootKind !== 'external') throw badRequest('eroare.tip_porumbel');
+  if (lock != null && !LOCK_SOURCES.includes(lock)) throw badRequest('eroare.pedigree_forma');
   const root = readNode(rawRoot, 0, lang);
   if (!root) throw badRequest('eroare.scrie_inelul');
   const stats = { created: 0, reused: 0, conflicts: [] };
@@ -109,6 +112,7 @@ export async function importPedigree(accountId, rawRoot, rootKind = 'own', { lan
     stats.reused = 0;
     stats.conflicts = [];
     let rootWas = null;
+    const createdIds = [];
     const byKey = async (key) =>
       key ? one(`SELECT * FROM pigeons WHERE account_id = ? AND ring_key = ? ORDER BY (kind = 'own') DESC, id LIMIT 1`, accountId, key) : null;
 
@@ -119,6 +123,7 @@ export async function importPedigree(accountId, rawRoot, rootKind = 'own', { lan
       if (!row) {
         const p = await createPigeon(accountId, fields(node, kind, sex));
         stats.created++;
+        createdIds.push(p.id);
         row = await getPigeonRow(accountId, p.id);
         if (isRoot) rootWas = 'created';
       } else if (kind === 'own' && row.kind === 'external') {
@@ -153,6 +158,11 @@ export async function importPedigree(accountId, rawRoot, rootKind = 'own', { lan
           await place(paper, 'external', parentSex, current.id); // același părinte: doar se completează
           continue;
         }
+        // Un porumbel blocat (alt pedigree importat) nu primește părinți noi: pe fișa lui originală căsuța era goală.
+        if (!current && (await isLocked(accountId, row))) {
+          stats.conflicts.push({ ring: label(node), message: tr('import.conflict_blocat', { inel: label(node), hartie: label(paper) }) });
+          continue;
+        }
         const parentId = await place(paper, 'external', parentSex);
         if (current) {
           stats.conflicts.push({
@@ -180,6 +190,9 @@ export async function importPedigree(accountId, rawRoot, rootKind = 'own', { lan
     };
 
     const pigeonId = await place(root, rootKind, root.sex);
+    if (lock) {
+      await run('UPDATE pigeons SET pedigree_lock = ? WHERE account_id = ? AND id = ANY(?::bigint[]) AND pedigree_lock IS NULL', lock, accountId, [pigeonId, ...createdIds]);
+    }
     return { pigeonId, rootWas, ...stats };
   });
 }

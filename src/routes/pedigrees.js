@@ -9,7 +9,12 @@ import { rateLimit } from '../http.js';
 export function pedigreesRouter() {
   const r = express.Router();
   r.post('/pedigrees/import', requireAccount, async (req, res) => {
-    const result = await importPedigree(req.account.id, req.body?.root, req.body?.rootKind ?? 'own', { lang: req.account.lang });
+    const result = await importPedigree(req.account.id, req.body?.root, req.body?.rootKind ?? 'own', {
+      lang: req.account.lang,
+      // Citit din poză / PDF (și din ciorna „Nefinalizat”, care e tot o citire): după salvare nu se mai schimbă, ca
+      // fișa originală. Scris de mână: rămâne liber.
+      lock: req.body?.source === 'poza' || req.body?.draftId != null ? 'poza' : null,
+    });
     // Pedigree-ul venit dintr-o ciornă („Nefinalizat”) e acum în cont: ciorna nu mai trebuie.
     if (req.body?.draftId != null) await finishDraft(req.account.id, req.body.draftId);
     res.status(201).json(result);

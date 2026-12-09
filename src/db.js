@@ -547,6 +547,16 @@ const MIGRATIONS = [
   CREATE INDEX ix_pigeon_photos_account ON pigeon_photos (account_id);
   ALTER TABLE pigeons ADD COLUMN photos_on_pedigree BOOLEAN NOT NULL DEFAULT true;
   `,
+
+  // 32: pedigree-ul venit din poză, cu QR / link sau prin vânzare nu se mai schimbă (sursa în pedigree_lock); vânzătorul
+  // îl poate debloca pe tot contul, pentru o vreme (pedigrees_unlocked_until). Porumbeii de dinainte rămân liberi.
+  `
+  ALTER TABLE pigeons ADD COLUMN pedigree_lock TEXT CHECK (pedigree_lock IN ('poza', 'link', 'vanzare'));
+  ALTER TABLE accounts ADD COLUMN pedigrees_unlocked_until TIMESTAMPTZ;
+  ALTER TABLE account_events DROP CONSTRAINT account_events_kind_check;
+  ALTER TABLE account_events ADD CONSTRAINT account_events_kind_check
+    CHECK (kind IN ('subscription', 'credit', 'password-link', 'reminder', 'created', 'identity', 'reads', 'confirmed', 'payment', 'unlock'));
+  `,
 ];
 
 export const SCHEMA_VERSION = MIGRATIONS.length;

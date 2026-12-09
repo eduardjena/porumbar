@@ -14,6 +14,7 @@ import { breedingRouter } from './routes/breeding.js';
 import { viewsRouter } from './routes/views.js';
 import { pedigreesRouter } from './routes/pedigrees.js';
 import { requireAccount, optionalAccount } from './accounts.js';
+import { photosRouter } from './routes/photos.js';
 import { publicRouter } from './routes/public.js';
 import { transfersRouter } from './routes/transfers.js';
 import { adminRouter } from './routes/admin.js';
@@ -93,6 +94,8 @@ export function createApp() {
   app.use('/api/import/excel', requireAccount, express.json({ limit: '2mb', inflate: false }));
   // Webhook-ul Polar: corpul brut (Buffer), pentru semnătura HMAC calculată pe exact ce a trimis Polar.
   app.use(`/api${POLAR_WEBHOOK_PATH}`, express.raw({ type: '*/*', limit: '1mb', inflate: false }));
+  // O poză de porumbel (base64, micșorată în telefon): cel mult 3 MB, tot după ce se știe cine e omul.
+  app.put('/api/pigeons/:id/photos/:kind', requireAccount, express.json({ limit: '3mb', inflate: false }));
   app.use(express.json({ limit: '1mb', inflate: false }));
 
   app.get('/api/health', (req, res) => res.json({ ok: true }));
@@ -111,6 +114,7 @@ export function createApp() {
   app.use('/api', viewsRouter());
   app.use('/api', pedigreesRouter());
   app.use('/api', publicRouter());
+  app.use('/api', photosRouter());
   app.use('/api', transfersRouter());
   app.use('/api', treatmentsRouter());
   app.use('/api/import/excel', importsRouter());

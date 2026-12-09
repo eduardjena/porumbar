@@ -8,6 +8,7 @@ import { getPigeonRow } from '../pigeons.js';
 import { importPedigree } from '../pedigree-import.js';
 import { assertCanSell } from '../trial-export.js';
 import { pedigreeV1, toImportNode } from '../pedigree-format.js';
+import { copyPhotos } from '../photos.js';
 
 /*
  * Vânzarea prin copie (Planul 3, separare totală). Vânzătorul scrie emailul cumpărătorului; cumpărătorul vede în
@@ -141,6 +142,8 @@ export function transfersRouter() {
           imported.pigeonId, buyer, t.pigeon_id,
         );
       }
+      // Pozele porumbelului merg cu el (nu peste pozele pe care cumpărătorul le are deja).
+      await copyPhotos(t.pigeon_id, buyer, imported.pigeonId);
       await run(`UPDATE pigeons SET status = 'vandut', updated_at = now() WHERE id = ?`, t.pigeon_id);
       await run(`UPDATE transfers SET status = 'accepted', decided_at = now() WHERE id = ?`, t.id);
       return imported;

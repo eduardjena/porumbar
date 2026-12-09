@@ -40,8 +40,16 @@ export interface Box {
   template: `
     <div class="heads" aria-hidden="true">@for (h of heads.slice(0, generations()); track h) { <div>{{ tx(h) }}</div> }</div>
     <div class="sheet" [style.grid-template-columns]="'repeat(' + generations() + ', minmax(0, 1fr))'" [style.grid-template-rows]="'repeat(' + rows() + ', auto)'">
+      <!-- Pe hârtie, pozele porumbelului (dacă are și dacă omul le arată) în coloana lui: porumbelul deasupra căsuței,
+           ochiul și aripa dedesubt. Celelalte coloane nu se schimbă. -->
+      @if (pics(); as ph) {
+        @if (ph.bird) { <div class="pic pbird"><img [src]="ph.bird" [alt]="tx('poze.bird')" /></div> }
+        @if (ph.eye) { <div class="pic peye"><img [src]="ph.eye" [alt]="tx('poze.eye')" /></div> }
+        @if (ph.wing) { <div class="pic pwing"><img [src]="ph.wing" [alt]="tx('poze.wing')" /></div> }
+      }
       @for (b of boxes(); track b.i) {
-        <div class="box" [class]="'box g' + b.gen" [style.grid-column]="b.gen + 1" [style.grid-row]="b.row"
+        <div class="box" [class]="'box g' + b.gen" [style.grid-column]="b.gen + 1" [style.grid-row]="b.i === 1 && pics() ? '6 / span 5' : b.row"
+             [class.withpics]="b.i === 1 && !!pics()"
              [class.both]="b.both" [class.rep]="!!b.repeat" [style.border-color]="b.repeat" [style.--rc]="b.repeat">
           @if (b.node; as n) {
             <div class="line1">
@@ -121,6 +129,16 @@ export interface Box {
     :host(.paper) .txt.t3 { -webkit-line-clamp: 4; }
     :host(.paper) .txt.t4 { -webkit-line-clamp: 1; }
     :host(.paper) .g4 .meta { display: none; }
+    /* Pozele în coloana porumbelului: porumbelul (rândurile 1–5), căsuța lui (6–10), ochiul (11–13), aripa (14–16). */
+    :host(.paper) .box.g0.withpics { align-self: stretch; height: auto; min-height: 0; }
+    .pic { grid-column: 1; min-height: 0; display: grid; place-items: center; overflow: hidden; }
+    .pic img { display: block; max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 1.4mm; }
+    .pbird { grid-row: 1 / span 5; }
+    .peye { grid-row: 11 / span 3; }
+    .pwing { grid-row: 14 / span 3; }
+    /* Ochiul rotund, cu chenar ca la căsuța porumbelului. */
+    .peye { container-type: size; }
+    .peye img { box-sizing: border-box; width: min(100cqw, 100cqh); height: min(100cqw, 100cqh); max-width: none; max-height: none; object-fit: cover; border-radius: 50%; border: 0.5mm solid #263343; }
     @media screen and (max-width: 767px) {
       :host(:not(.paper)) .heads { display: none; }
       :host(:not(.paper)) .sheet { display: flex; flex-direction: column; }
@@ -149,6 +167,11 @@ export class PedigreeSheet {
   /** Foaia A4 vertical (pagina de tipar): înălțime fixă, căsuțe pe 16 rânduri egale. */
   readonly paper = input(false);
   protected readonly heads = HEADS;
+  /** Pozele porumbelului, doar pe hârtie (A4) și doar dacă are vreuna. */
+  protected readonly pics = computed(() => {
+    const ph = this.paper() ? this.root().photos : undefined;
+    return ph && (ph.bird || ph.eye || ph.wing) ? ph : null;
+  });
   protected readonly rows = computed(() => 2 ** (this.generations() - 1));
 
   protected color(n: PedigreeV1Node) {

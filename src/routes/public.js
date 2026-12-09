@@ -8,6 +8,7 @@ import { getPigeonRow } from '../pigeons.js';
 import { importPedigree } from '../pedigree-import.js';
 import { pedigreeContext, pedigreeFrom, pedigreeV1, toImportNode } from '../pedigree-format.js';
 import { assertExport, chooseTrialPigeon } from '../trial-export.js';
+import { copyPhotos, withPhotos } from '../photos.js';
 
 /*
  * Linkul public / codul QR al unui porumbel (Planul 3, separare totală): singura cale prin care date dintr-un cont
@@ -41,7 +42,7 @@ function parseSheetIds(raw) {
 }
 
 async function byToken(token) {
-  const row = /^[A-Za-z0-9_-]{16,64}$/.test(String(token)) ? await one('SELECT id, account_id FROM pigeons WHERE public_token = ?', token) : null;
+  const row = /^[A-Za-z0-9_-]{16,64}$/.test(String(token)) ? await one('SELECT id, account_id, photos_on_pedigree FROM pigeons WHERE public_token = ?', token) : null;
   if (!row) throw notFound('eroare.link_invalid');
   return row;
 }
@@ -59,7 +60,7 @@ export function publicRouter() {
   r.get('/pigeons/:id/pedigree', requireAccount, async (req, res) => {
     const row = await getPigeonRow(req.account.id, req.params.id);
     await assertExport(req.account, [row.id]);
-    res.json(await pedigreeV1(req.account.id, row.id, { forPrint: true }));
+    res.json(await withPhotos(await pedigreeV1(req.account.id, row.id, { forPrint: true }), row, `/api/pigeons/${row.id}/photos`));
   });
 
   // În probă: omul alege porumbelul a cărui fișă și cod QR pot ieși din aplicație (o singură dată).
@@ -73,12 +74,12 @@ export function publicRouter() {
   r.get('/sheets', requireAccount, async (req, res) => {
     const ids = parseSheetIds(req.query.ids);
     await assertExport(req.account, ids);
-    const rows = new Map((await all('SELECT id, public_token FROM pigeons WHERE account_id = ? AND id = ANY(?::bigint[])', req.account.id, ids)).map((x) => [Number(x.id), x]));
+    const rows = new Map((await all('SELECT id, public_token, photos_on_pedigree FROM pigeons WHERE account_id = ? AND id = ANY(?::bigint[])', req.account.id, ids)).map((x) => [Number(x.id), x]));
     const sheets = [];
     const ctx = await pedigreeContext(req.account.id, { forPrint: true });
     for (const id of ids) {
       const row = rows.get(id);
-      if (row) sheets.push({ id, pedigree: pedigreeFrom(ctx, id), url: urlOf(row.public_token) });
+      if (row) sheets.push({ id, pedigree: await withPhotos(pedigreeFrom(ctx, id), row, `/api/pigeons/${id}/photos`), url: urlOf(row.public_token) });
     }
     res.json({ sheets });
   });
@@ -122,7 +123,7 @@ export function publicRouter() {
   // Fără cont: pedigree-ul în formatul deschis.
   r.get('/public/:token', publicLimit, async (req, res) => {
     const row = await byToken(req.params.token);
-    res.json(await pedigreeV1(row.account_id, row.id));
+    res.json(await withPhotos(await pedigreeV1(row.account_id, row.id), row, `/api/public/${req.params.token}/photos`));
   });
 
   // Cu cont: „Preia în porumbarul meu” – o copie (implicit „din alt porumbar”; „own” dacă e acum al lui).
@@ -134,6 +135,8 @@ export function publicRouter() {
     const result = await importPedigree(req.account.id, toImportNode(ped.root), kind);
     const note = `Preluat de la ${ped.owner.name} pe ${new Date().toLocaleDateString('ro-RO', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'Europe/Bucharest' })}`;
     await run('UPDATE pigeons SET source_note = COALESCE(source_note, ?) WHERE id = ? AND account_id = ?', note, result.pigeonId, req.account.id);
+    // Pozele vin doar dacă se văd pe link; nu peste pozele pe care omul le are deja la porumbelul lui.
+    if (row.photos_on_pedigree) await copyPhotos(row.id, req.account.id, result.pigeonId);
     res.status(201).json(result);
   });
 

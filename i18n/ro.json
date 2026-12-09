@@ -2018,6 +2018,22 @@
     "text": "Rezultat nou",
     "sens": "Fila de pe fișa porumbelului: același ecran ca Rezultate concurs → Rezultat nou."
   },
+  "poze.titlu": "Poze",
+  "poze.bird": "Porumbelul",
+  "poze.eye": "Ochiul",
+  "poze.wing": "Aripa",
+  "poze.sfat_bird": "În picioare, întreg, pe un fundal simplu, alb sau gri.",
+  "poze.sfat_eye": "De aproape, ochiul la mijloc, la lumina zilei, fără bliț.",
+  "poze.sfat_wing": "Aripa întinsă, toată, pe un fundal simplu.",
+  "poze.pune": "Pune poza",
+  "poze.schimba": "Schimbă poza",
+  "poze.sterge": "Șterge poza",
+  "poze.sterge_titlu": "Ștergi poza?",
+  "poze.pe_pedigree": "Pozele apar pe pedigree (fișa tipărită, PDF-ul, linkul și codul QR)",
+  "poze.se_pregateste": "Se pregătește poza…",
+  "poze.nu_se_deschide": "Poza nu se poate deschide. Alege o poză JPEG sau PNG, de pe telefon sau din galerie.",
+  "poze.mareste": "Vezi poza mare: {care}",
+  "poze.fara": "Fără poză",
   "meniu.submeniu": "Submeniu",
   "perechi.sub_sezon": "Perechile sezonului",
   "vanzari.sub_vin": "Cumpărați",
@@ -3494,5 +3510,8 @@
   "eroare.email_neconfirmat": {
     "text": "Adresa de email nu a fost încă confirmată. Pentru a intra în cont, deschide linkul de confirmare primit pe email. Dacă nu îl găsești, verifică și folderul Spam sau cere un link nou.",
     "sens": "La intrare (sau cu o sesiune veche), când contul nu și-a confirmat încă emailul."
-  }
+  },
+  "eroare.poza_nu_e_jpeg": "Poza nu a ajuns întreagă. Încearcă din nou.",
+  "eroare.poza_prea_mare": "Poza e prea mare. Alege alta sau încearcă din nou.",
+  "eroare.prea_multe_poze": "Ai deja {max} de poze în cont, cât se poate. Șterge din cele vechi ca să pui altele."
 }

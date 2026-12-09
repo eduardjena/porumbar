@@ -12,7 +12,7 @@ export const GROUPS = [
   { nume: 'domeniu', prefixe: ['catalog', 'culori', 'genetica', 'sex', 'camp', 'inel'] },
   { nume: 'shell', prefixe: ['termeni', 'fara_semnal', 'cont', 'cont_nou', 'intra', 'parola_noua', 'parola_uitata', 'parola_camp', 'meniu', 'titlu', 'actiune', 'mail', 'banda', 'trimite', 'auth', 'push', 'instalare', 'confirma', 'proba', 'plata'] },
   { nume: 'panou', prefixe: ['panou', 'text', 'vedere', 'drum'] },
-  { nume: 'porumbel', prefixe: ['porumbel', 'form', 'parinti', 'cuib', 'amintiri', 'amintire', 'data', 'cip'] },
+  { nume: 'porumbel', prefixe: ['porumbel', 'poze', 'form', 'parinti', 'cuib', 'amintiri', 'amintire', 'data', 'cip'] },
   { nume: 'perechi', prefixe: ['perechi', 'arbore', 'rezultate', 'concurs'] },
   { nume: 'vanzari', prefixe: ['tratamente', 'tratament', 'vanzari', 'vanzare', 'partajare', 'public', 'fisa', 'tiparire', 'pdf', 'hartie', 'toate'] },
   { nume: 'excel', prefixe: ['excel', 'import_excel', 'import', 'scan', 'cititor', 'ciorne', 'eroare'] },

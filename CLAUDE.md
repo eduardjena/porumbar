@@ -1,6 +1,6 @@
 # Pigeonrama (Porumbar): harta proiectului și regulile
 
-Evidența porumbeilor voiajori pentru columbofili: fișa porumbelului, pedigree pe 5 generații (tipărit A4, PDF, link public
+Evidența porumbeilor voiajori pentru columbofili: fișa porumbelului (cu pozele porumbelului, ochiului și aripii), pedigree pe 5 generații (tipărit A4, PDF, link public
 și cod QR), arbore (carduri, evantai, linii de sânge) / rude / consangvinizare, perechi și pui, rezultate, vânzare prin copie, citirea pedigree-ului
 din poză. Pentru cine și cum trebuie să arate: `PRODUCT.md`. Cum se pornește local: `README.md`.
 
@@ -82,6 +82,18 @@ schimbare la publicare). Detaliile fiecărei funcții sunt în `docs/superpowers
   (≥ 12 caractere; fără ea, 409); 5 pe oră; email la vânzător la fiecare descărcare. `src/backup.js`, ruta
   `POST /api/admin/backup`; restaurarea într-o bază goală: `scripts/restaurare.mjs` (migrările aplicației, apoi
   `json_populate_recordset`, apoi id-urile); test/copie-siguranta.test.js (copie → restaurare → aceleași date).
+  **Pozele porumbeilor (`pigeon_photos`) nu intră în copie** (copia se face în memorie); o copie a pozelor rămâne de făcut.
+- **Pozele porumbelului** (din 2026-12-09, spec `docs/superpowers/specs/2026-12-09-poze-porumbel-design.md`): pe fișa
+  porumbelului (fila Fișa, `pages/porumbel/poze-porumbel.ts`) trei locuri fără obligație: porumbelul, ochiul, aripa
+  (`bird` / `eye` / `wing`), fiecare cu un sfat scurt, și bifa „Pozele apar pe pedigree” (`pigeons.photos_on_pedigree`,
+  implicit pornită). Poza se micșorează în telefon (`core/photos.ts`: 1600 px pe latura lungă, JPEG, fără metadate /
+  GPS); serverul (`src/photos.js`, `src/routes/photos.js`) primește doar JSON base64 (3 MB pe cerere, poza ≤ 2 MB, doar
+  JPEG, scoate oricum APP1–APP15 și COM), cel mult 3.000 de poze pe cont și 120 de urcări pe oră; le ține în PostgreSQL
+  (`pigeon_photos`, migrarea **31**; pleacă odată cu porumbelul / contul). Mutarea pe un bucket (Railway Storage
+  Buckets) = schimbare doar în `src/photos.js`. Cu bifa: rădăcina formatului „porumbar-pedigree” v1 primește `photos`
+  (adrese), foaia A4 le pune în coloana porumbelului (porumbelul sus, ochiul rotund și aripa jos), pagina publică într-un
+  rând deasupra; „Preia” le copiază, vânzarea le duce oricum la cumpărător (fără să scrie peste pozele lui). Nicio
+  prelucrare (fundal scos, ochi „wow”): amânată până apar unelte bune.
 - **Local = dezvoltare și test** (date de probă, conturi de test). **Railway = producție, cu date reale.**
 
 ## Structura
@@ -92,7 +104,7 @@ O singură aplicație: un proces Node care servește și API-ul, și interfața.
 src/            serverul (Node 24, ESM, Express 5, PostgreSQL prin `pg`)
   server.js       pornirea; app.js = rutele, CSP strict ('self'), servește web/dist și /i18n
   db.js           conexiunea + migrările (o listă doar adăugată la final; SCHEMA_VERSION = lungimea ei)
-  routes/         API-ul /api/*: auth, pigeons, family, journal, results, breeding, views, pedigrees, public, transfers, admin
+  routes/         API-ul /api/*: auth, pigeons, photos, family, journal, results, breeding, views, pedigrees, public, transfers, admin
   accounts.js     sesiuni (cookie `porumbar_session`), requireAccount / optionalAccount, publicAccount
   zones.js        zona orară a contului după limbă (`zone` din languages.json); modul pur, folosit și de interfață
   i18n.js         dicționarele, t(), limba cererii (vezi „Limbi”)
@@ -135,6 +147,7 @@ src/            serverul (Node 24, ESM, Express 5, PostgreSQL prin `pg`)
                   necitit atunci, dar recunoscut acum, primesc cheia; idempotent, sare peste ce ar dubla alt porumbel
   catalog.js      listele: rase, culori (+ sinonime pentru citire, și maghiare), ochi, stări, criterii, jurnal, concursuri
   pedigree-format.js / pedigree-import.js / pedigree-reader.js   formatul deschis „porumbar-pedigree” v1, importul, citirea din poză (Claude)
+  photos.js       pozele porumbelului (porumbel, ochi, aripă): verificarea JPEG-ului, metadatele scoase, unde stau (vezi mai sus)
   pedigree-drafts.js  ciornele „Nefinalizat” (migrarea **29**, `pedigree_drafts`): fiecare citire din poză se păstrează
                   singură (`/api/pedigrees/drafts`), fără să atingă porumbeii; „Adaugă pedigree-ul” (import cu `draftId`)
                   o pune în cont și o șterge; caseta din Panou / Listă: `shared/ciorne-nefinalizate.ts`
@@ -366,7 +379,8 @@ feat/plata-paddle intră după, migrările ei se renumerotează după cele din `
 - Datele demo (`npm run seed:exemplu`) doar local, niciodată pe Railway.
 - Numele, numele de pe fișă, telefonul, adresa (și CNP / datele firmei) le pune doar vânzătorul; crescătorul alege doar ce
   apare pe fișă și pe link.
-- Pozele porumbeilor nu se păstrează pe server; poza unui pedigree se citește și se aruncă.
+- Poza unui pedigree se citește și se aruncă. Pozele porumbelului (porumbel, ochi, aripă) se păstrează din 2026-12-09
+  (decizia vânzătorului; înainte nu se păstrau), fără metadate, doar în contul omului și, cu bifa lui, pe pedigree.
 - Vederea 3D a arborelui a fost scoasă la cerere: nu se readuce.
 - **Importul din Excel** (spec `docs/superpowers/specs/2026-11-23-import-excel-design.md`): fișierul se citește în
   browser și nu pleacă nicăieri; la server ajung doar celulele coloanelor alese, iar tabelul nu se păstrează. SheetJS

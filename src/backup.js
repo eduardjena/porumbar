@@ -10,8 +10,11 @@ import { all, one, SCHEMA_VERSION } from './db.js';
  * Restaurarea în Postgres-ul local: scripts/restaurare.mjs.
  */
 
-/** Tabelele care nu intră în copie: sesiuni și linkuri de unică folosință (nu se restaurează; omul intră din nou). */
-export const EXCLUDED_TABLES = new Set(['sessions', 'password_resets', 'email_confirmations', 'schema_version']);
+/**
+ * Tabelele care nu intră în copie: sesiuni și linkuri de unică folosință (nu se restaurează; omul intră din nou) și
+ * pozele porumbeilor (copia se face în memorie și ar crește cu fiecare poză; restaurarea dă porumbeii fără poze).
+ */
+export const EXCLUDED_TABLES = new Set(['sessions', 'password_resets', 'email_confirmations', 'schema_version', 'pigeon_photos']);
 
 const MAGIC = Buffer.from('PGRBK1');
 const SCRYPT = { N: 2 ** 15, r: 8, p: 1, maxmem: 64 * 1024 * 1024 };

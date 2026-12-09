@@ -6,34 +6,32 @@ import { Api, errorMessage } from '../../core/api';
 import { AuthService } from '../../core/auth';
 import { ConfirmService } from '../../core/confirm';
 import { BoardPigeon, CoiResult, Family, PigeonSummary, TreeNode } from '../../core/models';
-import { t, TPipe } from '../../core/i18n';
+import { t, TPipe, GluePipe } from '../../core/i18n';
 import { Icon, IconName } from '../../shared/icon';
 import { ArboreData, Blood, lastRoot, rememberRoot, TreePigeon } from './arbore-data';
 import { ArborePanou } from './arbore-panou';
 import { VedereCarduri } from './vedere-carduri';
 import { VedereEvantai } from './vedere-evantai';
 import { VedereSange } from './vedere-sange';
-import Retea from './retea';
 
-type View = 'carduri' | 'evantai' | 'sange' | 'retea';
+type View = 'carduri' | 'evantai' | 'sange';
 const VIEWS: { id: View; /** cheia din dicționar */ label: string; icon: IconName }[] = [
   { id: 'carduri', label: 'arbore.vedere_carduri', icon: 'panou' },
   { id: 'evantai', label: 'arbore.vedere_evantai', icon: 'rotire' },
   { id: 'sange', label: 'arbore.vedere_sange', icon: 'ramificare' },
-  { id: 'retea', label: 'arbore.vedere_retea', icon: 'retea' },
 ];
 const isView = (v: unknown): v is View => VIEWS.some((x) => x.id === v);
 
 
 /**
- * Pagina Arbore: alegi porumbelul, apoi vederea (Carduri, Evantai, Linii de sânge, Rețea). Fără `?vedere`, se
+ * Pagina Arbore: alegi porumbelul, apoi vederea (Carduri, Evantai, Linii de sânge; „Rețea” a fost scoasă în 2026-12). Fără `?vedere`, se
  * deschide vederea de pornire a contului. Datele pentru Carduri / Evantai / Linii se aduc o singură dată aici.
  */
 @Component({
   selector: 'app-arbore',
-  imports: [FormsModule, NgTemplateOutlet, Icon, TPipe, ArborePanou, VedereCarduri, VedereEvantai, VedereSange, Retea],
+  imports: [FormsModule, NgTemplateOutlet, Icon, TPipe, GluePipe, ArborePanou, VedereCarduri, VedereEvantai, VedereSange],
   template: `
-    <div class="wide">
+    <div [class.wide]="view() !== 'carduri'">
       <!-- Stânga barei: titlul. -->
       <ng-template #titleTpl>
         <div class="bar-title">
@@ -63,7 +61,7 @@ const isView = (v: unknown): v is View => VIEWS.some((x) => x.id === v);
                   @if (s.value; as v) { <span class="val" [class]="'val band-' + v.band">{{ v.score ?? '–' }}</span> }
                   <span class="stack">
                     <span class="mono rg">{{ s.ring?.display ?? ('text.fara_inel_mare' | t) }}</span>
-                    @if (s.name) { <span class="nm">„{{ s.name }}”</span> }
+                    @if (s.name) { <span class="nm">{{ '„' | glue }}{{ s.name }}{{ '”' | glue }}</span> }
                   </span>
                 </button>
               } @empty {
@@ -79,13 +77,7 @@ const isView = (v: unknown): v is View => VIEWS.some((x) => x.id === v);
       <div class="tree-bar" role="toolbar" [attr.aria-label]="'arbore.aria_comenzi' | t">
           <div class="bar-left"><ng-container [ngTemplateOutlet]="titleTpl" /></div>
           <div class="tree-bar-right">
-            <div class="seg" role="tablist" [attr.aria-label]="'arbore.aria_vederi' | t">
-              @for (v of views; track v.id) {
-                <button type="button" role="tab" [attr.aria-selected]="view() === v.id" [class.on]="view() === v.id" (click)="go(v.id)">
-                  <app-icon [name]="v.icon" [size]="20" />{{ v.label | t }}
-                </button>
-              }
-            </div>
+            <!-- Vederile (Carduri, Evantai, Linii de sânge, Rețea) stau în banda de submeniuri de sus (app.ts). -->
             @if (view() !== defaultView()) {
               <button type="button" class="link" (click)="makeDefault()">{{ 'arbore.fa_pornire' | t }}</button>
             }
@@ -94,12 +86,9 @@ const isView = (v: unknown): v is View => VIEWS.some((x) => x.id === v);
         </div>
 
         @switch (view()) {
-          @case ('retea') {
-            <app-retea [porumbel]="porumbel()" [tot]="tot()" />
-          }
           @default {
             @if (data(); as d) {
-              <div class="layout">
+              <div class="layout" [class.stacked]="view() === 'carduri'">
                 <div class="main-view">
                   @switch (view()) {
                     @case ('carduri') { <app-vedere-carduri [data]="d" [selectedId]="selected()" (select)="selected.set($event)" (open)="open($event)" /> }
@@ -117,12 +106,12 @@ const isView = (v: unknown): v is View => VIEWS.some((x) => x.id === v);
     </div>
   `,
   styles: `
-    /* Arborele are nevoie de lățime: pagina iese din coloana obișnuită (până la 1560px). */
+    /* Evantaiul și Sângele au nevoie de lățime: pagina iese din coloana obișnuită (până la 1560px). Cardurile stau pe lățimea sitului. */
     .wide { width: min(1560px, calc(100vw - 48px)); margin-left: calc((100% - min(1560px, 100vw - 48px)) / 2); }
     /* Lista se deschide sub bară, peste arbore (fixă, ca să nu fie tăiată de bara care se derulează pe telefon). */
     .picker {
       position: fixed; z-index: 50; top: 132px; left: 50%; transform: translateX(-50%); width: min(820px, calc(100vw - 24px));
-      max-height: calc(100dvh - var(--picker-top, 150px) - 16px); display: flex; flex-direction: column; padding: 14px; box-shadow: 0 24px 60px -16px rgb(43 33 23 / 45%);
+      max-height: calc(100dvh - var(--picker-top, 150px) - 16px); display: flex; flex-direction: column; padding: 14px; box-shadow: 0 24px 60px -16px rgb(38 51 67 / 45%);
     }
     .picker-head { display: flex; gap: 8px; align-items: center; }
     .picker-head .search { flex: 1; }
@@ -146,6 +135,9 @@ const isView = (v: unknown): v is View => VIEWS.some((x) => x.id === v);
     .layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 16px; align-items: start; }
     .main-view { min-width: 0; }
     app-arbore-panou { position: sticky; top: 136px; }
+    /* La Carduri, arborele ia toată lățimea paginii; fișa porumbelului ales vine sub el. */
+    .layout.stacked { grid-template-columns: 1fr; }
+    .layout.stacked app-arbore-panou { position: static; }
     @media (max-width: 1100px) { .layout { grid-template-columns: 1fr; } app-arbore-panou { position: static; } }
     @media (max-width: 767px) { .wide { width: 100%; margin-left: 0; } }
   `,
@@ -197,7 +189,7 @@ export default class Arbore {
   protected readonly title = computed(() => {
     const d = this.data();
     const r = d?.pigeons[d.rootId];
-    return r && this.view() !== 'retea' ? t('arbore.titlu_lui', { nume: r.name || r.ring?.display || '' }) : t('arbore.titlu_porumbar');
+    return r ? t('arbore.titlu_lui', { nume: r.name || r.ring?.display || '' }) : t('arbore.titlu_porumbar');
   });
   protected readonly from = computed(() => ({ din: 'arbore', radacina: this.rootId() ?? undefined, vedere: this.view() }));
 
@@ -211,7 +203,6 @@ export default class Arbore {
   }
 
   private async load(view: View, id: number | null, all: boolean) {
-    if (view === 'retea') return; // rețeaua își aduce singură datele
     const req = ++this.request;
     try {
       if (!id) {
@@ -251,10 +242,6 @@ export default class Arbore {
     if (this.picking() && !this.board().length) {
       this.api.get<{ pigeons: BoardPigeon[] }>('/board').then((b) => this.board.set(b.pigeons)).catch(() => {});
     }
-  }
-
-  go(v: View) {
-    this.router.navigate(['/arbore'], { queryParams: { porumbel: this.rootId() ?? undefined, tot: this.tot() || undefined, vedere: v } });
   }
 
   async makeDefault() {

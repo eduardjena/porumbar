@@ -9,7 +9,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { apiCaller } from './helpers/api.js';
 import { startTestApp } from './helpers/db.js';
-import { adminCookie, newAccount } from './helpers/accounts.js';
+import { adminCookie, confirmAndEnter, newAccount } from './helpers/accounts.js';
 import { PEDIGREE_FOTO } from './fixtures/pedigree-foto.js';
 
 // Fără cheie: citirea din poză nu are cum să iasă în rețea.
@@ -73,7 +73,7 @@ before(async () => {
   firstAdminRegistration = await call('/api/auth/register', {
     method: 'POST',
     auth: 'none',
-    body: { email: ADMIN_EMAIL, password: ADMIN_PASSWORD, name: 'Oricine de pe internet' },
+    body: { email: ADMIN_EMAIL, password: ADMIN_PASSWORD, name: 'Oricine de pe internet', country: 'RO', phone: '0700 000 000', city: 'Brașov', acceptTerms: true },
   });
   admin = await adminCookie(call);
   A = await newAccount(call, 'Ion');
@@ -169,7 +169,7 @@ test('IDOR: vânzările altora (accept / anulare) dau 404 ca o vânzare inexiste
   assert.ok(t, 'vânzarea e încă în așteptare la cumpărător');
   // Cumpărătorul vede doar inelul, numele, vânzătorul (nimic din restul contului vânzătorului).
   assert.deepEqual(Object.keys(t).sort(), ['createdAt', 'id', 'includePrivate', 'name', 'ring', 'sellerName']);
-  assert.deepEqual((await call('/api/transfers', { cookie: B })).data, { incoming: [], outgoing: [] });
+  assert.deepEqual((await call('/api/transfers', { cookie: B })).data, { incoming: [], outgoing: [], outgoingTotal: 0, page: 1, pageSize: 20 });
 });
 
 test('IDOR: consola adminului e refuzată unui crescător (orice metodă, orice formă a căii)', async () => {
@@ -261,7 +261,7 @@ test('existența unui cont: înregistrarea și vânzarea spun dacă emailul are 
   const forgot1 = await call('/api/auth/forgot', { method: 'POST', auth: 'none', body: { email: emails.B } });
   const forgot2 = await call('/api/auth/forgot', { method: 'POST', auth: 'none', body: { email: 'nimeni-123@exemplu.test' } });
   assert.deepEqual(forgot1.data, forgot2.data);
-  const reg = await call('/api/auth/register', { method: 'POST', auth: 'none', body: { email: emails.B.toUpperCase(), password: PASSWORD, name: 'x' } });
+  const reg = await call('/api/auth/register', { method: 'POST', auth: 'none', body: { country: 'RO', phone: '0700 000 000', city: 'Brașov', acceptTerms: true, email: emails.B.toUpperCase(), password: PASSWORD, name: 'x' } });
   assert.equal(reg.status, 409);
   const p = (await call('/api/pigeons', { method: 'POST', cookie: A, body: { kind: 'own', ring: 'RO-26-700011' } })).data.pigeon.id;
   const unknown = await call(`/api/pigeons/${p}/transfers`, { method: 'POST', cookie: A, body: { email: 'nimeni-123@exemplu.test' } });
@@ -300,10 +300,12 @@ test('admin: emailul adminului în altă formă (litere mari, spații, Kelvin, c
     ADMIN_EMAIL.replace('k', 'ｋ'), // „ｋ” lat
   ];
   for (const email of variants) {
-    const r = await call('/api/auth/register', { method: 'POST', auth: 'none', body: { email, password: PASSWORD, name: 'Impostor' } });
+    const r = await call('/api/auth/register', { method: 'POST', auth: 'none', body: { country: 'RO', phone: '0700 000 000', city: 'Brașov', acceptTerms: true, email, password: PASSWORD, name: 'Impostor' } });
     if (r.status === 201) {
       assert.equal(r.data.account.isAdmin, false, `${JSON.stringify(email)} a primit admin`);
-      assert.equal((await call('/api/admin/accounts', { cookie: cookieOf(r) })).status, 403, JSON.stringify(email));
+      // Intră doar din linkul de confirmare; nici atunci nu e admin.
+      const cookie = await confirmAndEnter(call, r.data.account.email);
+      assert.equal((await call('/api/admin/accounts', { cookie })).status, 403, JSON.stringify(email));
     } else {
       assert.ok([400, 409].includes(r.status), `${JSON.stringify(email)} → ${r.status}`);
     }
@@ -531,9 +533,10 @@ test('redirect deschis: afterLoginUrl acceptă doar căi din program, iar server
   for (const v of ['//atacator.example', 'https://atacator.example', 'javascript:alert(1)', 'atacator.example', '']) assert.equal(run(v), '/panou', v);
   assert.equal(run('/p/abc'), '/p/abc');
   // „/\\atacator.example” trece filtrul, dar rezultatul merge doar în router.navigateByUrl (navigare internă), nu în location.
+  // Cont nou nu mai trimite nicăieri după înscriere (omul intră din linkul din email).
   for (const f of ['intra.ts', 'cont-nou.ts']) {
     const page = fs.readFileSync(path.join(import.meta.dirname, '..', 'web', 'src', 'app', 'pages', 'auth', f), 'utf8');
-    assert.match(page, /router\.navigateByUrl\(afterLoginUrl\(\)\)/, f);
+    if (f === 'intra.ts') assert.match(page, /router\.navigateByUrl\(afterLoginUrl\(\)\)/, f);
     assert.ok(!/location\.(href|assign|replace)/.test(page), f);
   }
   // Serverul: directoarele statice redirecționează doar în același site.
@@ -582,6 +585,21 @@ test('resetarea parolei: după schimbarea parolei, celelalte linkuri încă nefo
   assert.equal((await call('/api/auth/reset', { method: 'POST', auth: 'none', body: { token: l1, password: 'parola-omului-1234' } })).status, 200);
   const old = await call('/api/auth/reset', { method: 'POST', auth: 'none', body: { token: l2, password: 'parola-atacatorului-1' } });
   assert.equal(old.status, 400, 'un link mai vechi (de ex. un email interceptat) încă schimbă parola după ce omul și-a ales-o pe a lui');
+});
+
+test('limită: ghicitul token-urilor de resetare se oprește (429 de la același IP; resetările reușite nu se numără)', async () => {
+  // Token-uri inventate la rând de la același IP: după prea multe greșeli vine 429. failuresOnly → doar cele eșuate se numără.
+  let limited = false;
+  let tried = 0;
+  for (let i = 0; i < 40 && !limited; i++) {
+    const r = await call('/api/auth/reset', { method: 'POST', auth: 'none', body: { token: `inventat-${i}-${'x'.repeat(40)}`, password: 'parola-noua-1234' } });
+    if (r.status === 429) limited = true;
+    else {
+      assert.equal(r.status, 400, `încercarea ${i}: ${r.status}`);
+      tried++;
+    }
+  }
+  assert.ok(limited, `ghicitul token-urilor de resetare trebuie limitat (a mers de ${tried} ori)`);
 });
 
 test('sesiune: fixarea nu merge (token nou la intrare), ieșirea închide sesiunea pe server', async () => {

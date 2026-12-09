@@ -122,3 +122,21 @@ test('vânzătorul deblochează contul 7 zile; apoi se blochează singur la loc'
   await run(`UPDATE accounts SET pedigrees_unlocked_until = now() - interval '1 minute' WHERE id = ?`, id);
   assert.equal((await setParents(a, root.id, null, root.motherId)).status, 409);
 });
+
+test('importul din Excel nu completează părinții unui porumbel blocat (apare la nepotriviri)', async () => {
+  const a = await newAccount(call, 'Excel');
+  const r = await importIt(a, { source: 'poza' });
+  assert.equal(r.status, 201, JSON.stringify(r.data));
+  const root = await pigeon(a, r.data.pigeonId);
+  // Mama nu avea părinți pe fișa originală; Excelul îi dă un tată.
+  const x = await call('/api/import/excel', {
+    method: 'POST', cookie: a,
+    body: { rows: [{ line: 2, ring: 'RO-24-700012', father: 'RO-20-700555' }, { line: 3, ring: 'RO-26-700002', father: 'RO-24-700011' }] },
+  });
+  assert.equal(x.status, 201, JSON.stringify(x.data));
+  assert.equal((await pigeon(a, root.motherId)).fatherId, null, 'mama blocată rămâne fără tată');
+  assert.ok(x.data.problems.some((p) => /importat/.test(p.message ?? '')), JSON.stringify(x.data.problems));
+  // Un porumbel nou din Excel primește părintele, chiar dacă părintele e blocat.
+  const nou = (await call('/api/pigeons', { cookie: a })).data.pigeons.find((p) => p.ring?.display === 'RO-26-700002');
+  assert.equal((await pigeon(a, nou.id)).fatherId, root.fatherId);
+});

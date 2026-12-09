@@ -1,10 +1,10 @@
 import { Component, DestroyRef, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import jsQR from 'jsqr';
-import { t, TPipe } from '../../core/i18n';
+import { t, TPipe, GluePipe } from '../../core/i18n';
 import { Icon } from '../../shared/icon';
 
-/** Tokenul din linkul public al unui pedigree Porumbar („…/p/<token>”), sau null dacă codul e altceva. */
+/** Tokenul din linkul public al unui pedigree Pigeonrama („…/p/<token>”), sau null dacă codul e altceva. */
 export function pedigreeToken(text: string): string | null {
   let url: URL;
   try {
@@ -23,16 +23,15 @@ interface Detector {
 declare const BarcodeDetector: { new (o: { formats: string[] }): Detector } | undefined;
 
 /*
- * Scanarea codului QR de pe pedigree-ul altui crescător cu Porumbar, din aplicație: cu camera sau dintr-o poză.
+ * Scanarea codului QR de pe pedigree-ul altui crescător cu Pigeonrama, din aplicație: cu camera sau dintr-o poză.
  * Codul duce la pagina publică a porumbelului, unde e „Preia în porumbarul meu”. Codurile altor programe nu se deschid
  * (nici ca linkuri): pentru ele e „Importă pedigree”.
  */
 @Component({
   selector: 'app-scaneaza',
-  imports: [RouterLink, Icon, TPipe],
+  imports: [RouterLink, Icon, TPipe, GluePipe],
   template: `
-    <h1>{{ 'scan.titlu' | t }}</h1>
-    <p class="lead">{{ 'scan.intro' | t }}</p>
+    <!-- În cadrul Panoului: titlul și explicația („scan.intro”) le pune cadrul. -->
 
     @if (live()) {
       <div class="cam">
@@ -55,7 +54,7 @@ declare const BarcodeDetector: { new (o: { formats: string[] }): Detector } | un
     @if (other(); as text) {
       <div class="notice stack" role="status">
         <strong>{{ 'scan.alt_cod' | t }}</strong>
-        <span>{{ 'scan.in_cod_scrie' | t }} <span class="mono code">{{ text }}</span></span>
+        <span>{{ 'scan.in_cod_scrie' | t }}{{ ' ' | glue }}<span class="mono code">{{ text }}</span></span>
         <span>{{ 'scan.alte_programe' | t }}</span>
         <a class="btn" routerLink="/porumbei/pedigree"><app-icon name="fisa" />{{ 'hartie.titlu' | t }}</a>
       </div>

@@ -1,11 +1,14 @@
 import express from 'express';
 import { tr } from '../i18n.js';
 import { all, insert, one, run, tx } from '../db.js';
-import { HttpError, badRequest, notFound } from '../http.js';
+import { HttpError, badRequest, notFound, oneOf } from '../http.js';
+import { fold } from '../catalog.js';
 import { requireAccount } from '../accounts.js';
 import { getPigeonRow } from '../pigeons.js';
 import { importPedigree } from '../pedigree-import.js';
+import { assertCanSell } from '../trial-export.js';
 import { pedigreeV1, toImportNode } from '../pedigree-format.js';
+import { copyPhotos } from '../photos.js';
 
 /*
  * Vânzarea prin copie (Planul 3, separare totală). Vânzătorul scrie emailul cumpărătorului; cumpărătorul vede în
@@ -13,6 +16,22 @@ import { pedigreeV1, toImportNode } from '../pedigree-format.js';
  * propriu cu pedigree-ul (strămoșii refolosiți după inel; dacă îl avea „din alt porumbar”, acel rând devine al lui),
  * plus notele și jurnalul dacă vânzătorul a bifat; la vânzător porumbelul rămâne, cu starea „Vândut”.
  */
+
+/** Câte vânzări pe o pagină din Vânzări → Vândute. */
+const OUT_PAGE = 20;
+const STATUSES = ['pending', 'accepted', 'cancelled'];
+/** Ordinea listei Vânduți (după ziua vânzării: a primirii sau, în așteptare / anulate, a trimiterii). */
+const SOLD_DAY = 'coalesce(t.decided_at, t.created_at)';
+const SORTS = {
+  noi: `${SOLD_DAY} DESC`,
+  vechi: `${SOLD_DAY} ASC`,
+  inel: `p.ring_year DESC NULLS LAST, p.ring_country, length(p.ring_number), p.ring_number, ${SOLD_DAY} DESC`,
+  // „Pui 2” înaintea lui „Pui 10”: întâi literele, apoi primul număr din nume, ca număr.
+  nume: `lower(regexp_replace(p.name, '[0-9]+', '', 'g')) NULLS LAST, substring(p.name from '[0-9]{1,15}')::bigint NULLS FIRST, lower(p.name), ${SOLD_DAY} DESC`,
+  cumparator: `lower(a.email), ${SOLD_DAY} DESC`,
+};
+/** Textul căutat, ca search_text-ul porumbelului, fără spații, liniuțe, puncte și bare. */
+const squash = (s) => fold(s).replace(/[\s/.-]+/g, '');
 
 const today = () => new Date().toLocaleDateString('ro-RO', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'Europe/Bucharest' });
 
@@ -30,6 +49,7 @@ export function transfersRouter() {
   r.post('/pigeons/:id/transfers', requireAccount, async (req, res) => {
     const pigeon = await getPigeonRow(req.account.id, req.params.id);
     if (pigeon.kind !== 'own') throw badRequest('eroare.vinde_doar_proprii');
+    assertCanSell(req.account);
     const email = String(req.body?.email ?? '').trim();
     if (!email) throw badRequest('eroare.email_cumparator');
     const buyer = await one('SELECT id FROM accounts WHERE lower(email) = lower(?)', email);
@@ -56,11 +76,30 @@ export function transfersRouter() {
          FROM transfers t JOIN pigeons p ON p.id = t.pigeon_id JOIN accounts a ON a.id = t.from_account
         WHERE t.to_account = ? AND t.status = 'pending' ORDER BY t.created_at DESC`, me,
     );
+    // Vânzările tale: cele mai noi sus (după ziua primirii sau, în așteptare / anulate, a trimiterii), câte o pagină
+    // de OUT_PAGE (Vânzări → Vândute); pentru un singur porumbel (fila QR) toate ale lui.
+    const pigeonId = Number(req.query.pigeon) || null;
+    const page = Math.max(1, Math.floor(Number(req.query.page)) || 1);
+    // Vânzări → Vânduți: căutare (inel, nume, emailul cumpărătorului; fără spații, liniuțe, diacritice: „DE546” = „DE 546”),
+    // starea și ordinea.
+    const where = ['t.from_account = ?'];
+    const params = [me];
+    if (pigeonId) where.push('t.pigeon_id = ?') && params.push(pigeonId);
+    const q = squash(String(req.query.q ?? '').slice(0, 80));
+    if (q) {
+      const like = `%${q.replace(/[%_\\]/g, (c) => `\\${c}`)}%`;
+      where.push(`(regexp_replace(coalesce(p.search_text, ''), '[\\s/.-]+', '', 'g') LIKE ? OR regexp_replace(lower(a.email), '[\\s/.-]+', '', 'g') LIKE ?)`);
+      params.push(like, like);
+    }
+    if (req.query.status) where.push('t.status = ?') && params.push(oneOf(req.query.status, STATUSES, 'camp.stare'));
+    const order = SORTS[req.query.sort] ?? SORTS.noi;
+    const from = 'transfers t JOIN accounts a ON a.id = t.to_account LEFT JOIN pigeons p ON p.id = t.pigeon_id';
+    const { n: outgoingTotal } = await one(`SELECT count(*)::int AS n FROM ${from} WHERE ${where.join(' AND ')}`, ...params);
     const outgoing = await all(
-      `SELECT t.id, t.pigeon_id, t.status, t.include_private, t.created_at, t.decided_at, a.email AS buyer
-         FROM transfers t JOIN accounts a ON a.id = t.to_account
-        WHERE t.from_account = ? AND (?::bigint IS NULL OR t.pigeon_id = ?::bigint) ORDER BY t.created_at DESC LIMIT 100`,
-      me, Number(req.query.pigeon) || null, Number(req.query.pigeon) || null,
+      `SELECT t.id, t.pigeon_id, t.status, t.include_private, t.created_at, t.decided_at, a.email AS buyer, p.ring_raw, p.name
+         FROM ${from} WHERE ${where.join(' AND ')}
+        ORDER BY ${order}, t.id DESC LIMIT ? OFFSET ?`,
+      ...params, pigeonId ? 1000 : OUT_PAGE, pigeonId ? 0 : (page - 1) * OUT_PAGE,
     );
     const { parseRing, formatRing } = await import('../rings.js');
     const ring = (raw) => {
@@ -69,7 +108,10 @@ export function transfersRouter() {
     };
     res.json({
       incoming: incoming.map((t) => ({ id: t.id, ring: ring(t.ring_raw), name: t.name, sellerName: t.seller, includePrivate: t.include_private, createdAt: t.created_at })),
-      outgoing: outgoing.map((t) => ({ id: t.id, pigeonId: t.pigeon_id, status: t.status, buyerEmail: t.buyer, includePrivate: t.include_private, createdAt: t.created_at, decidedAt: t.decided_at })),
+      outgoing: outgoing.map((t) => ({ id: t.id, pigeonId: t.pigeon_id, ring: ring(t.ring_raw), name: t.name, status: t.status, buyerEmail: t.buyer, includePrivate: t.include_private, createdAt: t.created_at, decidedAt: t.decided_at })),
+      outgoingTotal,
+      page,
+      pageSize: OUT_PAGE,
     });
   });
 
@@ -100,6 +142,8 @@ export function transfersRouter() {
           imported.pigeonId, buyer, t.pigeon_id,
         );
       }
+      // Pozele porumbelului merg cu el (nu peste pozele pe care cumpărătorul le are deja).
+      await copyPhotos(t.pigeon_id, buyer, imported.pigeonId);
       await run(`UPDATE pigeons SET status = 'vandut', updated_at = now() WHERE id = ?`, t.pigeon_id);
       await run(`UPDATE transfers SET status = 'accepted', decided_at = now() WHERE id = ?`, t.id);
       return imported;

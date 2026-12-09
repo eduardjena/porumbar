@@ -93,10 +93,45 @@ test('strămoș de împrumut: rădăcina poate fi „din alt porumbar”', async
 });
 
 test('date greșite: inelul porumbelului propriu, prea multe generații, fără cont', async () => {
-  assert.equal((await importPedigree(a, { ring: 'abc' })).status, 400);
+  assert.equal((await importPedigree(a, { ring: '000' })).status, 400, 'porumbelul propriu are inel');
+  assert.equal((await importPedigree(a, { ring: 'HU-23-14530' })).status, 400, 'maghiar fără organizator');
   let deep = { ring: 'RO-10-100000' };
   for (let i = 1; i <= 6; i++) deep = { ring: `RO-1${i % 10}-10000${i}`, father: deep };
   assert.equal((await importPedigree(a, deep)).status, 400);
   assert.equal((await importPedigree(null, PEDIGREE_FOTO)).status, 401);
   assert.equal((await importPedigree(a, { ring: 'RO-20-999999', father: { ring: 'RO-20-999999' } })).status, 400);
+});
+
+test('rădăcina proprie cu inel nerecunoscut se păstrează cum e scrisă; importul repetat nu o dublează', async () => {
+  const c = await newAccount(call, 'Plasa import');
+  const paper = { ring: 'Latebred BasVK 7', father: { ring: 'XYZ tata' }, mother: { ring: 'RO-20-123123' } };
+  const first = await importPedigree(c, paper);
+  assert.equal(first.status, 201, JSON.stringify(first.data));
+  assert.equal(first.data.rootWas, 'created');
+  const again = await importPedigree(c, { ...paper, ring: 'LATEBRED-BASVK-7' });
+  assert.equal(again.status, 201, JSON.stringify(again.data));
+  assert.equal(again.data.pigeonId, first.data.pigeonId);
+  assert.equal(again.data.rootWas, 'existing');
+  // Strămoșul cu inel nerecunoscut rămâne „ca înainte”: nu se leagă singur de alt porumbel, dar nici nu se dublează pe
+  // porumbelul deja legat (tatăl existent se completează).
+  const rings = (await treeRings(c, first.data.pigeonId)).map((x) => x.ring);
+  assert.deepEqual(rings, ['Latebred BasVK 7', 'XYZ tata', 'RO-20-123123']);
+});
+
+test('fișa japoneză citită din poză: la contul ja inel JPN … și culoarea cu textul păstrat; la ro inelul cum e scris', async () => {
+  const { setLang } = await import('./helpers/accounts.js');
+  const node = { ring: '25-AB-01234', color: 'B' };
+  const ja = await newAccount(call, 'JA');
+  await setLang(call, (await call('/api/auth/me', { cookie: ja })).data.account.id, 'ja');
+  const r = await importPedigree(ja, node);
+  assert.equal(r.status, 201, JSON.stringify(r.data));
+  const p = (await call(`/api/pigeons/${r.data.pigeonId}`, { cookie: ja })).data.pigeon;
+  assert.equal(p.ring.display, 'JPN 25-AB-01234');
+  assert.equal(p.color ?? null, null);
+  assert.equal(p.colorText, 'B');
+  const ro = await newAccount(call, 'RO');
+  const r2 = await importPedigree(ro, node);
+  assert.equal(r2.status, 201, JSON.stringify(r2.data));
+  const q = (await call(`/api/pigeons/${r2.data.pigeonId}`, { cookie: ro })).data.pigeon;
+  assert.equal(q.ring.raw, '25-AB-01234');
 });

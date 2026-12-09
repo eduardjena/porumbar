@@ -1,7 +1,7 @@
-import { Component, DestroyRef, ElementRef, effect, inject, input, signal, viewChild } from '@angular/core';
+import { Component, DestroyRef, ElementRef, computed, effect, inject, input, signal, viewChild } from '@angular/core';
 import { PedigreeV1 } from '../core/models';
-import { PedigreeSheet, colorOf } from './pedigree-sheet';
-import { currentLang, localeOf, tIn } from '../core/i18n';
+import { PedigreeSheet, colorOf, sheetHasTm } from './pedigree-sheet';
+import { currentLang, glueIn, localeOf, tIn } from '../core/i18n';
 import { QrCode } from './qr-code';
 
 /*
@@ -12,6 +12,8 @@ import { QrCode } from './qr-code';
 @Component({
   selector: 'app-pedigree-page',
   imports: [PedigreeSheet, QrCode],
+  // Foaia poate fi în altă limbă decât ecranul: limba ei alege fontul (styles.css) și ruperea rândurilor.
+  host: { '[attr.lang]': 'L()' },
   template: `
     @let d = data();
     <!-- 186 × 272 mm de conținut (1 mm rezervă ca să nu treacă pe a doua pagină), cu 12 mm margine liberă pe fiecare latură. -->
@@ -19,8 +21,8 @@ import { QrCode } from './qr-code';
       <article class="page" [style.zoom]="zoom()">
         <header>
           <div class="title">
-            <h1>{{ tx('fisa.titlu') }} <span class="mono">{{ d.root.ring ?? tx('text.fara_inel') }}</span>@if (d.root.sex) { {{ tx(d.root.sex === 'M' ? 'sex.m' : 'sex.f') }} }</h1>
-            <p>@if (d.root.name) { <strong>„{{ d.root.name }}”</strong> · }{{ facts() }}</p>
+            <h1>{{ tx('fisa.titlu') }}{{ gl(' ') }}<span class="mono">{{ d.root.ring ?? tx('text.fara_inel') }}</span>@if (d.root.sex) { {{ tx(d.root.sex === 'M' ? 'sex.m' : 'sex.f') }} }</h1>
+            <p>@if (d.root.name) { <strong>{{ gl('„') }}{{ d.root.name }}{{ gl('”') }}</strong> · }{{ facts() }}</p>
           </div>
           @if (url(); as u) {
             <div class="qr">
@@ -36,13 +38,15 @@ import { QrCode } from './qr-code';
           <div class="owner">
             <strong>{{ o.name }}</strong>
             @if (o.address) { <span class="addr">{{ o.address }}</span> }
-            @if (o.phone) { <span>{{ tx('fisa.tel') }} {{ o.phone }}</span> }
+            @if (o.phone) { <span>{{ tx('fisa.tel') }}{{ gl(' ') }}{{ o.phone }}</span> }
             @if (o.email) { <span>{{ o.email }}</span> }
           </div>
           <div class="stamp">
             <span>{{ tx('fisa.repetati') }}</span>
-            <span class="made">{{ tx('fisa.tiparit_pe') }} {{ today() }} · <img src="/icon.svg" alt="" width="12" height="12" />Porumbar</span>
-            <span class="site">www.porumbar.ro</span>
+            <!-- Doar dacă foaia are „T+M”; un rând de 7 pt în coloana de jos, care rămâne sub cei 18 mm ai subsolului. -->
+            @if (hasTm()) { <span>{{ tx('fisa.tm') }}</span> }
+            <span class="made">{{ tx('fisa.tiparit_pe') }} {{ today() }} · <img src="/icon.svg" alt="" width="12" height="12" />Pigeonrama</span>
+            <span class="site">www.pigeonrama.com</span>
           </div>
         </footer>
       </article>
@@ -52,7 +56,8 @@ import { QrCode } from './qr-code';
     :host { display: block; }
     .preview { padding-bottom: 12px; }
     .page {
-      box-sizing: content-box; width: 186mm; height: 272mm; padding: 12mm; margin: 0 auto; background: #fff; color: #2b2117;
+      box-sizing: content-box; width: 186mm; height: 272mm; padding: 12mm; margin: 0 auto; background: #fff; color: #263343;
+      line-height: 1.5; /* la fel în orice limbă (ecranul japonez are rânduri mai înalte), ca foaia să rămână pe o pagină */
       display: flex; flex-direction: column; gap: 3mm; border: 1px solid var(--border); box-shadow: var(--shadow);
       -webkit-print-color-adjust: exact; print-color-adjust: exact;
     }
@@ -63,15 +68,15 @@ import { QrCode } from './qr-code';
     .qr { flex: none; display: flex; flex-direction: column; align-items: center; gap: 0.8mm; width: 24mm; font-size: 5.5pt; text-align: center; line-height: 1.15; }
     .qr app-qr-code { width: 22mm; }
     .sheet-area { flex: 1; min-height: 0; }
-    footer { flex: none; display: flex; justify-content: space-between; align-items: flex-end; gap: 6mm; min-height: 18mm; border-top: 0.3mm solid #8f8476; padding-top: 1.5mm; }
+    footer { flex: none; display: flex; justify-content: space-between; align-items: flex-end; gap: 6mm; min-height: 18mm; border-top: 0.3mm solid #8a929c; padding-top: 1.5mm; }
     .owner { display: flex; flex-direction: column; font-size: 9.5pt; line-height: 1.3; }
     .owner strong { font-size: 12pt; }
     /* Adresa pe rândurile scrise în Cont (strada / localitatea), cel mult 3. */
     .owner .addr { white-space: pre-line; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
-    .stamp { display: flex; flex-direction: column; align-items: flex-end; font-size: 7pt; color: #6b5d4f; }
+    .stamp { display: flex; flex-direction: column; align-items: flex-end; font-size: 7pt; color: #55606f; }
     .stamp .made { display: inline-flex; align-items: center; gap: 0.8mm; }
     .stamp .made img { width: 3.6mm; height: 3.6mm; }
-    .stamp .site { font-weight: 700; color: #2b2117; }
+    .stamp .site { font-weight: 700; color: #263343; }
     @media print {
       @page { size: A4 portrait; margin: 0; }
       .preview { overflow: visible; padding: 0; }
@@ -93,7 +98,13 @@ export class PedigreePage {
   protected tx(key: string) {
     return tIn(this.L(), key);
   }
+  /** Semnul lipit, în limba foii. */
+  protected gl(text: string) {
+    return glueIn(this.L(), text);
+  }
   protected readonly today = () => new Date().toLocaleDateString(localeOf(this.L()));
+  /** Foaia (5 generații) are strămoși „T+M”? Atunci jos se explică semnul. */
+  protected readonly hasTm = computed(() => sheetHasTm(this.data().root));
 
   /** Datele crescătorului de jos: cum le dă serverul (numele de pe fișă pus de vânzător + ce a bifat omul pentru fișă). */
   protected owner() {

@@ -15,25 +15,36 @@ const EMAIL = 'exemplu@porumbar.local';
 const PASSWORD = 'exemplu-porumbar-2026';
 const call = apiCaller(() => ({ base }));
 
-let r = await call('/api/auth/login', { method: 'POST', body: { email: EMAIL, password: PASSWORD } });
-if (r.status !== 200) r = await call('/api/auth/register', { method: 'POST', body: { email: EMAIL, password: PASSWORD, name: 'Porumbar de exemplu' } });
-if (![200, 201].includes(r.status)) throw new Error(`Contul de exemplu: ${r.status} ${JSON.stringify(r.data)}`);
-const cookie = r.res.headers.get('set-cookie').split(';')[0];
-const exampleId = r.data.account.id;
-
-// Adminul (vânzătorul): activează contul de exemplu și îi dă credit pentru citiri, ca la un crescător care a plătit.
 const ADMIN_EMAIL = 'admin@porumbar.local';
 const ADMIN_PASSWORD = 'admin-porumbar-2026';
 const ra = await call('/api/auth/login', { method: 'POST', body: { email: ADMIN_EMAIL, password: ADMIN_PASSWORD } });
-if (ra.status !== 200 || !ra.data.account.isAdmin) {
+const adminOk = ra.status === 200 && ra.data.account.isAdmin;
+
+// Contul de exemplu: îl face vânzătorul (înscrierea din formular cere confirmarea emailului), iar parola se pune din
+// linkul de parolă nouă, ca la un crescător adevărat.
+let r = await call('/api/auth/login', { method: 'POST', body: { email: EMAIL, password: PASSWORD } });
+if (r.status !== 200) {
+  if (!adminOk) throw new Error('Pune ADMIN_EMAIL=admin@porumbar.local și ADMIN_PASSWORD=admin-porumbar-2026 în .env, repornește serverul, apoi rulează din nou.');
+  const admin = ra.res.headers.get('set-cookie').split(';')[0];
+  const c = await call('/api/admin/accounts', { method: 'POST', cookie: admin, body: { email: EMAIL, name: 'Porumbar de exemplu', kind: 'pf', sheetName: 'Porumbar de exemplu' } });
+  if (c.status !== 201) throw new Error(`Contul de exemplu: ${c.status} ${JSON.stringify(c.data)}`);
+  const link = await call(`/api/admin/accounts/${c.data.account.id}/password-link`, { method: 'POST', cookie: admin });
+  const token = link.data.link.split('/parola-noua/')[1];
+  const reset = await call('/api/auth/reset', { method: 'POST', auth: 'none', body: { token, password: PASSWORD } });
+  if (reset.status !== 200) throw new Error(`Parola contului de exemplu: ${reset.status} ${JSON.stringify(reset.data)}`);
+  r = await call('/api/auth/login', { method: 'POST', body: { email: EMAIL, password: PASSWORD } });
+}
+if (r.status !== 200) throw new Error(`Contul de exemplu: ${r.status} ${JSON.stringify(r.data)}`);
+const cookie = r.res.headers.get('set-cookie').split(';')[0];
+const exampleId = r.data.account.id;
+
+// Adminul (vânzătorul): activează contul de exemplu, ca la un crescător care a plătit.
+if (!adminOk) {
   console.log('Atenție: pune ADMIN_EMAIL=admin@porumbar.local și ADMIN_PASSWORD=admin-porumbar-2026 în .env, repornește serverul, apoi rulează din nou.');
 } else {
   const admin = ra.res.headers.get('set-cookie').split(';')[0];
   if (!r.data.account.subscription?.active) {
     await call(`/api/admin/accounts/${exampleId}/subscription`, { method: 'POST', cookie: admin, body: { start: new Date().toISOString().slice(0, 10), note: 'cont de exemplu' } });
-  }
-  if (!(r.data.account.aiCredit > 0)) {
-    await call(`/api/admin/accounts/${exampleId}/credit`, { method: 'POST', cookie: admin, body: { amount: 5, note: 'cont de exemplu' } });
   }
 }
 

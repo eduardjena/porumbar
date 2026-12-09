@@ -1,6 +1,6 @@
 import { one, all, run, insert, tx, nowIso, lockAccount } from './db.js';
 import { HttpError, badRequest, notFound, text, oneOf, realDate } from './http.js';
-import { parseRing, formatRing, ringKey } from './rings.js';
+import { parseRing, formatRing, ringKey, fallbackKey, storedRingKey, localRingText } from './rings.js';
 import { BREEDS, COLORS, EYE_COLORS, STATUSES, EVAL_CRITERIA, codes, fold } from './catalog.js';
 
 /*
@@ -11,12 +11,13 @@ import { BREEDS, COLORS, EYE_COLORS, STATUSES, EVAL_CRITERIA, codes, fold } from
 const KINDS = ['own', 'external'];
 const MAX_LINES = 10;
 
-const ringOf = (row) =>
+export const ringOf = (row) =>
   row.ring_raw == null
     ? null
     : {
         raw: row.ring_raw,
-        display: row.ring_key ? formatRing({ ok: true, country: row.ring_country, year: row.ring_year, club: row.ring_club, number: row.ring_number, raw: row.ring_raw }) : row.ring_raw,
+        // Un inel nerecunoscut (cheia de rezervă „?|…”, fără țară) se arată cum a fost scris.
+        display: row.ring_key && row.ring_country ? formatRing({ ok: true, country: row.ring_country, year: row.ring_year, club: row.ring_club, number: row.ring_number, raw: row.ring_raw }) : row.ring_raw,
         country: row.ring_country,
         year: row.ring_year,
         club: row.ring_club,
@@ -69,7 +70,7 @@ export const toSummary = (row) => ({
 export const LOCK_SOURCES = ['poza', 'link', 'vanzare'];
 
 /** Contul e deblocat acum de vânzător (pentru corectarea unei greșeli de citire)? */
-async function unlockedNow(accountId) {
+export async function unlockedNow(accountId) {
   const a = await one('SELECT pedigrees_unlocked_until AS until FROM accounts WHERE id = ?', accountId);
   return !!a?.until && new Date(a.until) > new Date();
 }
@@ -139,15 +140,23 @@ function validEvaluation(value) {
   };
 }
 
-/** Fișa completă, validată, din câmpurile trimise peste cele existente (la PATCH). */
-function validate(input, existing = null) {
+/**
+ * Fișa completă, validată, din câmpurile trimise peste cele existente (la PATCH). `lang` = limba contului: la `ja`, un
+ * inel japonez scris acum de om fără „JPN” (25-AB-01234) primește „JPN ” în față; inelul deja salvat (de ex. venit
+ * dintr-o vânzare sau din „Preia”) rămâne cum e, și când fișa îl trimite înapoi neschimbat.
+ */
+function validate(input, existing = null, lang = null) {
   const pick = (key, fallback) => (input[key] === undefined ? fallback : input[key]);
   const kind = oneOf(pick('kind', existing?.kind ?? 'own'), KINDS, 'tip');
 
   const ringText = pick('ring', existing?.ring?.raw ?? null);
   const raw = ringText == null || String(ringText).trim() === '' ? null : text(ringText, 'camp.inel', { max: 80 });
-  const ring = raw ? parseRing(raw) : null;
-  if (kind === 'own' && (!ring?.ok || ring.unringed)) throw badRequest(ring?.needsClub ? 'eroare.inel_hu_asociatie' : 'eroare.inel_necitit');
+  const written = raw && raw !== existing?.ring?.raw ? localRingText(raw, lang) : raw;
+  const ring = written ? parseRing(written) : null;
+  // Un porumbel propriu are inel. Unul nerecunoscut se păstrează cum l-a scris omul (cheia de rezervă, ringKeyOf);
+  // doar „fără inel”, textul fără nicio literă sau cifră („??”) și inelul maghiar fără organizator (numerele se repetă
+  // între asociații) se refuză.
+  if (kind === 'own' && (!ring || ring.unringed || ring.needsClub || (!ring.ok && !fallbackKey(ring)))) throw badRequest(ring?.needsClub ? 'eroare.inel_hu_asociatie' : 'eroare.inel_necitit');
 
   let sex = pick('sex', existing?.sex ?? null);
   if (sex === '') sex = null;
@@ -174,11 +183,17 @@ function validate(input, existing = null) {
 }
 
 /**
+ * Cheia salvată: cea recunoscută; la un porumbel propriu și cea de rezervă a unui inel nerecunoscut („?|…”), ca dublurile
+ * să fie găsite și așa. Strămoșii cu inel nerecunoscut rămân fără cheie, ca înainte (nu se leagă singuri de alții).
+ */
+const ringKeyOf = (p) => (p.kind === 'own' ? storedRingKey(p.ring) : ringKey(p.ring));
+
+/**
  * Dublura după inel, doar în cont (separare totală: nimic nu spune unui crescător ce are altul): un inel e o singură
  * dată printre porumbeii proprii și o singură dată printre strămoșii „din alt porumbar”.
  */
 async function checkDuplicate(accountId, p, selfId = null) {
-  const key = ringKey(p.ring);
+  const key = ringKeyOf(p);
   if (!key) return;
   const display = formatRing(p.ring);
   if (p.kind === 'own') {
@@ -195,7 +210,7 @@ const searchText = (p) => fold([p.name, p.ring?.raw, p.ring?.ok && !p.ring.unrin
 const columns = (p) => [
   p.kind,
   p.ring?.raw ?? null,
-  ringKey(p.ring),
+  ringKeyOf(p),
   p.ring?.ok ? p.ring.country : null,
   p.ring?.ok ? p.ring.year : null,
   p.ring?.ok ? p.ring.club : null,
@@ -206,15 +221,31 @@ const columns = (p) => [
 const COLS = `kind, ring_raw, ring_key, ring_country, ring_year, ring_club, ring_number, sex, name, breed, lines, color, color_pa,
   color_text, eye_color, status, hatched_on, breeder_text, pedigree_text, evaluation, search_text`;
 
-export async function createPigeon(accountId, input) {
-  const p = validate(input ?? {});
+/** `lang` = limba contului care scrie inelul (doar ce scrie omul; copiile din vânzare / „Preia” nu o dau). */
+/** Doar câmpurile completate dintr-o fișă trimisă (fără null, text gol, listă goală, bifă nepusă, evaluare goală). */
+function filledOnly(input) {
+  const empty = (v) => v == null || v === false || (typeof v === 'string' && !v.trim()) || (Array.isArray(v) && !v.length);
+  const out = {};
+  for (const [k, v] of Object.entries(input ?? {})) {
+    if (k === 'evaluation' && v && typeof v === 'object') {
+      const scores = Object.values(v.scores ?? {}).some((x) => x != null);
+      if (scores || ['calitati', 'deDorit', 'defecte'].some((x) => !empty(v[x]))) out[k] = v;
+    } else if (!empty(v)) out[k] = v;
+  }
+  return out;
+}
+
+export async function createPigeon(accountId, input, { lang = null } = {}) {
+  const p = validate(input ?? {}, null, lang);
   return tx(async () => {
     // Inelul există deja ca strămoș în cont (de ex. tatăl unui porumbel cumpărat, cumpărat și el acum):
     // devine porumbelul propriu, cu tot cu părinții și puii lui, ca genealogia să nu se rupă în două.
     const key = ringKey(p.ring);
     if (p.kind === 'own' && key) {
       const ext = await one(`SELECT id FROM pigeons WHERE account_id = ? AND kind = 'external' AND ring_key = ?`, accountId, key);
-      if (ext) return updatePigeon(accountId, ext.id, { ...input, kind: 'own' });
+      // Formularul „Adaugă” trimite toate câmpurile, cele goale ca null: ele nu șterg ce avea strămoșul (nume, culoare,
+      // textul de pe pedigree); doar ce s-a completat acum se scrie peste.
+      if (ext) return updatePigeon(accountId, ext.id, { ...filledOnly(input), kind: 'own' }, { lang });
     }
     await checkDuplicate(accountId, p);
     const now = nowIso();
@@ -226,13 +257,36 @@ export async function createPigeon(accountId, input) {
   });
 }
 
-export async function updatePigeon(accountId, id, input) {
+/** Fișa unui porumbel nou, validată ca la createPigeon (400 pentru un câmp greșit), fără nicio citire din bază. */
+export const validNewPigeon = (input) => validate(input ?? {});
+
+/**
+ * Mai mulți porumbei noi deodată (importul din Excel), câte 500 într-o instrucțiune. Fișele vin din validNewPigeon, iar
+ * cine cheamă a verificat deja dublurile și ține contul blocat (lockAccount). Întoarce id-urile, în ordinea listei.
+ */
+export async function insertPigeons(accountId, list) {
+  if (!list.length) return [];
+  // Id-urile se iau dinainte din secvență, ca ordinea lor să fie sigur cea a listei.
+  const ids = (await all(`SELECT nextval(pg_get_serial_sequence('pigeons', 'id')) AS id FROM generate_series(1, ?)`, list.length)).map((r) => r.id);
+  const now = nowIso();
+  const row = `(${Array(COLS.split(',').length + 4).fill('?').join(', ')})`;
+  for (let i = 0; i < list.length; i += 500) {
+    const chunk = list.slice(i, i + 500);
+    await run(
+      `INSERT INTO pigeons (id, account_id, ${COLS}, created_at, updated_at) VALUES ${chunk.map(() => row).join(', ')}`,
+      ...chunk.flatMap((p, j) => [ids[i + j], accountId, ...columns(p), now, now]),
+    );
+  }
+  return ids;
+}
+
+export async function updatePigeon(accountId, id, input, { lang = null } = {}) {
   return tx(async () => {
     const existing = await getPigeon(accountId, id);
-    const p = validate(input ?? {}, existing);
+    const p = validate(input ?? {}, existing, lang);
     // Inelul unui strămoș dintr-un pedigree importat e cel de pe fișa originală.
     const row = await getPigeonRow(accountId, existing.id);
-    if ((ringKey(p.ring) ?? p.ring?.raw ?? null) !== (row.ring_key ?? row.ring_raw ?? null)) {
+    if ((ringKeyOf(p) ?? p.ring?.raw ?? null) !== (row.ring_key ?? row.ring_raw ?? null)) {
       await assertUnlocked(accountId, row, 'eroare.inel_blocat');
     }
     await checkDuplicate(accountId, p, existing.id);
@@ -270,11 +324,13 @@ export async function listPigeons(accountId, { q, status, sex, year, kind } = {}
   const params = [accountId];
   const query = String(q ?? '').trim();
   if (query) {
-    const ring = parseRing(query);
-    const key = ringKey(ring);
+    const key = storedRingKey(parseRing(query));
     const digits = /^\d+$/.test(query) ? query.replace(/^0+(?=\d)/, '') : null;
-    where.push(`(search_text LIKE ? OR ring_key = ? OR ring_number = ?)`);
-    params.push(`%${fold(query).replace(/[%_\\]/g, (c) => `\\${c}`)}%`, key, digits);
+    // Și fără spații / liniuțe: „DE546” găsește numele „DE 546”, „RO26800546” inelul „RO-26-800546”.
+    const like = (s) => `%${s.replace(/[%_\\]/g, (c) => `\\${c}`)}%`;
+    const squashed = fold(query).replace(/[\s/.-]+/g, '');
+    where.push(`(search_text LIKE ? OR ring_key = ? OR ring_number = ? OR (? <> '' AND regexp_replace(search_text, '[\\s/.-]+', '', 'g') LIKE ?))`);
+    params.push(like(fold(query)), key, digits, squashed, like(squashed));
   }
   if (status) where.push('status = ?') && params.push(oneOf(status, codes(STATUSES), 'camp.stare'));
   if (sex) where.push('sex = ?') && params.push(oneOf(sex, ['M', 'F'], 'camp.sex'));

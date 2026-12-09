@@ -1,17 +1,18 @@
-import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import { Component, Injector, afterNextRender, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { Api, errorMessage } from '../../core/api';
 import { ConfirmService } from '../../core/confirm';
 import { percent, ringText, sexShort } from '../../core/catalog';
-import { formatDay, t, TPipe } from '../../core/i18n';
+import { formatDay, t, TPipe, GluePipe } from '../../core/i18n';
 import { Clutch, Pair, PigeonSummary } from '../../core/models';
 import { Icon } from '../../shared/icon';
 import { Breadcrumbs } from '../../shared/breadcrumbs';
 import { statusLabel } from './perechi';
 import { CuloriPui } from './culori-pui';
+import { DateField } from '../../shared/date-field';
+import { todayIso } from '../../core/today';
 
-const today = () => new Date().toISOString().slice(0, 10);
 
 /** Textul cheii în bucăți: valorile din `bold` se scriu îngroșat (de ex. datele din „între {de} și {pana}”). */
 function boldParts(key: string, bold: Record<string, unknown>, plain: Record<string, unknown> = {}) {
@@ -28,6 +29,7 @@ function boldParts(key: string, bold: Record<string, unknown>, plain: Record<str
 interface ClutchForm {
   egg1On: string;
   egg2On: string;
+  candledOn: string;
   eggs: number;
   hatchedOn: string;
   hatched: number;
@@ -40,10 +42,11 @@ interface ClutchForm {
 /*
  * O pereche: datele ei, pontele (ouă → eclozare așteptată → eclozare → inelare) și puii inelați din fiecare pontă.
  * La inelare se propune inelul următor din seriile de inele; puiul devine porumbel cu tatăl și mama perechii.
+ * Din banda „Cuiburile” se vine cu `?inelare=<ponta>`: ponta se derulează în vedere, cu pasul de inelare deschis.
  */
 @Component({
   selector: 'app-pereche',
-  imports: [FormsModule, RouterLink, Icon, TPipe, Breadcrumbs, CuloriPui],
+  imports: [DateField, FormsModule, RouterLink, Icon, TPipe, GluePipe, Breadcrumbs, CuloriPui],
   template: `
     @if (error()) { <div class="error" role="alert">{{ error() }}</div> }
     @if (pair(); as p) {
@@ -60,7 +63,7 @@ interface ClutchForm {
         @if (p.nest) { <span>{{ 'perechi.cuibul' | t: { n: p.nest } }}</span> }
       </p>
       <div [class]="p.coi >= 0.125 ? 'warning' : 'notice'" role="status">
-        @if (p.coi > 0) { {{ 'perechi.coi_au' | t }} <strong>{{ pct(p.coi) }}</strong>. }
+        @if (p.coi > 0) { <span class="flow">{{ 'perechi.coi_au' | t }}{{ ' ' | glue }}<strong>{{ pct(p.coi) }}</strong>{{ '.' | glue }}</span> }
         @else { {{ 'perechi.fara_stramosi_comuni' | t }} }
       </div>
 
@@ -71,8 +74,8 @@ interface ClutchForm {
         </div>
       } @else {
         <form class="card stack" (ngSubmit)="saveEdit()">
-          <label class="field">{{ 'camp.data_imperecherii' | t }} <span class="hint">{{ 'perechi.hint_goala_planuita' | t }}</span><input type="date" name="pairedOn" [(ngModel)]="e.pairedOn" /></label>
-          <label class="field">{{ 'camp.data_despartirii' | t }} <span class="hint">{{ 'perechi.hint_goala_impreuna' | t }}</span><input type="date" name="separatedOn" [(ngModel)]="e.separatedOn" /></label>
+          <label class="field">{{ 'camp.data_imperecherii' | t }} <span class="hint">{{ 'perechi.hint_goala_planuita' | t }}</span><app-date name="pairedOn" [(ngModel)]="e.pairedOn" /></label>
+          <label class="field">{{ 'camp.data_despartirii' | t }} <span class="hint">{{ 'perechi.hint_goala_impreuna' | t }}</span><app-date name="separatedOn" [(ngModel)]="e.separatedOn" /></label>
           <label class="field">{{ 'perechi.cuibul_boxa' | t }} <input name="nest" [(ngModel)]="e.nest" /></label>
           <label class="field">{{ 'camp.nota' | t }} <textarea name="note" [(ngModel)]="e.note"></textarea></label>
           @if (editError()) { <div class="error" role="alert">{{ editError() }}</div> }
@@ -91,8 +94,8 @@ interface ClutchForm {
         <form class="card stack" (ngSubmit)="addClutch()">
           <h3>{{ 'perechi.ponta_noua' | t }}</h3>
           <div class="row">
-            <label class="field grow">{{ 'perechi.primul_ou' | t }} <input type="date" name="egg1" [(ngModel)]="egg1On" required /></label>
-            <label class="field grow">{{ 'perechi.al_doilea_ou' | t }} <span class="hint">{{ 'perechi.daca_e' | t }}</span><input type="date" name="egg2" [(ngModel)]="egg2On" /></label>
+            <label class="field grow">{{ 'perechi.primul_ou' | t }} <app-date name="egg1" [(ngModel)]="egg1On" required /></label>
+            <label class="field grow">{{ 'perechi.al_doilea_ou' | t }} <span class="hint">{{ 'perechi.daca_e' | t }}</span><app-date name="egg2" [(ngModel)]="egg2On" /></label>
           </div>
           @if (clutchError()) { <div class="error" role="alert">{{ clutchError() }}</div> }
           <button class="primary" type="submit" [disabled]="!egg1On"><app-icon name="ou" />{{ 'perechi.adauga_ponta' | t }}</button>
@@ -103,24 +106,29 @@ interface ClutchForm {
 
       <ul class="clutches">
         @for (c of p.clutches ?? []; track c.id) {
-          <li class="card stack">
+          <li class="card stack ponta" [id]="'ponta-' + c.id" [class.tinta]="target() === c.id">
             <div class="row between">
               <strong>{{ c.egg2On ? ('perechi.oua_doua' | t: { data1: date(c.egg1On), data2: date(c.egg2On) }) : ('perechi.oua_una' | t: { data: date(c.egg1On) }) }}<span class="muted"> {{ 'perechi.n_oua' | t: { count: c.eggs } }}</span></strong>
               <button type="button" class="link" (click)="removeClutch(c)">{{ 'actiune.sterge' | t }}</button>
             </div>
             @if (c.foster) { <p class="muted">{{ 'perechi.clocite_de_doica' | t: { pereche: ring(c.foster.cock) + ' × ' + ring(c.foster.hen) } }}</p> }
+            @if (c.candledOn) { <p class="step">{{ 'perechi.mirat_pe' | t: { data: date(c.candledOn) } }}</p> }
+            @if (c.calendarClosedOn) {
+              <p class="step closed"><span class="muted">{{ 'perechi.inchisa_calendar' | t }}</span>
+                <button type="button" class="link" (click)="followAgain(c)">{{ 'perechi.urmareste_din_nou' | t }}</button></p>
+            }
             @if (c.expectedHatch; as h) {
               <p class="step">@for (x of parts('perechi.ies_intre', { de: date(h.from), pana: date(h.to) }); track $index) {@if (x.bold) {<strong>{{ x.text }}</strong>} @else {<ng-container>{{ x.text }}</ng-container>}}</p>
             }
             @if (c.hatchedOn) {
-              <p class="step">@for (x of parts('perechi.au_iesit', { data: date(c.hatchedOn) }, { n: c.hatched ?? '?' }); track $index) {@if (x.bold) {<strong>{{ x.text }}</strong>} @else {<ng-container>{{ x.text }}</ng-container>}}@if (c.infertile) { · {{ 'perechi.n_limpezi' | t: { n: c.infertile } }}}@if (c.broken) { · {{ 'perechi.n_sparte' | t: { n: c.broken } }}}.</p>
+              <p class="step">@for (x of parts('perechi.au_iesit', { data: date(c.hatchedOn) }, { n: c.hatched ?? '?' }); track $index) {@if (x.bold) {<strong>{{ x.text }}</strong>} @else {<ng-container>{{ x.text }}</ng-container>}}@if (c.infertile) { · {{ 'perechi.n_limpezi' | t: { n: c.infertile } }}}@if (c.broken) { · {{ 'perechi.n_sparte' | t: { n: c.broken } }}}{{ '.' | glue }}</p>
               <p class="step">@for (x of parts('perechi.se_ineleaza', { de: date(c.ringFrom), pana: date(c.ringTo) }); track $index) {@if (x.bold) {<strong>{{ x.text }}</strong>} @else {<ng-container>{{ x.text }}</ng-container>}}</p>
             }
 
             @if (clutchEdit() === c.id) {
               <form class="stack sub" (ngSubmit)="saveClutch(c)">
                 <div class="row">
-                  <label class="field grow">{{ 'camp.data_eclozarii' | t }} <input type="date" name="hatchedOn" [(ngModel)]="cf.hatchedOn" /></label>
+                  <label class="field grow">{{ 'camp.data_eclozarii' | t }} <app-date name="hatchedOn" [(ngModel)]="cf.hatchedOn" /></label>
                   <label class="field grow">{{ 'camp.cati_pui' | t }}
                     <select name="hatched" [(ngModel)]="cf.hatched">@for (n of nums(cf.eggs); track n) { <option [ngValue]="n">{{ n }}</option> }</select>
                   </label>
@@ -134,8 +142,9 @@ interface ClutchForm {
                   </label>
                 </div>
                 <div class="row">
-                  <label class="field grow">{{ 'perechi.primul_ou' | t }} <input type="date" name="cegg1" [(ngModel)]="cf.egg1On" /></label>
-                  <label class="field grow">{{ 'perechi.al_doilea_ou' | t }} <input type="date" name="cegg2" [(ngModel)]="cf.egg2On" /></label>
+                  <label class="field grow">{{ 'perechi.primul_ou' | t }} <app-date name="cegg1" [(ngModel)]="cf.egg1On" /></label>
+                  <label class="field grow">{{ 'perechi.al_doilea_ou' | t }} <app-date name="cegg2" [(ngModel)]="cf.egg2On" /></label>
+                  <label class="field grow">{{ 'camp.data_mirarii' | t }} <span class="hint">{{ 'perechi.daca_e' | t }}</span><app-date name="ccandled" [(ngModel)]="cf.candledOn" /></label>
                   <label class="field grow">{{ 'camp.cate_oua' | t }}
                     <select name="eggs" [(ngModel)]="cf.eggs">@for (n of [1, 2, 3]; track n) { <option [ngValue]="n">{{ n }}</option> }</select>
                   </label>
@@ -144,7 +153,7 @@ interface ClutchForm {
                   <label class="field">{{ 'perechi.doica' | t }} <span class="hint">{{ 'perechi.doica_hint' | t }}</span>
                     <select name="foster" [(ngModel)]="cf.fosterPairId">
                       <option [ngValue]="null">{{ 'perechi.fara_doica' | t }}</option>
-                      @for (f of fosters(); track f.id) { <option [ngValue]="f.id">{{ ring(f.cock) }} × {{ ring(f.hen) }}@if (f.nest) { ({{ 'perechi.cuibul' | t: { n: f.nest } }})}</option> }
+                      @for (f of fosters(); track f.id) { <option [ngValue]="f.id">{{ ring(f.cock) }} × {{ ring(f.hen) }}@if (f.nest) {<ng-container>{{ ' (' | glue }}{{ 'perechi.cuibul' | t: { n: f.nest } }}{{ ')' | glue }}</ng-container>}</option> }
                     </select>
                   </label>
                 }
@@ -165,7 +174,7 @@ interface ClutchForm {
               <h4>{{ 'perechi.puii_inelati' | t }}</h4>
               <ul class="young">
                 @for (y of c.young; track y.id) {
-                  <li><a [routerLink]="['/porumbei', y.id]" class="mono">{{ ring(y) }}</a><span class="muted"> · {{ sex(y.sex) }}@if (y.name) { · „{{ y.name }}”}</span></li>
+                  <li><a [routerLink]="['/porumbei', y.id]" class="mono">{{ ring(y) }}</a><span class="muted"> · {{ sex(y.sex) }}@if (y.name) { · {{ '„' | glue }}{{ y.name }}{{ '”' | glue }}}</span></li>
                 }
               </ul>
             }
@@ -216,6 +225,10 @@ interface ClutchForm {
     .between { justify-content: space-between; }
     .clutches { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 12px; margin-top: 14px; }
     .step { margin: 0; }
+    .closed { display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; }
+    .closed .link { min-height: 48px; }
+    .ponta { scroll-margin-top: 16px; }
+    .ponta.tinta { outline: 3px solid var(--accent-strong); outline-offset: 2px; }
     .sub { border-top: 1px solid var(--border); padding-top: 12px; }
     h3, h4 { margin: 0; }
     .young { margin: 0; padding-left: 20px; }
@@ -229,7 +242,16 @@ export default class Pereche {
   private readonly api = inject(Api);
   private readonly router = inject(Router);
   private readonly confirm = inject(ConfirmService);
+  private readonly injector = inject(Injector);
   readonly id = input.required<string>();
+  /** `?inelare=<ponta>` (din banda „Cuiburile”): deschide inelarea acelei ponte. */
+  readonly inelare = input<string | undefined>();
+  /** `?ponta=<id>` (din numele perechii în banda „Cuiburile”): ponta se derulează în vedere și se evidențiază. */
+  readonly ponta = input<string | undefined>();
+  /** Ponta din link deja derulată (o singură dată, nu la fiecare reîncărcare). */
+  private ringOpened: string | null = null;
+  /** Ponta evidențiată, venită din bandă. */
+  readonly target = signal<number | null>(null);
   readonly pair = signal<Pair | null>(null);
   readonly fosters = signal<Pair[]>([]);
   readonly error = signal('');
@@ -242,8 +264,8 @@ export default class Pereche {
   readonly suggested = signal(false);
   readonly busy = signal(false);
   e = { pairedOn: '', separatedOn: '', nest: '', note: '' };
-  cf: ClutchForm = { egg1On: '', egg2On: '', eggs: 2, hatchedOn: '', hatched: 2, infertile: 0, broken: 0, fosterPairId: null, note: '' };
-  egg1On = today();
+  cf: ClutchForm = { egg1On: '', egg2On: '', candledOn: '', eggs: 2, hatchedOn: '', hatched: 2, infertile: 0, broken: 0, fosterPairId: null, note: '' };
+  egg1On = todayIso();
   egg2On = '';
   yRing = '';
   ySex = '';
@@ -274,6 +296,7 @@ export default class Pereche {
       const pair = (await this.api.get<{ pair: Pair }>(`/pairs/${id}`)).pair;
       this.pair.set(pair);
       this.error.set('');
+      this.openRingFromLink(pair);
       const others = await this.api.get<{ pairs: Pair[] }>(`/pairs?season=${pair.season}`);
       this.fosters.set(others.pairs.filter((x) => x.id !== pair.id && x.status !== 'planificata'));
     } catch (e) {
@@ -285,9 +308,35 @@ export default class Pereche {
     return this.load(this.id());
   }
 
+  /**
+   * Venit din banda „Cuiburile”: ponta cerută se derulează în vedere și se evidențiază; cu `?inelare`, dacă mai are pui
+   * de inelat, se deschide și inelarea.
+   */
+  private openRingFromLink(pair: Pair) {
+    const ring = this.inelare();
+    const wanted = ring ?? this.ponta();
+    if (!wanted || wanted === this.ringOpened) return;
+    this.ringOpened = wanted;
+    const c = pair.clutches?.find((x) => String(x.id) === wanted);
+    if (!c) return;
+    this.target.set(c.id);
+    if (ring && c.hatchedOn && c.young.length < (c.hatched ?? c.eggs)) void this.openRing(c);
+    afterNextRender(() => document.getElementById(`ponta-${c.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), { injector: this.injector });
+  }
+
+  /** „Urmărește din nou”: ponta închisă cu „Nu mai urmări” revine în banda „Cuiburile”. */
+  async followAgain(c: Clutch) {
+    try {
+      await this.api.patch(`/clutches/${c.id}`, { calendarClosedOn: null });
+      await this.reload();
+    } catch (e) {
+      this.error.set(errorMessage(e));
+    }
+  }
+
   async startPair(p: Pair) {
     try {
-      await this.api.patch(`/pairs/${p.id}`, { pairedOn: today() });
+      await this.api.patch(`/pairs/${p.id}`, { pairedOn: todayIso() });
       await this.reload();
     } catch (e) {
       this.error.set(errorMessage(e));
@@ -317,7 +366,7 @@ export default class Pereche {
     this.clutchError.set('');
     try {
       await this.api.post(`/pairs/${this.id()}/clutches`, { egg1On: this.egg1On, egg2On: this.egg2On || null });
-      this.egg1On = today();
+      this.egg1On = todayIso();
       this.egg2On = '';
       await this.reload();
     } catch (e) {
@@ -328,7 +377,7 @@ export default class Pereche {
   openClutch(c: Clutch) {
     this.clutchError.set('');
     this.cf = {
-      egg1On: c.egg1On, egg2On: c.egg2On ?? '', eggs: c.eggs, hatchedOn: c.hatchedOn ?? today(),
+      egg1On: c.egg1On, egg2On: c.egg2On ?? '', candledOn: c.candledOn ?? '', eggs: c.eggs, hatchedOn: c.hatchedOn ?? todayIso(),
       hatched: c.hatched ?? Math.max(0, c.eggs - c.infertile - c.broken), infertile: c.infertile, broken: c.broken,
       fosterPairId: c.fosterPairId, note: c.note ?? '',
     };
@@ -340,7 +389,7 @@ export default class Pereche {
     const f = this.cf;
     try {
       await this.api.patch(`/clutches/${c.id}`, {
-        egg1On: f.egg1On, egg2On: f.egg2On || null, eggs: f.eggs, hatchedOn: f.hatchedOn || null, hatched: f.hatchedOn ? f.hatched : null,
+        egg1On: f.egg1On, egg2On: f.egg2On || null, candledOn: f.candledOn || null, eggs: f.eggs, hatchedOn: f.hatchedOn || null, hatched: f.hatchedOn ? f.hatched : null,
         infertile: f.infertile, broken: f.broken, fosterPairId: f.fosterPairId, note: f.note || null,
       });
       this.clutchEdit.set(null);

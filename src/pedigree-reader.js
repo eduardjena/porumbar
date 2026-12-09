@@ -1,6 +1,6 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { FIRST_DAYS, budgetUsd, readsOf } from './reads.js';
-import { parseRing } from './rings.js';
+import { localRingText, parseRing } from './rings.js';
 import { currentLang, localeOf } from './i18n.js';
 import { HttpError, badRequest } from './http.js';
 import { insert, one, run as runSql } from './db.js';
@@ -103,14 +103,14 @@ Pentru fiecare căsuță în care scrie ceva:
 - color: culoarea, cum e scrisă (de ex. „Pestriț”, „Vânăt”, „Solzat p.a.”, „BB”); null dacă nu e.
 - breeder: crescătorul de origine, dacă e scris separat (de ex. „Van Heteren”, „Comb. Den Haan”); altfel null.
 - text: restul textului din căsuță (rezultate, observații), fără inel, nume, culoare și crescător; null dacă nu rămâne nimic.
-Căsuțele goale sau tăiate nu apar în listă. Diacriticele lipsă le lași cum sunt. Fișa poate fi scrisă și în maghiară („SZÁRMAZÁSI LAP”, apa / anya, culori ca „kék kovácsolt”, sexul H / T după inel): transcrii la fel, exact cum e scris. Pe fișele maghiare culoarea și sexul vin des după inel („HU24-04-41013 / Kk ♂”): în ring pui doar inelul cu sexul („HU24-04-41013 ♂”), iar culoarea („Kk”) în color; numărul asociației (cele două cifre sau litera dintre an și număr) face parte din inel. Dacă un card de inel (licența spaniolă, „IGAZOLÓKÁRTYA” maghiar) e lipit peste căsuța porumbelului principal, inelul îl iei de pe card.
+Căsuțele goale sau tăiate nu apar în listă. Diacriticele lipsă le lași cum sunt. Fișa poate fi scrisă și în maghiară („SZÁRMAZÁSI LAP”, apa / anya, culori ca „kék kovácsolt”, sexul H / T după inel): transcrii la fel, exact cum e scris. Pe fișele maghiare culoarea și sexul vin des după inel („HU24-04-41013 / Kk ♂”): în ring pui doar inelul cu sexul („HU24-04-41013 ♂”), iar culoarea („Kk”) în color; numărul asociației (cele două cifre sau litera dintre an și număr) face parte din inel. Fișa poate fi scrisă și în japoneză („血統書”, 父 = tatăl, 母 = mama, 作出者 = crescătorul, ♂ / ♀ sau オス / メス pentru sex, culoarea în japoneză sau cu litere): transcrii exact cum e scris, fără să traduci. Inelul japonez are anul, două litere și numărul, cu sau fără prefixul JPN („JPN 25-AB-01234”, „25-AB-01234”): îl copiezi ca atare, cu tot cu prefix dacă e scris. Data poate fi în era japoneză („令和7年4月1日”): o transcrii la fel. Fișa poate fi scrisă și în engleză („Pedigree”, Sire = tatăl, Dam = mama, Breeder = crescătorul, Cock / Hen pentru sex): transcrii exact cum e scris; inelul britanic („GB24N12345”, „GB 24 N 12345”) îl copiezi ca atare. Fișa poate fi scrisă și în poloneză („RODOWÓD”, Ojciec = tatăl, Matka = mama, Hodowca = crescătorul, Samiec / Samica sau ♂ / ♀ pentru sex, culori prescurtate ca „nieb.”, „nakr.”, „czerw.”): transcrii exact cum e scris, fără să traduci; inelul polonez („PL-0105-06-9752”, „PL 0105 06 9752”, cel vechi „PL-01-96-123456”) îl copiezi ca atare, cu toate grupele de cifre. Sexul scris după inel („PL-0105-06-9752 samiec”, „… samica”) îl pui în ring, după inel, nu în text; etichetele căsuțelor (Ojciec, Matka) nu le transcrii. Fișa poate fi scrisă și în portugheză („PEDIGREE”, Pai = tatăl, Mãe = mama, Avô / Avó = bunicul / bunica, Criador = crescătorul, Macho / Fêmea sau M / F pentru sex, culori ca „Azul”, „Pedrado”, „Vermelho pedrado”, „g.b.” = pene albe; „M/F” sau „MF” scris lângă rezultate e categoria Meio-Fundo, nu sexul): transcrii exact cum e scris, fără să traduci; inelul portughez („5332572/25 POR”, „9192168./19 POR”, „PT-25-5332572”, uneori fără țară: „6024376/16”) îl copiezi ca atare, cu țara de 3 litere (POR, HOL, BEL, ESP, ALE) cum apare. Sexul scris după inel („2417903/21 POR Macho”, „… Fêmea”) îl pui în ring, după inel. Dacă un card de inel (licența spaniolă, „IGAZOLÓKÁRTYA” maghiar) e lipit peste căsuța porumbelului principal, inelul îl iei de pe card.
 
 rootSex: sexul porumbelului principal dacă e scris, altfel null.
 notes: o frază scurtă, {LIMBA_NOTEI}, despre ce nu s-a putut citi (părți tăiate, scris neclar); șir gol dacă totul e clar. Dacă fișierul nu e un pedigree de porumbel, lași slots gol și spui asta în notes.`;
 
 // Nota („ce nu s-a putut citi”) vine în limba omului.
-const NOTE_LANG = { ro: 'în română', hu: 'în maghiară' };
-const instructionsFor = (lang) => INSTRUCTIONS.replace('{LIMBA_NOTEI}', NOTE_LANG[lang] ?? NOTE_LANG.ro);
+const NOTE_LANG = { ro: 'în română', hu: 'în maghiară', en: 'în engleză', pl: 'în poloneză', pt: 'în portugheză (din Portugalia)', ja: 'în japoneză' };
+export const instructionsFor = (lang) => INSTRUCTIONS.replace('{LIMBA_NOTEI}', NOTE_LANG[lang] ?? NOTE_LANG.ro);
 
 /** Modelul de citire; testele pun aici unul fals (fără rețea, fără cost). */
 let model = null;
@@ -148,11 +148,30 @@ async function claudeModel({ mime, data, model: modelName }) {
 }
 
 /** Lista plată de căsuțe → arbore { ring, name, color, text, breeder, sex?, father, mother }. */
-/** Câte inele scrise pe fișă nu se pot citi (omul trebuie să le verifice). */
-function unclearRings(node) {
+/**
+ * Câte inele scrise pe fișă nu se pot citi (omul trebuie să le verifice). La un cont japonez, inelul fără „JPN”
+ * (25-AB-01234) se citește, ca la import (pedigree-import.js); la unul polonez, cel fără „PL” (0229-20-9310).
+ */
+function unclearRings(node, lang = currentLang()) {
   if (!node) return 0;
-  const here = node.ring && !parseRing(node.ring).ok ? 1 : 0;
-  return here + unclearRings(node.father) + unclearRings(node.mother);
+  const here = node.ring && !parseRing(localRingText(node.ring, lang)).ok ? 1 : 0;
+  return here + unclearRings(node.father, lang) + unclearRings(node.mother, lang);
+}
+
+// Numele scris pe fișă între ghilimele („Fulgerul”, «Relâmpago», „Błysk”) sau între parantezele japoneze (「疾風」,
+// 『星』) se păstrează fără ele: fișa tipărită și ecranele le pun pe ale lor, altfel ar ieși dublate (「「疾風」」).
+const QUOTED = /^\s*[„“”"«»‚‘’'「『]\s*(.+?)\s*[“”"«»‘’'」』]\s*$/su;
+const unquoted = (v) => (typeof v === 'string' ? v.replace(QUOTED, '$1') : v);
+
+// Sexul scris în cuvinte după inel (poloneză „samiec / samica”, portugheză „Macho / Fêmea”) ajunge uneori în text, la
+// început, eventual după eticheta căsuței („Ojciec samiec 1. miejsce…”, „Matka samica matka 3 lotników”). Îl mutăm
+// înapoi după inel, unde inelul îl citește ca sex, și scoatem eticheta; restul textului rămâne. Eticheta singură
+// („Matka 3 lotników”, „Mãe de 3 premiados”) e text adevărat și nu se atinge.
+const SEX_WORD = /^(?:(?:ojciec|matka|pai|m[ãa]e)\s*[:\-–]?\s+)?(samiec|samica|macho|f[êe]mea)(?=$|[\s,;.:])[\s,;.:]*/iu;
+function sexFromText(node) {
+  const m = node.text?.match(SEX_WORD);
+  if (!m || !node.ring || parseRing(node.ring).sex) return node;
+  return { ...node, ring: `${node.ring} ${m[1]}`, text: node.text.slice(m[0].length).trim() || null };
 }
 
 function toTree(slots, rootSex) {
@@ -161,8 +180,8 @@ function toTree(slots, rootSex) {
     const i = Number(s?.slot);
     if (!Number.isInteger(i) || i < 1 || i > SLOTS || bySlot.has(i)) continue;
     const clean = (v, max) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, max) : null);
-    const node = { ring: clean(s.ring, 80), name: clean(s.name, 80), color: clean(s.color, 120), text: clean(s.text, 2000), breeder: clean(s.breeder, 200) };
-    if (Object.values(node).some(Boolean)) bySlot.set(i, node);
+    const node = { ring: clean(s.ring, 80), name: clean(unquoted(s.name), 80), color: clean(s.color, 120), text: clean(s.text, 2000), breeder: clean(s.breeder, 200) };
+    if (Object.values(node).some(Boolean)) bySlot.set(i, sexFromText(node));
   }
   const build = (i) => {
     if (i > SLOTS) return null;

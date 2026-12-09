@@ -1,7 +1,9 @@
 import { Component, DestroyRef, computed, inject, input, output, signal } from '@angular/core';
 import { TreeNode } from '../../core/models';
-import { t, TPipe } from '../../core/i18n';
+import { t, TPipe, glue } from '../../core/i18n';
 import { ArboreData, REPEAT_COLORS } from './arbore-data';
+import { tmChars, tmRaza } from './tm-incape';
+import { tmKeys } from '../../shared/stramosi-comuni';
 
 /*
  * Vederea „Evantai” (macheta 2): pedigree circular. Porumbelul în centru, tatăl în stânga, mama în dreapta; spre
@@ -15,8 +17,8 @@ const R0 = 78; // cercul porumbelului
 const RING = 92; // grosimea unui inel
 const MALE = '#2b5a86';
 const FEMALE = '#8c357f';
-const BAND_FILL = ['#ebe6df', '#e7efd2', '#c8d99c', '#90b256', '#567a28', '#33501a'];
-const BAND_INK = ['#5e5043', '#34461a', '#24350c', '#1e2f08', '#ffffff', '#ffffff'];
+const BAND_FILL = ['#e9ebe6', '#e7efd2', '#c8d99c', '#90b256', '#567a28', '#33501a'];
+const BAND_INK = ['#55606f', '#34461a', '#24350c', '#1e2f08', '#ffffff', '#ffffff'];
 
 interface Slice {
   key: string;
@@ -28,6 +30,9 @@ interface Slice {
   ink: string;
   sexColor: string;
   repeat: number | null;
+  both: boolean;
+  /** Locul semnului „T+M” (null = felia e prea mică, rămâne doar conturul). */
+  tm: { x: number; y: number; rot: number; font: number } | null;
   label: string;
   sub: string;
   tx: number;
@@ -54,10 +59,15 @@ function sector(r1: number, r2: number, a1: number, a2: number): string {
     <svg [attr.viewBox]="viewBox()" class="fan" role="img" [attr.aria-label]="'arbore.aria_evantai' | t">
       @for (s of slices(); track s.key) {
         <g class="slice" [class.sel]="s.id != null && s.id === selectedId()" (click)="s.id != null && select.emit(s.id)" (dblclick)="s.id != null && open.emit(s.id)">
-          <path [attr.d]="s.d" [attr.fill]="s.fill" stroke="#fffdf9" stroke-width="2" />
+          <path [attr.d]="s.d" [attr.fill]="s.fill" stroke="#ffffff" stroke-width="2" />
           <path [attr.d]="s.stripe" [attr.fill]="s.sexColor" />
-          @if (s.repeat) { <path [attr.d]="s.d" fill="none" [attr.stroke]="repeatColor(s.repeat)" stroke-width="4" /> }
-          @if (s.id != null && s.id === selectedId()) { <path [attr.d]="s.d" fill="none" stroke="#a33d1c" stroke-width="5" /> }
+          @if (s.repeat) { <path [attr.d]="s.d" fill="none" [attr.stroke]="repeatColor(s.repeat)" [attr.stroke-width]="s.both ? 4 : 2" /> }
+          @if (s.both) { <title>{{ 'arbore.tm_lung' | t }}</title> }
+          @if (s.tm; as m) {
+            <text [attr.x]="m.x" [attr.y]="m.y" [attr.transform]="'rotate(' + m.rot + ' ' + m.x + ' ' + m.y + ')'" [attr.fill]="s.ink"
+                  text-anchor="middle" dominant-baseline="middle" [attr.font-size]="m.font" font-weight="800">{{ 'arbore.tm' | t }}</text>
+          }
+          @if (s.id != null && s.id === selectedId()) { <path [attr.d]="s.d" fill="none" stroke="#d92132" stroke-width="5" /> }
           @if (s.label) {
             <text [attr.x]="s.tx" [attr.y]="s.ty" [attr.transform]="'rotate(' + s.rot + ' ' + s.tx + ' ' + s.ty + ')'" [attr.fill]="s.ink"
                   text-anchor="middle" dominant-baseline="middle" [attr.font-size]="fontFor(s.gen)" font-weight="700">
@@ -68,7 +78,7 @@ function sector(r1: number, r2: number, a1: number, a2: number): string {
         </g>
       }
       <g class="slice" (click)="select.emit(data().rootId)" (dblclick)="open.emit(data().rootId)">
-        <path [attr.d]="rootHalf" [attr.fill]="rootFill()" stroke="#a33d1c" stroke-width="4" stroke-linejoin="round" />
+        <path [attr.d]="rootHalf" [attr.fill]="rootFill()" stroke="#d92132" stroke-width="4" stroke-linejoin="round" />
         <text [attr.x]="cx" [attr.y]="cy - 42" text-anchor="middle" [attr.fill]="rootInk()" font-size="24" font-weight="800">{{ rootValue() }}</text>
         <text [attr.x]="cx" [attr.y]="cy - 22" text-anchor="middle" [attr.fill]="rootInk()" font-size="14" font-weight="800">{{ rootName() }}</text>
         <text [attr.x]="cx" [attr.y]="cy - 7" text-anchor="middle" [attr.fill]="rootInk()" font-size="11">{{ rootRing() }}</text>
@@ -126,6 +136,18 @@ export class VedereEvantai {
   protected readonly slices = computed<Slice[]>(() => {
     const { pigeons, values } = this.data();
     const out: Slice[] = [];
+    // „T+M” pe generațiile desenate (pe telefon 3, deși arborele adus are 4): aceeași regulă ca pe server, pe pozițiile
+    // heap (tatăl 2, mama 3, părinții lui i = 2i și 2i+1) → id; altfel un strămoș ar primi semnul de la o felie nedesenată.
+    const positions = new Map<number, string>();
+    const place = (node: TreeNode | null, heap: number, gen: number) => {
+      if (!node || gen > this.maxGen()) return;
+      if (gen > 0) positions.set(heap, String(node.id));
+      place(node.father, 2 * heap, gen + 1);
+      place(node.mother, 2 * heap + 1, gen + 1);
+    };
+    place(this.data().tree, 1, 0);
+    const tm = tmKeys(positions);
+    const tmText = t('arbore.tm');
     const walk = (node: TreeNode | null, gen: number, i: number, key: string) => {
       if (gen > this.maxGen()) return;
       if (gen > 0) {
@@ -145,19 +167,30 @@ export class VedereEvantai {
         // cele exterioare (feliile sunt înguste); niciodată cu capul în jos, niciodată peste felia vecină.
         const rot = gen <= 2 ? 90 - mid : mid > 90 ? 180 - mid : -mid;
         const ring = p?.ring?.display ?? (node ? t('text.fara_inel') : '');
+        // Inelele exterioare: fără țară și an (RO-25-, JPN 25-, NIPPON 2009-); HU-2023-… rămâne întreg, ca înainte.
+        const label = gen <= 2 ? ring : ring.replace(/^(?:[A-Z]{2}-\d{2}|JPN \d{2}|NIPPON \d{4})-/, '').replace(/^(\d+)\s*\/.*$/, '$1');
+        const both = !!node && tm.has(String(node.id));
+        const tmFont = this.narrow() ? 14 : 12;
+        // Jumătatea din lungimea scrisului numărului, pe rază: pe rază la inelele exterioare (≈0,62 din corp per caracter), pe arc la cele interioare (+20 pentru rândul de dedesubt, nume / an).
+        const fontEticheta = this.fontFor(gen);
+        const jumEticheta = gen <= 2 ? fontEticheta / 2 + 20 : (label.length * 0.62 * fontEticheta) / 2;
+        const tmR = tmRaza(r1, r2, rm, jumEticheta, span, tmFont, tmChars(tmText));
+        const [mx, my] = tmR == null ? [0, 0] : pt(tmR, mid);
         out.push({
           key: key || 'r',
           id: node?.id ?? null,
           gen,
           d: sector(r1, r2, a1, a2),
           stripe: sector(r1, r1 + 7, a1, a2),
-          fill: !node ? '#f5f0e8' : own ? BAND_FILL[band] : '#e2d8c8',
-          ink: own && band >= 4 ? '#ffffff' : '#2b2117',
+          fill: !node ? '#f7f8f3' : own ? BAND_FILL[band] : '#dcdfd8',
+          ink: own && band >= 4 ? '#ffffff' : '#263343',
           sexColor: p?.sex === 'M' ? MALE : p?.sex === 'F' ? FEMALE : 'transparent',
           repeat: node?.repeat ?? null,
+          both,
+          tm: both && tmR != null ? { x: mx, y: my, rot: 90 - mid, font: tmFont } : null,
           // Inelele exterioare scurtate la număr (încap în felie), și cele scrise ca „6008107/08 BELG M”.
-          label: gen <= 2 ? ring : ring.replace(/^[A-Z]{2}-\d{2}-/, '').replace(/^(\d+)\s*\/.*$/, '$1'),
-          sub: p?.name ? `„${p.name}”` : p?.year ? String(p.year) : '',
+          label,
+          sub: p?.name ? glue('„') + p.name + glue('”') : p?.year ? String(p.year) : '',
           tx,
           ty,
           rot,

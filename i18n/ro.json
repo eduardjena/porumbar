@@ -42,9 +42,9 @@
     "sens": "Începe cu un spațiu. {contact} = telefonul sau emailul vânzătorului."
   },
   "eroare.activare_vanzator": " Pentru activare, ia legătura cu cel de la care ai primit programul.",
-  "mail.memento.subiect": "Abonamentul Porumbar expiră în curând",
+  "mail.memento.subiect": "Abonamentul Pigeonrama expiră în curând",
   "mail.memento.text": {
-    "text": "Bună, {nume}!\n\nAbonamentul tău Porumbar expiră pe {data}.\nCa să poți adăuga și schimba porumbei și după această dată, achită abonamentul pentru încă un an. {plata}\n\nDatele tale nu se pierd: și fără abonament îți poți vedea și tipări porumbeii.\n",
+    "text": "Bună, {nume}!\n\nAbonamentul tău Pigeonrama expiră pe {data}.\nCa să poți adăuga și schimba porumbei și după această dată, achită abonamentul pentru încă un an. {plata}\n\nDatele tale nu se pierd: și fără abonament îți poți vedea și tipări porumbeii.\n",
     "sens": "Mailul de aducere aminte cu o lună înainte de sfârșitul abonamentului."
   },
   "mail.memento.plata_contact": "Pentru plată și activare: {contact}.",
@@ -55,7 +55,7 @@
   "eroare.doar_json": "Cererea trebuie trimisă ca JSON.",
   "eroare.cerere_refuzata": "Cerere refuzată.",
   "eroare.email_gresit": "Adresa de email nu pare corectă.",
-  "eroare.email_exista": "Există deja un cont cu acest email.",
+  "eroare.email_exista": "Această adresă de email este deja folosită.",
   "eroare.limba_indisponibila": "Limba aleasă nu este disponibilă.",
   "eroare.login_gresit": "Email sau parolă greșită. Dacă ți-a făcut contul vânzătorul, deschide întâi linkul primit de la el.",
   "eroare.date_doar_vanzator": "Numele, numele de pe fișă, telefonul și adresa le schimbă doar cel de la care ai primit programul (vânzătorul).",
@@ -69,18 +69,18 @@
   "camp.adresa": "adresă",
   "camp.email": "email",
   "camp.vedere_arbore": "vederea Arborelui",
-  "mail.parola.subiect": "Parolă nouă pentru Porumbar",
+  "mail.parola.subiect": "Parolă nouă pentru Pigeonrama",
   "mail.parola_uitata.text": {
-    "text": "Bună, {nume}!\n\nCineva (sperăm că tu) a cerut o parolă nouă pentru contul tău Porumbar.\nDeschide linkul de mai jos în cel mult o oră și alege parola nouă:\n\n{link}\n\nDacă nu ai cerut tu, nu face nimic: parola ta rămâne aceeași.\n",
+    "text": "Bună, {nume}!\n\nCineva (sperăm că tu) a cerut o parolă nouă pentru contul tău Pigeonrama.\nDeschide linkul de mai jos în cel mult o oră și alege parola nouă:\n\n{link}\n\nDacă nu ai cerut tu, nu face nimic: parola ta rămâne aceeași.\n",
     "sens": "Mailul de la „Am uitat parola”."
   },
-  "mail.cont_nou.subiect": "Contul tău Porumbar",
+  "mail.cont_nou.subiect": "Contul tău Pigeonrama",
   "mail.cont_nou.text": {
-    "text": "Bună, {nume}!\n\nȚi-am făcut un cont în Porumbar, programul pentru evidența porumbeilor și a pedigree-urilor.\nDeschide linkul de mai jos în cel mult 7 zile și alege-ți parola; apoi intri direct în porumbarul tău:\n\n{link}\n\nParola o alegi doar tu; nimeni altcineva nu o vede.\n",
+    "text": "Bună, {nume}!\n\nȚi-am făcut un cont în Pigeonrama, programul pentru evidența porumbeilor și a pedigree-urilor.\nDeschide linkul de mai jos în cel mult 7 zile și alege-ți parola; apoi intri direct în porumbarul tău:\n\n{link}\n\nParola o alegi doar tu; nimeni altcineva nu o vede.\n",
     "sens": "Mailul pentru contul făcut de vânzător din consolă."
   },
-  "mail.parola_link.text_7zile": "Bună, {nume}!\n\nCa să intri în contul tău Porumbar, deschide linkul de mai jos în cel mult 7 zile și alege-ți o parolă nouă:\n\n{link}\n\nParola o alegi doar tu; nimeni altcineva nu o vede.\n",
-  "mail.parola_link.text_24ore": "Bună, {nume}!\n\nCa să intri în contul tău Porumbar, deschide linkul de mai jos în cel mult 24 de ore și alege-ți o parolă nouă:\n\n{link}\n\nParola o alegi doar tu; nimeni altcineva nu o vede.\n",
+  "mail.parola_link.text_7zile": "Bună, {nume}!\n\nCa să intri în contul tău Pigeonrama, deschide linkul de mai jos în cel mult 7 zile și alege-ți o parolă nouă:\n\n{link}\n\nParola o alegi doar tu; nimeni altcineva nu o vede.\n",
+  "mail.parola_link.text_24ore": "Bună, {nume}!\n\nCa să intri în contul tău Pigeonrama, deschide linkul de mai jos în cel mult 24 de ore și alege-ți o parolă nouă:\n\n{link}\n\nParola o alegi doar tu; nimeni altcineva nu o vede.\n",
   "eroare.numar_intre": "„{camp}” trebuie să fie un număr între {min} și {max}.",
   "eroare.pereche_doi_diferiti": "Alege doi porumbei diferiți.",
   "eroare.pereche_mascul": "Primul porumbel al perechii trebuie să fie mascul (sexul M pe fișa lui).",
@@ -89,6 +89,7 @@
   "eroare.pereche_negasita": "Perechea nu a fost găsită.",
   "eroare.pereche_exista": "Perechea aceasta există deja în sezonul {sezon}.",
   "eroare.ou_inainte": "Al doilea ou nu poate fi înaintea primului.",
+  "eroare.mirare_inainte": "Mirarea nu poate fi înaintea primului ou.",
   "eroare.pui_inainte_de_ou": "Puii nu pot ieși înainte de ou (sau în aceeași zi).",
   "eroare.oua_prea_multe": "Puii ieșiți, ouăle limpezi și cele sparte nu pot fi mai multe decât ouăle ({oua}).",
   "eroare.ponta_negasita": "Ponta nu a fost găsită.",
@@ -179,6 +180,7 @@
     "sens": "Nota scrisă pe porumbelul primit printr-o vânzare."
   },
   "eroare.pedigree_forma": "Pedigree-ul nu are forma așteptată.",
+  "eroare.ciorna_negasita": "Ciorna nu mai există (poate a fost salvată sau ștearsă).",
   "eroare.pedigree_generatii": "Pedigree-ul poate avea cel mult {numar} generații.",
   "eroare.tip_porumbel": "Tipul porumbelului nu e valid.",
   "eroare.scrie_inelul": "Scrie cel puțin inelul porumbelului.",
@@ -203,17 +205,17 @@
   "eroare.sex_e_tata": "Porumbelul e deja tatăl unor pui din program, așa că nu i se poate schimba sexul. Schimbă întâi părinții acelor pui.",
   "eroare.sex_e_mama": "Porumbelul e deja mama unor pui din program, așa că nu i se poate schimba sexul. Schimbă întâi părinții acelor pui.",
   "eroare.are_pui": "Porumbelul are pui în program. Schimbă-i starea în loc să-l ștergi.",
-  "eroare.pedigree_blocat": "Pedigree-ul acesta e importat (din poză, cu QR sau cumpărat) și nu se mai schimbă, ca să rămână ca pe fișa originală. Dacă e o greșeală, sună vânzătorul.",
-  "eroare.inel_blocat": "Inelul unui porumbel dintr-un pedigree importat nu se mai schimbă, ca să rămână ca pe fișa originală. Dacă e o greșeală, sună vânzătorul.",
+  "eroare.pedigree_blocat": "Pedigree-ul acesta e importat (din poză, cu QR sau cumpărat) și nu se mai schimbă, ca să rămână ca pe fișa originală. Dacă e o greșeală, sună-ne și îl deblocăm.",
+  "eroare.inel_blocat": "Inelul unui porumbel dintr-un pedigree importat nu se mai schimbă, ca să rămână ca pe fișa originală. Dacă e o greșeală, sună-ne și îl deblocăm.",
   "import.conflict_blocat": "{inel} e dintr-un pedigree importat, care nu se mai schimbă: nu i-am adăugat părintele {hartie}.",
   "blocat.banner_poza": {
-    "text": "Pedigree citit din poză: strămoșii nu se mai schimbă, ca să rămână ca pe fișa originală. Dacă e o greșeală, sună vânzătorul.",
+    "text": "Pedigree citit din poză: strămoșii nu se mai schimbă, ca să rămână ca pe fișa originală. Dacă e o greșeală, sună-ne și îl deblocăm.",
     "sens": "Sus în fila Pedigree și la Părinții, pentru un porumbel al cărui pedigree a fost citit dintr-o poză sau dintr-un PDF."
   },
-  "blocat.banner_link": "Pedigree preluat cu QR sau link: strămoșii nu se mai schimbă, ca să rămână ca pe fișa originală. Dacă e o greșeală, sună vânzătorul.",
-  "blocat.banner_vanzare": "Pedigree cumpărat: strămoșii nu se mai schimbă, ca să rămână ca pe fișa originală. Dacă e o greșeală, sună vânzătorul.",
+  "blocat.banner_link": "Pedigree preluat cu QR sau link: strămoșii nu se mai schimbă, ca să rămână ca pe fișa originală. Dacă e o greșeală, sună-ne și îl deblocăm.",
+  "blocat.banner_vanzare": "Pedigree cumpărat: strămoșii nu se mai schimbă, ca să rămână ca pe fișa originală. Dacă e o greșeală, sună-ne și îl deblocăm.",
   "blocat.deblocat_pana": {
-    "text": "Vânzătorul a deblocat pedigree-urile importate până pe {data}: acum poți corecta. Apoi se blochează la loc.",
+    "text": "Pedigree-urile importate sunt deblocate până pe {data}: acum poți corecta. Apoi se blochează la loc.",
     "sens": "Cât timp vânzătorul a dat voie la corecturi (7 zile)."
   },
   "blocat.casuta_goala": {
@@ -243,13 +245,14 @@
   "eroare.intrare_negasita": "Intrarea nu a fost găsită.",
   "eroare.link_doar_proprii": "Doar porumbeii din porumbarul tău pot avea link public.",
   "eroare.link_invalid": "Linkul nu mai este valabil. Cere-i crescătorului unul nou.",
+  "eroare.prea_multe_fise": "Cel mult {max} de fișe deodată.",
   "eroare.deja_al_tau": "Porumbelul este deja în porumbarul tău.",
   "eroare.vanzare_negasita": "Vânzarea nu a fost găsită.",
   "eroare.vanzare_primita": "Vânzarea a fost deja primită.",
   "eroare.vanzare_anulata": "Vânzarea a fost anulată.",
   "eroare.vinde_doar_proprii": "Poți vinde doar porumbei din porumbarul tău.",
   "eroare.email_cumparator": "Scrie emailul cumpărătorului.",
-  "eroare.cumparator_fara_cont": "Nu există un cont cu acest email. Cumpărătorul trebuie să-și facă întâi cont în Porumbar, iar contul să fie activ.",
+  "eroare.cumparator_fara_cont": "Nu există un cont cu acest email. Cumpărătorul trebuie să-și facă întâi cont în Pigeonrama, iar contul să fie activ.",
   "eroare.emailul_tau": "Acesta e emailul contului tău.",
   "eroare.deja_vandut": "Porumbelul a fost deja vândut.",
   "eroare.vanzare_in_asteptare": "Porumbelul are deja o vânzare în așteptare. Anuleaz-o întâi.",
@@ -260,6 +263,8 @@
   "camp.cuibul": "Cuibul",
   "camp.data_primului_ou": "Data primului ou",
   "camp.data_ou_doi": "Data celui de-al doilea ou",
+  "camp.data_mirarii": "Data mirării",
+  "camp.nu_mai_urmaresc": "Data „Nu mai urmări”",
   "camp.desenul_ascuns": "desenul ascuns",
   "camp.uniform_ascuns": "spread ascuns",
   "camp.linie": "linie",
@@ -342,15 +347,37 @@
   "catalog.jurnal.vaccin": "Vaccin",
   "catalog.jurnal.antrenament": "Antrenament",
   "catalog.jurnal.altele": "Altele",
+  "catalog.tratament_mod.apa": "În apă",
+  "catalog.tratament_mod.hrana": "În hrană",
+  "catalog.tratament_mod.pastila": "Pastilă",
+  "catalog.tratament_mod.injectie": "Injecție",
+  "catalog.tratament_mod.picaturi": "Picături",
+  "catalog.tratament_cui.toti": "Tot porumbarul",
+  "catalog.tratament_cui.concurenti": "Concurenții",
+  "catalog.tratament_cui.reproducatori": "Reproducătorii",
+  "catalog.tratament_cui.tineret": "Tineretul",
+  "catalog.tratament_cui.alesi": "Porumbeii aleși",
+  "catalog.tratament_sugestie.tricomonaza": "Tricomonază (gălbenele)",
+  "catalog.tratament_sugestie.coccidioza": "Coccidioză",
+  "catalog.tratament_sugestie.ornitoza": "Ornitoză (boli respiratorii)",
+  "catalog.tratament_sugestie.viermi": "Viermi (deparazitare internă)",
+  "catalog.tratament_sugestie.salmoneloza": "Salmoneloză (paratifoză)",
+  "catalog.tratament_sugestie.paramixo": "Paramixovirus (vaccin)",
+  "catalog.tratament_sugestie.variola": "Variolă (vaccin)",
+  "catalog.tratament_sugestie.adenovirus": "Adenovirus",
+  "catalog.tratament_sugestie.paraziti_externi": "Paraziți externi (păduchi, acarieni)",
   "catalog.concurs.viteza": {
     "text": "Viteză",
     "sens": "Categoria de concurs. Limitele în km rămân cele românești."
   },
-  "catalog.concurs.semifond": "Semifond",
+  "catalog.concurs.semifond": {
+    "text": "Demifond (semifond)",
+    "sens": "Columba scrie „Demifond”; la FCI se numește semifond (300–600 km)."
+  },
   "catalog.concurs.fond": "Fond",
   "catalog.concurs.mare-fond": {
-    "text": "Mare fond",
-    "sens": "În maghiară: presupunere, de verificat."
+    "text": "Extrem (mare fond)",
+    "sens": "Columba: Extrem, peste 900 km. În maghiară: presupunere, de verificat."
   },
   "catalog.concurs.maraton": "Maraton",
   "catalog.concurs.pui": "Pui",
@@ -369,6 +396,9 @@
   "eroare.citire_esuata": "Citirea nu a mers acum. Încearcă din nou sau completează de mână.",
   "eroare.citire_niciun_porumbel": "Nu am găsit niciun porumbel în fișier. Încearcă o poză mai clară.",
   "eroare.fara_server": "Nu s-a putut ajunge la server. Verifică internetul și încearcă din nou.",
+  "eroare.fara_semnal": "Nu ai semnal. Fără semnal vezi doar ce ai deschis înainte pe acest telefon și nu poți salva nimic. Încearcă din nou când ai semnal.",
+  "fara_semnal.banda": "Fără semnal: vezi datele de la ultima conectare ({cand}). Acum poți doar citi.",
+  "fara_semnal.banda_fara_data": "Fără semnal: vezi doar ce ai deschis înainte pe acest telefon. Acum poți doar citi.",
   "eroare.cod": "A apărut o eroare ({cod}).",
   "eroare.oarecare": "A apărut o eroare.",
   "sex.mascul": "Mascul",
@@ -402,6 +432,10 @@
   },
   "fisa.tel": "Tel.:",
   "fisa.repetati": "Strămoșii colorați la fel apar de mai multe ori.",
+  "fisa.tm": {
+    "text": "T+M = la tată și la mamă",
+    "sens": "Explicația semnului „T+M” de pe foaia de pedigree (jos pe foaia tipărită și sub pedigree-ul public), doar când foaia are un astfel de strămoș: apare și la tată, și la mamă. „T+M” trebuie să fie scris ca în „arbore.tm”."
+  },
   "fisa.tiparit_pe": {
     "text": "Tipărit pe",
     "sens": "Urmat de data tipăririi."
@@ -417,39 +451,40 @@
   "public.intra_preia": "Intră ca să-l preiei",
   "public.fa_cont": "Fă-ți cont",
   "actiune.tipareste": "Tipărește",
-  "public.reclama": "Ții evidența porumbeilor pe hârtie? În Porumbar pedigree-urile se trec dintr-o poză și se dau mai departe cu un cod QR. Ca să preiei porumbei, contul trebuie să fie activ.",
-  "public.generat": "Generat de Porumbar pe {data}. Strămoșii colorați la fel apar de mai multe ori în pedigree.",
+  "public.reclama": "Ții evidența porumbeilor pe hârtie? În Pigeonrama pedigree-urile se trec dintr-o poză și se dau mai departe cu un cod QR. Ca să preiei porumbei, contul trebuie să fie activ.",
+  "public.generat": "Generat de Pigeonrama pe {data}. Strămoșii colorați la fel apar de mai multe ori în pedigree.",
   "public.preia_titlu": "Preiei pedigree-ul lui {inel}?",
   "public.preia_rand1": "Se copiază în porumbarul tău ca porumbel care nu e în porumbarul tău (de ex. împrumutat pentru pui), cu strămoșii lui.",
   "public.preia_rand2": "Strămoșii pe care îi ai deja nu se dublează. Dacă l-ai cumpărat, îl poți trece apoi ca al tău din fișa lui.",
   "public.preia_da": "Da, preia",
   "public.indisponibil": "Pedigree indisponibil",
-  "public.mergi": "Mergi la Porumbar",
+  "public.mergi": "Mergi la Pigeonrama",
   "public.se_incarca": "Se încarcă pedigree-ul…",
   "pdf.gata": "Fișa e gata",
   "pdf.gata_rand": "{fisier} se poate trimite acum pe WhatsApp, mail sau unde vrei.",
   "pdf.trimite": "Trimite fișa",
+  "pdf.prea_lent": "Pregătirea a durat prea mult (peste 30 de secunde). Verifică internetul și încearcă din nou.",
   "titlu.panou": {
-    "text": "Panou · Porumbar",
+    "text": "Panou · Pigeonrama",
     "sens": "Titlul paginii în bara browserului."
   },
-  "titlu.arbore": "Arbore · Porumbar",
-  "titlu.intra": "Intră în cont · Porumbar",
-  "titlu.cont_nou": "Cont nou · Porumbar",
-  "titlu.parola_uitata": "Parolă uitată · Porumbar",
-  "titlu.parola_noua": "Parolă nouă · Porumbar",
+  "titlu.arbore": "Arbore · Pigeonrama",
+  "titlu.intra": "Intră în cont · Pigeonrama",
+  "titlu.cont_nou": "Cont nou · Pigeonrama",
+  "titlu.parola_uitata": "Parolă uitată · Pigeonrama",
+  "titlu.parola_noua": "Parolă nouă · Pigeonrama",
   "titlu.porumbar": "Porumbarul meu",
-  "titlu.perechi": "Perechi · Porumbar",
-  "titlu.pereche": "Pereche · Porumbar",
-  "titlu.scaneaza": "Scanează codul QR · Porumbar",
-  "titlu.pedigree_hartie": "Importă pedigree · Porumbar",
+  "titlu.perechi": "Perechi · Pigeonrama",
+  "titlu.pereche": "Pereche · Pigeonrama",
+  "titlu.scaneaza": "Scanează codul QR · Pigeonrama",
+  "titlu.pedigree_hartie": "Importă pedigree · Pigeonrama",
   "titlu.porumbel_nou": "Porumbel nou",
   "titlu.editeaza": "Editează porumbelul",
-  "titlu.tiparire": "Tipărește pedigree-ul · Porumbar",
+  "titlu.tiparire": "Tipărește pedigree-ul · Pigeonrama",
   "titlu.porumbel": "Porumbel",
-  "titlu.vanzator": "Consola vânzătorului · Porumbar",
-  "titlu.vanzari": "Vânzări · Porumbar",
-  "titlu.public": "Pedigree · Porumbar",
+  "titlu.vanzator": "Consola vânzătorului · Pigeonrama",
+  "titlu.vanzari": "Vânzări · Pigeonrama",
+  "titlu.public": "Pedigree · Pigeonrama",
   "titlu.cont": "Contul meu",
   "meniu.panou": {
     "text": "Panou",
@@ -473,12 +508,8 @@
     "text": "Vânzător",
     "sens": "Meniul vânzătorului (adminul care dă programul crescătorilor)."
   },
-  "meniu.iesi": {
-    "text": "Ieși",
-    "sens": "Ieșirea din cont, în meniu."
-  },
   "meniu.brand": {
-    "text": "Porumbar, panoul",
+    "text": "Pigeonrama, panoul",
     "sens": "Eticheta pentru cititorul de ecran a siglei din colț."
   },
   "meniu.meniu": "Meniu",
@@ -544,24 +575,11 @@
   "parola_noua.salveaza": "Salvează parola",
   "cont.titlu": "Contul meu",
   "cont.abonament": "Abonament",
-  "cont.activ": {
-    "text": "Activ",
-    "sens": "Starea abonamentului; urmează „: de pe <data> până pe <data>”."
-  },
-  "cont.expirat": "Expirat",
-  "cont.de_pe": {
-    "text": ": de pe ",
-    "sens": "Între stare și data de început (cu spațiile din jur)."
-  },
-  "cont.pana_pe": {
-    "text": " până pe ",
-    "sens": "Între data de început și cea de sfârșit (cu spațiile din jur)."
-  },
   "cont.zile_ramase": {
-    "one": "(mai sunt {count} zile)",
-    "few": "(mai sunt {count} zile)",
-    "other": "(mai sunt {count} zile)",
-    "sens": "Câte zile mai are abonamentul."
+    "one": "(a mai rămas {count} zi)",
+    "few": "(au mai rămas {count} zile)",
+    "other": "(au mai rămas {count} de zile)",
+    "sens": "Câte zile mai are abonamentul sau proba."
   },
   "cont.neactivat": "Contul nu este activ încă. Până la activare poți doar să vezi porumbeii.",
   "cont.plata_contact": "Plată, activare și credit: {contact}",
@@ -629,11 +647,6 @@
   },
   "parola_camp.arata": "Arată parola",
   "parola_camp.ascunde": "Ascunde parola",
-  "vedere.cum_arati": {
-    "text": "Cum arăți porumbeii",
-    "sens": "Comutatorul Grilă / Listă (pentru cititorul de ecran)."
-  },
-  "vedere.grila": "Grilă",
   "vedere.lista": "Listă",
   "trimite.trimite": {
     "text": "Trimite",
@@ -661,7 +674,10 @@
     "sens": "După inelul recunoscut: „…, mascul”."
   },
   "inel.femela": "femelă",
-  "inel.necitit": "Nu pot citi inelul. Scrie-l ca în exemplu: RO-25-123456.",
+  "inel.nerecunoscut": {
+    "text": "Nu recunosc formatul; îl păstrez cum l-ai scris. Verifică-l.",
+    "sens": "Sub câmpul de inel al porumbelului propriu, când programul nu recunoaște forma inelului (de ex. o țară nouă). Nu e o eroare: inelul se salvează exact cum a fost scris."
+  },
   "inel.neobisnuit": "Nu e un inel obișnuit: se păstrează exact cum l-ai scris.",
   "parinti.tatal": "Tatăl",
   "parinti.mama": "Mama",
@@ -723,6 +739,9 @@
   "actiune.editeaza": "Editează",
   "actiune.gata": "Gata",
   "actiune.inchide": "Închide",
+  "termeni.titlu": "Termeni și condiții",
+  "termeni.se_incarca": "Se încarcă termenii…",
+  "termeni.accept": "Am citit și accept",
   "actiune.schimba": "Schimbă",
   "actiune.sterge": "Șterge",
   "actiune.trimite": "Trimite",
@@ -739,8 +758,10 @@
     "text": "Porumbarul meu",
     "sens": "Titlul panoului și al listei de porumbei."
   },
+  "panou.tipareste_fisele": "Tipărește fișele ({count})",
+  "panou.tipareste_fisele_aria": "Tipărește fișele porumbeilor care se văd acum, câte una pe pagină",
+  "panou.prea_multe_fise": "Sunt {count} de porumbei; tipărește cel mult {max} deodată – pune un filtru (de exemplu anul).",
   "panou.importa_pedigree": "Importă pedigree",
-  "panou.scaneaza_qr": "Scanează cod QR",
   "panou.gol_titlu": "Porumbarul e gol deocamdată",
   "panou.gol_text": "Adaugă primul porumbel. Durează un minut.",
   "panou.adauga_primul": "Adaugă primul porumbel",
@@ -829,6 +850,7 @@
     "sens": "Cel mai bun coeficient la concurs, prescurtat."
   },
   "panou.cauta": "Caută…",
+  "panou.in_vanzare": {"text": "În vânzare", "sens": "Pe caseta porumbelului: trimis unui cumpărător care încă nu l-a primit."},
   "panou.cauta_ajutor": "Caută după inel, nume, culoare, crescător, linie sau an",
   "panou.ordoneaza": "Ordonează",
   "panou.grupeaza": "Grupează",
@@ -969,14 +991,6 @@
   "panou.grupa.generatia2": "Generația 2: puii lor",
   "panou.grupa.generatia3": "Generația 3: nepoții",
   "panou.grupa.generatia": "Generația {numar}",
-  "porumbar.cauta": "Caută după inel sau nume",
-  "porumbar.ce_porumbei": "Ce porumbei",
-  "porumbar.nu_sunt_ai_mei": "Nu sunt în porumbarul meu",
-  "porumbar.toti": "Toți",
-  "porumbar.orice_stare": "Orice stare",
-  "porumbar.masculi_si_femele": "Masculi și femele",
-  "porumbar.nimic_gasit": "Niciun porumbel nu se potrivește căutării.",
-  "porumbar.gol": "Porumbarul e gol deocamdată.",
   "porumbel.nou": "Porumbel nou",
   "porumbel.masculi": "Masculi",
   "porumbel.femele": "Femele",
@@ -1009,6 +1023,8 @@
     "sens": "Firimitura: înapoi la lista porumbeilor."
   },
   "porumbel.vezi_in_arbore": "Vezi în arbore",
+  "porumbel.in_vanzare": "În vânzare: așteaptă ca {email} să-l primească.",
+  "porumbel.vezi_vanzarea": "Vezi vânzarea",
   "porumbel.rasa": "Rasa",
   "porumbel.linii": "Linii",
   "porumbel.culoare": "Culoare",
@@ -1084,7 +1100,7 @@
   "rezultate.ziua_1": "Ziua 1 (în ziua lansării)",
   "rezultate.ziua": {
     "text": "Ziua {zi}",
-    "sens": "Ziua sosirii după lansare (2, 3)."
+    "sens": "Ziua sosirii după lansare (2–7)."
   },
   "rezultate.viteza_ajutor": "Se calculează singură din ora lansării, ora sosirii (ziua 1) și distanță.",
   "rezultate.salveaza_schimbarea": "Salvează schimbarea",
@@ -1133,6 +1149,7 @@
   "partajare.alt_link": "Fă alt link (vechiul nu mai merge)",
   "partajare.opreste": "Oprește linkul",
   "partajare.link_si_qr": "Link și cod QR pentru pedigree",
+  "partajare.qr_eticheta": "Cod QR pentru {url}",
   "partajare.porneste_explicatie": "Pornește linkul ca să dai pedigree-ul altui crescător: îl scanează cu telefonul sau îl deschide din mesaj. Doar cine are linkul îl vede; îl poți opri oricând.",
   "partajare.ce_se_vede": "Se văd: inelul, sexul, numele, culoarea, crescătorul și textul pentru pedigree, pe 5 generații. Nu se văd: notele, jurnalul, starea.",
   "partajare.porneste": "Pornește linkul",
@@ -1171,6 +1188,14 @@
     "text": "— strămoși comuni:",
     "sens": "Urmat de inelele strămoșilor comuni ai tatălui și mamei."
   },
+  "arbore.tm": {
+    "text": "T+M",
+    "sens": "Semn mic în colțul unei căsuțe din pedigree: strămoșul apare și la tată, și la mamă (tată + mamă). Scurt, în cuvintele limbii (hu „apa+anya”, ja „父母”), nu „T+M” copiat; „fisa.tm” și „retea.legenda_tm” încep cu el."
+  },
+  "arbore.tm_lung": {
+    "text": "la tată și la mamă",
+    "sens": "Explicația semnului T+M (la trecerea cursorului): același strămoș pe ambele părți ale pedigree-ului."
+  },
   "arbore.aria": "Arborele genealogic; se poate derula în lateral",
   "arbore.dublu_clic": "Dublu clic: deschide fișa",
   "arbore.adauga_rol": {
@@ -1199,8 +1224,8 @@
   },
   "arbore.scoti_da": "Da, scoate-l",
   "arbore.apare_de": {
-    "text": "apare de {count} ori.",
-    "sens": "După inelul unui strămoș repetat în arbore."
+    "text": "apare de {count} ori",
+    "sens": "În legenda de sub arbore, după inelul unui strămoș repetat; fără punct: la cei de la tată și de la mamă urmează „ · T+M la tată și la mamă”."
   },
   "vanzare.titlu": "Vinde porumbelul",
   "vanzare.vandut": "Vândut: {email} l-a primit pe {data}. La tine rămâne cu tot ce știai despre el.",
@@ -1214,7 +1239,8 @@
     "sens": "Începe cu virgulă; lipit de „(trimis pe …)”."
   },
   "vanzare.anuleaza": "Anulează vânzarea",
-  "vanzare.explicatie": "Cumpărătorul primește porumbelul cu tot pedigree-ul în contul lui. Trebuie să aibă cont activ în Porumbar. Dacă nu are încă, dă-i linkul sau pedigree-ul tipărit de mai sus.",
+  "vanzare.explicatie": "Cumpărătorul primește porumbelul cu tot pedigree-ul în contul lui. Trebuie să aibă cont activ în Pigeonrama. Dacă nu are încă, dă-i linkul sau pedigree-ul tipărit de mai sus.",
+  "vanzare.explicatie_vanzari": "Cumpărătorul primește porumbelul cu tot pedigree-ul în contul lui. Trebuie să aibă cont activ în Pigeonrama. Dacă nu are încă, dă-i pedigree-ul tipărit sau linkul din fișa porumbelului, fila „QR”.",
   "vanzare.email_cumparator": "Emailul cumpărătorului",
   "vanzare.email_exemplu": {
     "text": "cumparator@exemplu.ro",
@@ -1239,17 +1265,39 @@
   "tiparire.tipareste_pdf": "Tipărește / Salvează PDF",
   "tiparire.se_pregateste": "Se pregătește pedigree-ul…",
   "tiparire.porniti_rand": "Codul QR de pe foaie duce la pedigree-ul porumbelului. Oricine scanează codul îl vede (fără note și jurnal).",
+  "tiparire.fise_numar": {
+    "one": "{count} fișă",
+    "few": "{count} fișe",
+    "other": "{count} de fișe",
+    "sens": "Pe pagina de tipărire cu mai multe fișe, în bară: câte fișe sunt."
+  },
+  "tiparire.se_pregatesc": "Se pregătesc fișele ({count})…",
+  "tiparire.fara_qr": {
+    "one": "{count} fișă fără cod QR",
+    "few": "{count} fișe fără cod QR",
+    "other": "{count} de fișe fără cod QR",
+    "sens": "Pe pagina de tipărire cu mai multe fișe: câte fișe nu au încă linkul public."
+  },
+  "tiparire.pune_qr_toate": "Pune cod QR pe toate",
+  "tiparire.porniti_toate_rand": {
+    "one": "Se pornește linkul pentru {count} porumbel.",
+    "few": "Se pornește linkul pentru {count} porumbei.",
+    "other": "Se pornește linkul pentru {count} de porumbei.",
+    "sens": "Pe pagina cu mai multe fișe, în confirmarea de la „Pune cod QR pe toate”."
+  },
+  "tiparire.inapoi_porumbei": "Înapoi la porumbei",
+  "tiparire.nicio_fisa": "Nu e nicio fișă de tipărit.",
   "form.titlu_editeaza": "Editează porumbelul",
   "form.porumbel": {
     "text": "Porumbel",
     "sens": "Firimitura, când porumbelul n-are inel."
   },
-  "form.import_titlu": "Importă pedigree: îl ai pe hârtie, în PDF sau în poză?",
-  "form.import_text": "Trece-l tot dintr-o dată (porumbelul și strămoșii), sau lasă programul să-l citească din poză.",
-  "form.qr_titlu": "Are cod QR de la Porumbar?",
-  "form.qr_text": "Scanează-l: se deschide pedigree-ul crescătorului și îl preiei cu tot cu strămoși.",
   "form.ciorna_pastrata": "Am păstrat ce scriseseși data trecută.",
   "form.de_la_zero": "Începe de la zero",
+  "form.inel_il_ai": {"text": "Porumbelul {inel} e deja în porumbarul tău.", "sens": "Pe „Adaugă”, sub inel: inelul scris e al unui porumbel pe care îl ai deja (de ex. adus din pedigree sau din Excel)."},
+  "form.inel_e_stramos": "Porumbelul {inel} e deja în program, ca strămoș („Nu e în porumbarul meu”).",
+  "form.inel_completeaza_in_fisa": "Nu-l adăuga a doua oară: deschide-i fișa și completează acolo ce lipsește, cu „Schimbă” la fiecare parte.",
+  "form.inel_devine_al_tau": "Dacă salvezi aici, devine al tău și păstrează ce are deja (părinți, pui, ce era completat). Sau deschide-i fișa și completează acolo, cu „Schimbă”.",
   "form.parinti_text": "Scrie seria de inel a tatălui și a mamei. Vezi pe loc istoricul lor; dacă nu sunt încă în program, îi notezi.",
   "form.coi_pui": {
     "text": "Puiul lor are consangvinizare",
@@ -1336,20 +1384,6 @@
   },
   "text.nume": "Nume",
   "text.se_salveaza": "Se salvează…",
-  "retea.intro": "Fiecare porumbel apare o singură dată. Chenarul gros arată strămoșii comuni, unde se întâlnesc liniile. Atinge un porumbel ca să-i vezi ramurile.",
-  "retea.tot_porumbarul": "Tot porumbarul",
-  "retea.doar_cei_mai_tineri": "Arăt doar cei mai tineri {n} porumbei. Alege un porumbel ca să vezi rudele lui.",
-  "retea.adauga_primul": "Adaugă primul porumbel, apoi îl vezi aici cu strămoșii și urmașii lui.",
-  "retea.pornind_de_la": {
-    "text": "Pornind de la",
-    "sens": "Urmează inelul porumbelului (îngroșat), apoi „retea.pornind_rest”."
-  },
-  "retea.pornind_rest": {
-    "text": ": strămoșii pe 5 generații și urmașii pe 3.",
-    "sens": "Vine după inelul porumbelului de pornire."
-  },
-  "retea.graf_gol": "Niciun porumbel de arătat încă.",
-  "retea.arata_tot": "Arată tot arborele",
   "arbore.vedere_carduri": {
     "text": "Carduri",
     "sens": "Vederea arborelui cu carduri, ca pe pedigree."
@@ -1359,10 +1393,6 @@
     "sens": "Vederea circulară a arborelui (pedigree în evantai)."
   },
   "arbore.vedere_sange": "Linii de sânge",
-  "arbore.vedere_retea": {
-    "text": "Rețea",
-    "sens": "Vederea cu toată rețeaua de rudenie."
-  },
   "arbore.n_pui": {
     "text": "{n} pui",
     "sens": "Câți pui (urmași) are porumbelul."
@@ -1581,6 +1611,26 @@
   "perechi.nu_se_stie": "Nu se știe încă",
   "perechi.ineleaza_puiul": "Inelează puiul",
   "perechi.ineleaza_un_pui": "Inelează un pui",
+  "perechi.mirat_pe": {
+    "text": "Mirat pe {data}",
+    "sens": "Pe fișa perechii, la o pontă: ziua în care ouăle au fost privite la lumină (mirarea). {data} = data."
+  },
+  "perechi.inchisa_calendar": {
+    "text": "Închisă în calendar: nu mai apare în banda „Cuiburile” de pe Panou.",
+    "sens": "Pe fișa perechii, la o pontă pentru care omul a apăsat „Nu mai urmări” în banda de pe Panou."
+  },
+  "perechi.cuib_azi": {
+    "text": "La cuib azi",
+    "sens": "Semn în lista perechilor: perechea are azi ceva de făcut la cuib (al doilea ou, mirare, eclozare, inelare), ca în banda „Cuiburile” de pe Panou."
+  },
+  "perechi.cuib_intarziat": {
+    "text": "La cuib: întârziat",
+    "sens": "Semn roșu în lista perechilor: la cuibul perechii a rămas ceva nefăcut după zilele lui (de ex. inelarea), ca rândurile „Întârziate” din banda de pe Panou."
+  },
+  "perechi.urmareste_din_nou": {
+    "text": "Urmărește din nou",
+    "sens": "Buton pe fișa perechii: ponta închisă revine în banda „Cuiburile” de pe Panou."
+  },
   "perechi.nicio_ponta": "Nicio pontă încă.",
   "perechi.stergerea": "Ștergerea perechii",
   "perechi.stergerea_text": "Se șterg perechea și pontele ei. Puii inelați rămân în porumbar, cu tatăl și mama lor.",
@@ -1636,8 +1686,8 @@
   "vanzari.primesc": "Primesc porumbelul",
   "vanzari.nu_primesc": "Nu îl primesc",
   "vanzari.niciunul": "Niciun porumbel în așteptare. Când cineva îți vinde un porumbel pe emailul contului tău, apare aici.",
-  "vanzari.vandute": "Vândute de tine",
-  "vanzari.nimic": "Nimic încă. Vinzi un porumbel din fișa lui, fila „QR”.",
+  "vanzari.vandute": "Vânduți",
+  "vanzari.nimic": "Nimic încă. Apasă „Vinde un porumbel”.",
   "vanzari.st_pending": {
     "text": "În așteptare",
     "sens": "Vânzarea așteaptă să fie primită de cumpărător."
@@ -1656,13 +1706,46 @@
   "vanzari.refuzi_titlu": "Nu primești porumbelul?",
   "vanzari.refuzi_text": "{vanzator} va vedea vânzarea anulată.",
   "vanzari.da_refuz": "Da, refuz",
+  "vanzari.vinde_unul": "Vinde un porumbel",
+  "vanzari.alege_porumbel": "Ce porumbel vinzi?",
+  "vanzari.alt_porumbel": "Alt porumbel",
+  "vanzari.cauta": "Caută după inel sau nume",
+  "vanzari.cauta_vandute": "Caută după inel, nume sau cumpărător",
+  "vanzari.doar_porumbel": "Vânzările porumbelului {inel}",
+  "vanzari.toate_vanzarile": "Toate vânzările",
+  "vanzari.anulata": "Vânzarea către {email} a fost anulată sau refuzată pe {data}.",
+  "vanzari.vinde_din_nou": "Vinde din nou",
+  "vanzari.stare": "Stare",
+  "vanzari.toate": "Toate",
+  "vanzari.ord_noi": "Cele mai noi",
+  "vanzari.ord_vechi": "Cele mai vechi",
+  "vanzari.ord_inel": "Inel",
+  "vanzari.ord_nume": "Nume",
+  "vanzari.ord_cumparator": "Cumpărător",
+  "vanzari.nimic_gasit": "Nicio vânzare nu se potrivește. Schimbă căutarea sau starea.",
+  "vanzari.nimic_proba": "Nimic încă.",
+  "vanzari.proba_titlu": {
+    "text": "Vânzarea pornește după ce plătești abonamentul",
+    "sens": "Vânzări → Vândute, în timpul probei (banda de sus spune deja că e probă)."
+  },
+  "vanzari.proba_dupa": "După ce plătești abonamentul, aici apare butonul „Vinde un porumbel”: alegi porumbelul, scrii emailul cumpărătorului și el îl primește în contul lui, cu tot pedigree-ul.",
+  "vanzari.pagini": "Paginile vânzărilor",
+  "vanzari.mai_noi": {
+    "text": "Mai noi",
+    "sens": "Butonul paginii anterioare (vânzările mai noi sunt sus)."
+  },
+  "vanzari.mai_vechi": "Mai vechi",
+  "vanzari.pagina": {
+    "text": "Pagina {pagina} din {din}",
+    "sens": "{pagina} = pagina curentă, {din} = câte pagini sunt."
+  },
   "scan.titlu": "Scanează codul QR",
-  "scan.intro": "Ține telefonul deasupra codului QR de pe pedigree-ul altui crescător care folosește Porumbar. Se deschide pedigree-ul, iar de acolo îl poți prelua.",
+  "scan.intro": "Ține telefonul deasupra codului QR de pe pedigree-ul altui crescător care folosește Pigeonrama. Se deschide pedigree-ul, iar de acolo îl poți prelua.",
   "scan.caut": "Caut codul… Ține telefonul nemișcat, cu codul în pătrat.",
   "scan.opreste": "Oprește camera",
   "scan.porneste": "Pornește camera",
   "scan.poza": "Fă o poză codului (sau alege una)",
-  "scan.alt_cod": "Acest cod nu e al unui pedigree din Porumbar.",
+  "scan.alt_cod": "Acest cod nu e al unui pedigree din Pigeonrama.",
   "scan.in_cod_scrie": "În cod scrie:",
   "scan.alte_programe": "Pedigree-urile din alte programe (sau de pe hârtie) le treci cu „Importă pedigree”: dintr-o poză le citește programul.",
   "scan.fara_camera_browser": "Browserul acesta nu poate folosi camera aici. Folosește „Fă o poză codului”.",
@@ -1706,7 +1789,6 @@
   "hartie.ph_text": "Ce scrie pe pedigree (crescător, rezultate)",
   "hartie.adauga_n": "Adaugă pedigree-ul ({n} căsuțe)",
   "hartie.goleste_tot": "Golește tot",
-  "hartie.hint_necitit_al_meu": "Inelul nu poate fi citit. Ex.: RO-15-412084",
   "hartie.hint_necitit": "Inel necitit: se trece așa cum e scris.",
   "hartie.hint_nou": "{inel} · nou în program",
   "hartie.hint_exista": "{inel} · îl ai deja, se folosește acela",
@@ -1727,15 +1809,49 @@
   "hartie.golesti_titlu": "Golești toate căsuțele?",
   "hartie.golesti_text": "Ce ai scris aici se pierde.",
   "hartie.golesti_da": "Da, golește",
+  "hartie.nesalvat_titlu": "Pleci fără să salvezi pedigree-ul?",
+  "hartie.nesalvat_citit": {
+    "text": "Pedigree-ul citit din poză nu e salvat încă. Dacă pleci acum, se pierde, iar citirea rămâne numărată.",
+    "sens": "Fereastra care apare când omul pleacă din pagină după o citire din poză, fără să fi apăsat „Adaugă pedigree-ul”."
+  },
+  "hartie.nesalvat_text": "Căsuțele completate nu sunt salvate încă. Dacă pleci acum, ce ai scris se pierde.",
+  "hartie.nesalvat_cum": {
+    "text": "Ca să-l păstrezi, rămâi pe pagină și apasă „Adaugă pedigree-ul”, jos de tot.",
+    "sens": "„Adaugă pedigree-ul” e butonul hartie.adauga_n (fără numărul de căsuțe)."
+  },
+  "hartie.nesalvat_pleci": "Plec fără să salvez",
+  "hartie.nesalvat_raman": "Rămân pe pagină",
+  "hartie.ciorna_pastrata": {
+    "text": "Pedigree-ul citit e păstrat automat ca „Nefinalizat” (îl găsești în Panou și în Listă). Devine porumbel în program abia după ce verifici inelele și apeși „Adaugă pedigree-ul”, jos de tot.",
+    "sens": "Sub titlul căsuțelor, după o citire din poză: citirea e salvată ca ciornă. „Panou” = meniu.panou, „Listă” = vedere.lista, „Adaugă pedigree-ul” = butonul hartie.adauga_n."
+  },
+  "hartie.sterge_ciorna": "Șterge ciorna",
+  "hartie.stergi_ciorna_titlu": "Ștergi pedigree-ul citit?",
+  "hartie.stergi_ciorna_text": "Ciorna dispare și din listă. Citirea rămâne numărată.",
+  "hartie.stergi_ciorna_da": "Da, șterge",
+  "ciorne.titlu": {
+    "one": "Un pedigree citit din poză nu e salvat încă",
+    "few": "{count} pedigree-uri citite din poze nu sunt salvate încă",
+    "other": "{count} de pedigree-uri citite din poze nu sunt salvate încă",
+    "sens": "Caseta de avertizare din Panou și Listă: ciornele „Nefinalizat”."
+  },
+  "ciorne.text": "Deschide fiecare pedigree, verifică inelele și apasă „Adaugă pedigree-ul”. Până atunci nu apare printre porumbeii tăi.",
+  "ciorne.nefinalizat": {
+    "text": "Nefinalizat",
+    "sens": "Eticheta unei ciorne (pedigree citit din poză, încă nesalvat)."
+  },
+  "ciorne.fara_inel": "Fără inel citit",
+  "ciorne.citit_pe": "citit pe {data}",
+  "ciorne.verifica": "Verifică și salvează",
   "cititor.poza_nepregatita": "Poza nu a putut fi pregătită.",
   "cititor.titlu": "Ai pedigree-ul în poză sau în PDF?",
   "cititor.intro": "Programul îl citește și completează căsuțele. Tu doar verifici și corectezi. Poza nu se păstrează.",
   "cititor.se_citeste": "Se citește… (până la un minut)",
   "cititor.citeste": "Citește din poză sau PDF",
   "cititor.completat": {
-    "one": "Am completat {count} căsuță. Verifică fiecare inel înainte să salvezi.",
-    "few": "Am completat {count} căsuțe. Verifică fiecare inel înainte să salvezi.",
-    "other": "Am completat {count} căsuțe. Verifică fiecare inel înainte să salvezi."
+    "one": "Am completat {count} căsuță. Verifică fiecare inel, apoi apasă „Adaugă pedigree-ul”, jos de tot.",
+    "few": "Am completat {count} căsuțe. Verifică fiecare inel, apoi apasă „Adaugă pedigree-ul”, jos de tot.",
+    "other": "Am completat {count} de căsuțe. Verifică fiecare inel, apoi apasă „Adaugă pedigree-ul”, jos de tot."
   },
   "text.da_mare": "Da",
   "text.nu_mare": "Nu",
@@ -1767,10 +1883,6 @@
     "text": "Citiri din poze incluse în abonament:",
     "sens": "Urmează „37 din 200” (îngroșat)."
   },
-  "cont.citiri_explicatie": {
-    "text": "({numar} pe an, cel mult 20 pe zi)",
-    "sens": "Câte citiri din poze intră în abonament pe an (implicit 100)."
-  },
   "cititor.citiri": "Citiri din abonament:",
   "cititor.citiri_din": {
     "text": "{folosite} din {total}",
@@ -1781,10 +1893,6 @@
   "eroare.inel_hu_asociatie": {
     "text": "La inelele ungurești scrie și numărul asociației, ca pe inel: HU-2023-29-14530.",
     "sens": "Inel maghiar scris fără numărul organizatorului regional (cele două cifre după an)."
-  },
-  "hartie.sau_de_mana": {
-    "text": "Sau introdu toate datele de mână",
-    "sens": "Titlul celei de-a doua variante de la „Importă pedigree” (după citirea din poză)."
   },
   "eroare.citire_plafon": {
     "text": "Ai folosit toate citirile din poze incluse în abonament pentru anul acesta. Poți completa căsuțele de mână (inelele pe care le ai deja se completează singure) sau ceri citiri în plus de la cel de la care ai primit programul.",
@@ -1800,10 +1908,6 @@
     "text": "În primele {zile} zile de abonament poți face {numar} citiri din poze; de pe {data} le ai pe toate. Până atunci completează căsuțele de mână (inelele pe care le ai deja se completează singure) sau cere citiri în plus de la cel de la care ai primit programul.",
     "sens": "Limita din primele 14 zile de abonament (cât ține dreptul de retragere) e atinsă; {data} = ziua de la care are toate citirile pe an."
   },
-  "cont.citiri_inceput": {
-    "text": "În primele 14 zile de abonament ai 3 citiri; pe toate cele {total} le ai de pe {data}.",
-    "sens": "Sub contorul de citiri, cât ține dreptul de retragere (primele 14 zile)."
-  },
   "cititor.fara_citiri_inceput": {
     "text": "În primele 14 zile de abonament poți face {numar} citiri din poze; de pe {data} le ai pe toate. Până atunci completează căsuțele de mână (inelele pe care le ai deja se completează singure).",
     "sens": "La Importă pedigree, când s-au terminat citirile din primele 14 zile."
@@ -1815,5 +1919,1641 @@
   "cititor.atentie": {
     "text": "Dacă poza e de calitate slabă, scrisul de mână e greu de citit sau fișa are greșeli, citirea poate da erori și rezultatul poate să nu fie cel dorit. E normal. În acest caz folosește scanarea codului QR sau completează de mână.",
     "sens": "Avertisment scris mărunt sub butonul „Citește din poză sau PDF”."
-  }
+  },
+  "camp.clasamentul": "Clasamentul",
+  "catalog.clasament.club": "Club",
+  "catalog.clasament.filiala": {
+    "text": "Filială (județ)",
+    "sens": "Clasamentul pe filiala județeană (la Columba)."
+  },
+  "catalog.clasament.zona": "Zonă",
+  "catalog.clasament.national": "Național",
+  "catalog.clasament.altul": "Altul",
+  "rezultate.clasament_nespus": "— nu spun —",
+  "rezultate.clasament_ajutor": "Același porumbel are alt loc pe club, pe filială și pe național: fiecare se trece separat.",
+  "rezultate.viteza_din_clasament": "Din ziua a 2-a noaptea nu se socotește: scrie viteza din clasament.",
+  "rezultate.viteza_lipsa": {
+    "text": "viteza: scrie-o din clasament",
+    "sens": "Rezultat sosit din ziua a 2-a, fără viteză scrisă."
+  },
+  "rezultate.premiat": {
+    "text": "Premiat",
+    "sens": "Locul e în primii 20% din porumbeii angajați (1 din 5)."
+  },
+  "eroare.cod_crescator": {
+    "text": "Codul de crescător are doar litere și cifre, ca pe clasament (de exemplu VL9001).",
+    "sens": "Codul crescătorului de pe clasamentele Columba."
+  },
+  "eroare.lipsa_rezultate": "Scrie locul la cel puțin un porumbel (cel mult {max} deodată).",
+  "titlu.concurs": "Rezultatele unui concurs · Pigeonrama",
+  "panou.rezultate_concurs": {
+    "text": "Rezultate concurs",
+    "sens": "Butonul de pe Panou spre ecranul cu rezultatele mai multor porumbei la același concurs."
+  },
+  "rezultate.mai_multi_deodata": "Pune rezultatele mai multor porumbei deodată",
+  "concurs.intro": "Toți porumbeii tăi la același concurs, deodată: alegi concursul, scrii distanța o dată și locul la fiecare porumbel.",
+  "concurs.lipeste_titlu": "Lipește clasamentul",
+  "concurs.lipeste_cum": {
+    "text": "Dacă ai rezultatele scrise în altă parte, le poți copia de acolo și lipi aici. Textul se citește doar în telefonul tău: păstrăm numai rândurile tale, după codul de crescător sau după inelele porumbeilor tăi.",
+    "sens": "Explicația lipirii; textul lipit nu pleacă la server, doar rândurile omului."
+  },
+  "concurs.codul_tau": "Codul tău de crescător (de pe clasament)",
+  "concurs.codul_ajutor": "Așa cum apare în coloana COD a clasamentului, de exemplu VL9001. Îl scrii o singură dată.",
+  "concurs.cod_exemplu": { "text": "VL9001", "sens": "Exemplul din câmpul codului de crescător, ca pe clasamentele din țara respectivă; la Portugalia e numărul de sócio (59464)." },
+  "concurs.textul": "Clasamentul copiat",
+  "concurs.lipeste_aici": "Lipește aici textul copiat",
+  "concurs.citeste": "Caută rezultatele mele",
+  "concurs.renunta_lipire": "Renunță la lipire",
+  "concurs.lipire_nimic": "Nu am găsit rânduri de clasament în textul lipit. Copiază din nou rândurile cu rezultatele și încearcă iar.",
+  "concurs.lipire_niciunul": "În clasamentul lipit nu am găsit codul tău de crescător și nici inelele porumbeilor tăi.",
+  "concurs.lipire_fara_cod": "Nu am găsit inelele porumbeilor tăi. Scrie și codul tău de crescător, ca să găsim toate rândurile tale.",
+  "concurs.lipire_fara_antet": "N-am găsit antetul clasamentului (data, locul lansării, organizatorul): completează-le mai jos.",
+  "concurs.concursul": "Concursul",
+  "concurs.distanta": "Distanța până la porumbarul tău (km)",
+  "concurs.distanta_ajutor": "O singură dată pentru toți porumbeii. La același loc de lansare se completează singură data viitoare.",
+  "concurs.porumbeii_tai": "Porumbeii tăi: scrie doar locul",
+  "concurs.cauta_ajutor": "Cifrele inelului sau numele",
+  "concurs.locul": "Locul",
+  "concurs.niciun_porumbel": "Nu ai încă porumbei care zboară (concurenți sau tineri).",
+  "concurs.gasite": {
+    "one": "Am găsit {count} porumbel de-al tău",
+    "few": "Am găsit {count} porumbei de-ai tăi",
+    "other": "Am găsit {count} de porumbei de-ai tăi",
+    "sens": "După lipirea clasamentului."
+  },
+  "concurs.porumbel_nou": {
+    "text": "Porumbel nou? Îl adaug",
+    "sens": "Rând cu codul omului, dar cu un inel care nu e în program: bifat, îl adaugă ca porumbel al lui."
+  },
+  "concurs.salveaza": {
+    "one": "Salvează {count} rezultat",
+    "few": "Salvează {count} rezultate",
+    "other": "Salvează {count} de rezultate",
+    "sens": "Butonul de jos la scrierea de mână."
+  },
+  "concurs.adauga_toate": {
+    "one": "Adaugă {count} rezultat",
+    "few": "Adaugă toate ({count})",
+    "other": "Adaugă toate ({count})",
+    "sens": "Butonul de jos după lipire."
+  },
+  "concurs.salvate": {
+    "one": "Am adăugat {count} rezultat.",
+    "few": "Am adăugat {count} rezultate.",
+    "other": "Am adăugat {count} de rezultate.",
+    "sens": "După salvare."
+  },
+  "concurs.deja": {
+    "one": "{count} era deja trecut.",
+    "few": "{count} erau deja trecute.",
+    "other": "{count} erau deja trecute.",
+    "sens": "Rezultatele care existau deja nu se dublează."
+  },
+  "concurs.cauta": "Caută",
+  "concurs.salveaza_gol": "Salvează rezultatele",
+  "titlu.rezultate": "Rezultate concurs · Pigeonrama",
+  "toate.numar": {
+    "one": "{count} rezultat la concursuri",
+    "few": "{count} rezultate la concursuri",
+    "other": "{count} de rezultate la concursuri",
+    "sens": "Sub titlu, pe fila Rezultate."
+  },
+  "toate.adauga": "Adaugă rezultate",
+  "toate.niciunul": "Încă nu ai rezultate la concursuri.",
+  "toate.nimic_gasit": "Niciun rezultat nu se potrivește cu ce ai ales.",
+  "toate.numar_afisate": {
+    "one": "{count} afișat",
+    "few": "{count} afișate",
+    "other": "{count} de afișate",
+    "sens": "Câte rezultate se văd după filtre, pe fila Rezultate."
+  },
+  "toate.col_data": "Data",
+  "toate.col_concurs": "Concursul",
+  "toate.col_porumbel": "Porumbelul",
+  "toate.col_loc": "Locul",
+  "toate.col_coef": {
+    "text": "Coef.",
+    "sens": "Coeficientul: locul × 1000 / porumbeii angajați (mai mic e mai bine)."
+  },
+  "toate.col_viteza": "m/min",
+  "toate.col_km": "Km",
+  "toate.ordoneaza_dupa": {
+    "text": "Ordonează după {coloana}",
+    "sens": "Capul unei coloane din tabelul de rezultate."
+  },
+  "concurs.sub_lista": "Listare rezultate",
+  "concurs.sub_nou": "Rezultat nou",
+  "panou.adauga_porumbel_nou": {
+    "text": "Adaugă un porumbel nou",
+    "sens": "Textul de la hover al butonului cu iconițe „+ porumbel” din Panou."
+  },
+  "fisa.schimba": {
+    "text": "Schimbă",
+    "sens": "Butonul din colțul fiecărei secțiuni a fișei: o deschide pentru editare pe loc."
+  },
+  "fisa.inapoi": "Înapoi la fișă",
+  "rezultate.sterge_rezultatul": "Șterge rezultatul",
+  "rezultate.schimba_aria": "Schimbă rezultatul: locul {loc}, {concurs}",
+  "rezultate.salvat": "Am salvat rezultatul.",
+  "rezultate.sters": "Am șters rezultatul.",
+  "porumbel.fila_introdu": {
+    "text": "Rezultat nou",
+    "sens": "Fila de pe fișa porumbelului: același ecran ca Rezultate concurs → Rezultat nou."
+  },
+  "poze.titlu": "Poze",
+  "poze.bird": "Porumbelul",
+  "poze.eye": "Ochiul",
+  "poze.wing": "Aripa",
+  "poze.sfat_bird": "În picioare, întreg, pe un fundal simplu, alb sau gri.",
+  "poze.sfat_eye": "De aproape, ochiul la mijloc, la lumina zilei, fără bliț.",
+  "poze.sfat_wing": "Aripa întinsă, toată, pe un fundal simplu.",
+  "poze.pune": "Pune poza",
+  "poze.schimba": "Schimbă poza",
+  "poze.sterge": "Șterge poza",
+  "poze.sterge_titlu": "Ștergi poza?",
+  "poze.pe_pedigree": "Pozele apar pe pedigree (fișa tipărită, PDF-ul, linkul și codul QR)",
+  "poze.se_pregateste": "Se pregătește poza…",
+  "poze.nu_se_deschide": "Poza nu se poate deschide. Alege o poză JPEG sau PNG, de pe telefon sau din galerie.",
+  "poze.mareste": "Vezi poza mare: {care}",
+  "poze.fara": "Fără poză",
+  "meniu.submeniu": "Submeniu",
+  "perechi.sub_sezon": "Perechile sezonului",
+  "vanzari.sub_vin": "Cumpărați",
+  "cont.sub_apare": "Ce apare pe fișă",
+  "cont.sub_cod": "Codul de crescător",
+  "cont.sub_iesire": "Ieșire",
+  "cont.sub_semnal": "Fără semnal",
+  "cont.fara_semnal": "Fără semnal",
+  "cont.fara_semnal_text": "Ce deschizi în aplicație cu semnal rămâne și pe acest telefon. În porumbar, fără semnal, deschizi Pigeonrama ca de obicei și vezi porumbeii și pedigree-urile. Fără semnal poți doar citi; schimbările le faci când revine semnalul.",
+  "cont.fara_semnal_toti": "Ca să ai pe telefon toți porumbeii, cu fișa și pedigree-ul, apasă butonul de mai jos când ai semnal bun (de preferat Wi-Fi). Repetă după ce adaugi sau schimbi porumbei.",
+  "cont.fara_semnal_buton": "Pune toți porumbeii pe telefon",
+  "cont.fara_semnal_progres": "Se pun pe telefon: {gata} din {total}…",
+  "cont.fara_semnal_ultima": "Pe acest telefon din {cand} (porumbei: {total}).",
+  "cont.fara_semnal_eroare": "Nu s-au pus toți: {gata} din {total}. Încearcă din nou când ai semnal mai bun.",
+  "cont.fara_semnal_nesuportat": "Browserul acesta nu poate păstra datele pentru folosirea fără semnal.",
+  "cont.fara_semnal_iphone": "Pe iPhone, pune Pigeonrama pe ecran (cu iconiță); altfel telefonul șterge copia dacă nu deschizi aplicația 7 zile. La „Ieșire” din cont, copia se șterge de pe telefon.",
+  "panou.sub_porumbei": {
+    "text": "Vezi porumbeii",
+    "sens": "Primul submeniu al Panoului: porumbeii pe carduri (fosta „Grilă”)."
+  },
+  "data.model": {
+    "text": "zz.ll.aaaa",
+    "sens": "Textul gri din câmpul de dată gol: cum se scrie data (zi.lună.an)."
+  },
+  "data.alege": {
+    "text": "Alege data din calendar",
+    "sens": "Butonul cu calendar de lângă câmpul de dată (și titlul calendarului)."
+  },
+  "data.luna": {
+    "text": "Luna",
+    "sens": "Lista de luni din calendar."
+  },
+  "data.anul": {
+    "text": "Anul",
+    "sens": "Lista de ani din calendar."
+  },
+  "data.luna_trecuta": {
+    "text": "Luna dinainte",
+    "sens": "Săgeata spre stânga din calendar."
+  },
+  "data.luna_urmatoare": {
+    "text": "Luna următoare",
+    "sens": "Săgeata spre dreapta din calendar."
+  },
+  "data.azi": {
+    "text": "Azi",
+    "sens": "Butonul din calendar care pune data de azi."
+  },
+  "data.sterge": {
+    "text": "Șterge data",
+    "sens": "Butonul din calendar care golește câmpul de dată."
+  },
+  "data.inchide": {
+    "text": "Închide",
+    "sens": "Închide calendarul fără să schimbe data."
+  },
+  "data.gresita": {
+    "text": "Data nu e bună. Scrie-o așa: {exemplu}",
+    "sens": "Sub câmpul de dată, când ce a scris omul nu e o dată. {exemplu} = data de azi, scrisă corect."
+  },
+  "eroare.tratament_negasit": {
+    "text": "Tratamentul nu a fost găsit.",
+    "sens": "Când tratamentul cerut nu există sau e al altui cont."
+  },
+  "eroare.grup_fara_porumbei": {
+    "text": "Grupul ales nu are porumbei.",
+    "sens": "La salvarea unui tratament: ținta aleasă (de ex. „Tineretul”) nu are niciun porumbel acum."
+  },
+  "eroare.tratament_porumbei": {
+    "text": "Poți alege doar porumbei proprii din porumbar, care nu sunt vânduți, pierduți sau morți.",
+    "sens": "La „Aleg eu”: lista are un porumbel care nu e al contului, e extern sau nu mai e în porumbar."
+  },
+  "eroare.tratament_nu_e_in_curs": {
+    "text": "Tratamentul nu e în curs. Cele neîncepute se șterg, cele terminate rămân în jurnal.",
+    "sens": "Când omul apasă „Oprește” pe un tratament care nu e în curs."
+  },
+  "eroare.tratament_oprit": {
+    "text": "Tratamentul a fost oprit și nu se mai poate modifica. Îl poți șterge sau poți face unul nou.",
+    "sens": "Când omul încearcă să modifice un tratament oprit (de exemplu dintr-o pagină deschisă de dinainte de oprire)."
+  },
+  "eroare.intrare_din_tratament": {
+    "text": "Intrarea vine dintr-un tratament. Schimbă sau șterge tratamentul, din pagina Tratamente.",
+    "sens": "Când omul încearcă să șteargă din jurnal o intrare scrisă de un tratament."
+  },
+  "camp.zile": {
+    "text": "zile",
+    "sens": "Numele câmpului „câte zile durează tratamentul”, în mesajele de eroare."
+  },
+  "camp.mod": {
+    "text": "mod de administrare",
+    "sens": "Numele câmpului „cum se dă” (în apă, în hrană…), în mesajele de eroare."
+  },
+  "camp.cui": {
+    "text": "cui i se dă",
+    "sens": "Numele câmpului țintă a tratamentului (tot porumbarul, un grup, porumbei aleși), în mesajele de eroare."
+  },
+  "camp.porumbei": {
+    "text": "porumbei",
+    "sens": "Numele câmpului cu lista porumbeilor aleși, în mesajele de eroare."
+  },
+  "camp.repetare": {
+    "text": "repetare",
+    "sens": "Numele câmpului de repetare a tratamentului, în mesajele de eroare."
+  },
+  "camp.data_inceput": {
+    "text": "Data de început",
+    "sens": "Numele câmpului cu prima zi a tratamentului, în mesajele de eroare."
+  },
+  "camp.inainte_de": {
+    "text": "înainte de",
+    "sens": "Numele parametrului „Mai multe” din lista tratamentelor terminate, în mesajele de eroare."
+  },
+  "tratament.jurnal_text": {
+    "text": "{nume} ({mod}, {perioada})",
+    "sens": "Intrarea din jurnalul porumbelului, scrisă de un tratament. {nume} = boala / vaccinul, {mod} = cum se dă (în apă, injecție…), {perioada} = zilele (de ex. 21.11.2026 – 25.11.2026)."
+  },
+  "tratament.jurnal_nota": {
+    "text": " — {nota}",
+    "sens": "Se adaugă la intrarea din jurnal când tratamentul are notă. {nota} = textul omului."
+  },
+  "tratament.jurnal_oprit": {
+    "text": " (oprit pe {zi})",
+    "sens": "Se adaugă la intrarea din jurnal când tratamentul a fost oprit înainte de sfârșit. {zi} = data opririi."
+  },
+  "camp.adresa_dispozitiv": {
+    "text": "adresa dispozitivului",
+    "sens": "Numele câmpului „endpoint” al abonamentului la notificări pe telefon, în mesaje de eroare."
+  },
+  "camp.cheie": {
+    "text": "cheia",
+    "sens": "Numele câmpurilor cu chei ale abonamentului la notificări pe telefon, în mesaje de eroare."
+  },
+  "push.titlu": {
+    "text": "Pigeonrama",
+    "sens": "Titlul notificărilor pe telefon (numele aplicației)."
+  },
+  "push.proba": {
+    "text": "Proba: notificările merg",
+    "sens": "Textul notificării de probă trimise din setări, ca omul să vadă că telefonul primește amintirile."
+  },
+  "amintire.porumbei": {
+    "one": "{count} porumbel",
+    "few": "{count} porumbei",
+    "other": "{count} de porumbei",
+    "sens": "Câți porumbei primesc tratamentul, în notificarea pe telefon și în emailul de amintire."
+  },
+  "amintire.inainte": {
+    "text": "Mâine începe: {nume}, {porumbei} ({mod})",
+    "sens": "Notificarea de seară (19:00) dinaintea primei zile a tratamentului. {nume} = boala / vaccinul, {porumbei} = de ex. „24 de porumbei”, {mod} = cum se dă, cu literă mică (în apă, injecție…)."
+  },
+  "amintire.ultima_zi": {
+    "text": "Azi e ultima zi: {nume}",
+    "sens": "Notificarea de dimineață (07:00) din ultima zi a unui tratament de cel puțin 2 zile. {nume} = boala / vaccinul."
+  },
+  "amintire.ultima_zi_maine": {
+    "text": "Mâine e ultima zi: {nume}",
+    "sens": "Rând în emailul de seară: tratamentul are mâine ultima zi. {nume} = boala / vaccinul."
+  },
+  "amintire.repetare": {
+    "text": "{zi}: {nume}, {porumbei} ({mod})",
+    "sens": "Notificarea cu 3 zile înainte de un tratament care se repetă (ca omul să aibă timp să cumpere vaccinul). {zi} = ziua săptămânii, cu literă mare (de ex. „Joi”), {nume} = boala / vaccinul, {porumbei} = de ex. „24 de porumbei”, {mod} = cum se dă."
+  },
+  "amintire.email_subiect": {
+    "text": "Pigeonrama: amintire pentru tratamente",
+    "sens": "Subiectul emailului de seară cu tratamentele care încep mâine, se termină mâine sau se repetă peste 3 zile."
+  },
+  "amintire.email_text": {
+    "text": "Bună, {nume}!\n\nCe ai de făcut la porumbei:\n{lista}\n\nToate tratamentele: {link}\n\nPrimești acest email pentru că pe telefonul tău notificările nu sunt pornite (sau n-au ajuns). Le poți porni sau poți opri emailul din Cont → Notificări.\n",
+    "sens": "Emailul de seară (cel mult unul pe zi), trimis când omul nu are notificările pornite pe telefon sau nu au ajuns. {nume} = numele omului, {lista} = rândurile cu tratamentele, câte unul pe rând, {link} = adresa paginii Tratamente. „Cont → Notificări” = meniul Cont, secțiunea Amintiri (unde se pornesc notificările pe telefon și se oprește emailul)."
+  },
+  "amintire.cuibul": {
+    "text": "cuibul {n}",
+    "sens": "Cuibul din amintirile pentru cuiburi, când perechea are numărul cuibului pus. {n} = numărul cuibului (de ex. „7”)."
+  },
+  "amintire.cuib_ou2": {
+    "text": "Mâine e așteptat al doilea ou: {cuib}",
+    "sens": "Amintirea de seară (19:00) din ajunul zilei în care e așteptat al doilea ou. {cuib} = „cuibul 7” sau, fără număr de cuib, perechea („Fulger × Vânta”)."
+  },
+  "amintire.cuib_mirare": {
+    "text": "Mâine e mirarea ouălor: {cuib}",
+    "sens": "Amintirea de seară din ajunul mirării (ouăle privite la lumină, să se vadă care sunt limpezi). {cuib} = cuibul sau perechea."
+  },
+  "amintire.cuib_eclozare": {
+    "text": "Mâine pot ieși puii: {cuib}",
+    "sens": "Amintirea de seară din ajunul primei zile în care pot ieși puii din ouă. {cuib} = cuibul sau perechea."
+  },
+  "amintire.cuib_inelare": {
+    "text": "Mâine începe inelarea puilor: {cuib}",
+    "sens": "Amintirea de seară din ajunul primei zile de inelare a puilor. {cuib} = cuibul sau perechea."
+  },
+  "amintire.cuib_inelare_ultima_maine": {
+    "text": "Mâine e ultima zi de inelare: {cuib}",
+    "sens": "Rând în emailul de seară: mâine e ultima zi în care puii se mai pot inela. {cuib} = cuibul sau perechea."
+  },
+  "amintire.cuib_inelare_ultima": {
+    "text": "Azi e ultima zi de inelare: {cuib}",
+    "sens": "Notificarea de dimineață (07:00) din ultima zi în care puii se mai pot inela. {cuib} = cuibul sau perechea."
+  },
+  "amintire.email_subiect_cuiburi": {
+    "text": "Pigeonrama: amintire pentru cuiburi",
+    "sens": "Subiectul emailului de seară când are doar amintiri pentru cuiburi (al doilea ou, mirare, eclozare, inelare)."
+  },
+  "amintire.email_subiect_toate": {
+    "text": "Pigeonrama: amintire pentru tratamente și cuiburi",
+    "sens": "Subiectul emailului de seară când are și tratamente, și cuiburi."
+  },
+  "amintire.email_text_cuib": {
+    "text": "Bună, {nume}!\n\nCe ai de făcut la porumbei:\n{lista}\n\nPanoul: {link}\n\nPrimești acest email pentru că pe telefonul tău notificările nu sunt pornite (sau n-au ajuns). Amintirile pentru tratamente și cuiburi le pornești pe telefon, iar emailul îl oprești, din Cont → Notificări.\n",
+    "sens": "Emailul de seară (cel mult unul pe zi) când are și amintiri pentru cuiburi. {nume} = numele omului, {lista} = rândurile (tratamentele, apoi cuiburile), câte unul pe rând, {link} = adresa Panoului. Ultimul rând spune unde se pornesc notificările și unde se oprește emailul („Cont → Notificări” = meniul Cont, secțiunea Amintiri)."
+  },
+  "meniu.tratamente": {
+    "text": "Tratamente",
+    "sens": "Butonul din banda Panoului și numele paginii cu tratamentele și vaccinurile date la tot porumbarul."
+  },
+  "titlu.tratamente": {
+    "text": "Tratamente · Pigeonrama",
+    "sens": "Titlul ferestrei pe pagina Tratamente."
+  },
+  "titlu.tratament_nou": {
+    "text": "Tratament nou · Pigeonrama",
+    "sens": "Titlul ferestrei pe fișa unui tratament nou."
+  },
+  "titlu.tratament": {
+    "text": "Tratament · Pigeonrama",
+    "sens": "Titlul ferestrei când e deschis un tratament."
+  },
+  "titlu.tratament_modifica": {
+    "text": "Modifică tratamentul · Pigeonrama",
+    "sens": "Titlul ferestrei când omul schimbă un tratament."
+  },
+  "tratamente.titlu": {
+    "text": "Tratamente",
+    "sens": "Titlul paginii Tratamente."
+  },
+  "tratamente.intro": {
+    "text": "Curele și vaccinurile date la tot porumbarul sau la un grup. Fiecare porumbel le are și în jurnalul lui.",
+    "sens": "Rândul de sub titlul paginii Tratamente."
+  },
+  "tratamente.nou": {
+    "text": "Tratament nou",
+    "sens": "Butonul care deschide fișa unui tratament nou și titlul ei."
+  },
+  "tratamente.niciunul": {
+    "text": "Niciun tratament încă",
+    "sens": "Pagina Tratamente când nu e scris niciun tratament."
+  },
+  "tratamente.niciunul_text": {
+    "text": "Scrie aici cura sau vaccinul, o singură dată pentru tot porumbarul. Pigeonrama îți amintește când începe și când se termină.",
+    "sens": "Explicația de pe pagina Tratamente goală."
+  },
+  "tratamente.in_curs": {
+    "text": "În curs",
+    "sens": "Titlul listei cu tratamentele care se dau acum."
+  },
+  "tratamente.urmeaza": {
+    "text": "Urmează",
+    "sens": "Titlul listei cu tratamentele care încep mai târziu."
+  },
+  "tratamente.gata": {
+    "text": "Gata",
+    "sens": "Titlul listei cu tratamentele terminate sau oprite."
+  },
+  "tratamente.mai_multe": {
+    "text": "Mai multe",
+    "sens": "Butonul de sub tratamentele terminate care aduce altele, mai vechi."
+  },
+  "tratamente.n_porumbei": {
+    "one": "{count} porumbel",
+    "few": "{count} porumbei",
+    "other": "{count} de porumbei",
+    "sens": "Câți porumbei primesc tratamentul (în listă, în fișă și în detaliu)."
+  },
+  "tratamente.n_zile": {
+    "one": "{count} zi",
+    "few": "{count} zile",
+    "other": "{count} de zile",
+    "sens": "Câte zile ține tratamentul, lângă perioadă."
+  },
+  "tratamente.azi": {
+    "text": "azi",
+    "sens": "Starea unui tratament de o singură zi care se dă azi."
+  },
+  "tratamente.ziua_din": {
+    "text": "ziua {zi} din {zile}",
+    "sens": "Starea unui tratament în curs. {zi} = ziua de azi a tratamentului, {zile} = câte zile are."
+  },
+  "tratamente.incepe_pe": {
+    "text": "începe pe {data}",
+    "sens": "Starea unui tratament care urmează. {data} = prima zi."
+  },
+  "tratamente.terminat_pe": {
+    "text": "terminat pe {data}",
+    "sens": "Starea unui tratament terminat. {data} = ultima zi."
+  },
+  "tratamente.oprit_pe": {
+    "text": "oprit pe {data}",
+    "sens": "Starea unui tratament oprit înainte de sfârșit. {data} = ziua opririi."
+  },
+  "tratamente.stare_in_curs": {
+    "text": "În curs",
+    "sens": "Pastila de stare a unui tratament care se dă acum."
+  },
+  "tratamente.stare_urmeaza": {
+    "text": "Urmează",
+    "sens": "Pastila de stare a unui tratament care n-a început."
+  },
+  "tratamente.stare_gata": {
+    "text": "Gata",
+    "sens": "Pastila de stare a unui tratament terminat."
+  },
+  "tratamente.stare_anulat": {
+    "text": "Oprit",
+    "sens": "Pastila de stare a unui tratament oprit înainte de sfârșit."
+  },
+  "tratamente.repeta_nu": {
+    "text": "Nu",
+    "sens": "„Se repetă”: tratamentul nu se repetă."
+  },
+  "tratamente.repeta_peste": {
+    "one": "Peste {count} zi de la început",
+    "few": "Peste {count} zile de la început",
+    "other": "Peste {count} de zile de la început",
+    "sens": "„Se repetă”: următorul tratament începe după atâtea zile, socotite de la începutul acestuia."
+  },
+  "tratamente.repeta_anual": {
+    "text": "În fiecare an, în aceeași zi",
+    "sens": "„Se repetă”: următorul tratament e peste un an, în aceeași zi și lună."
+  },
+  "tratamente.fel": {
+    "text": "Fel",
+    "sens": "Eticheta: tratament sau vaccin."
+  },
+  "tratamente.cum": {
+    "text": "Cum",
+    "sens": "Eticheta: cum se dă (în apă, în hrană, pastilă, injecție, picături)."
+  },
+  "tratamente.perioada": {
+    "text": "Perioada",
+    "sens": "Eticheta zilelor tratamentului (de la … până la …)."
+  },
+  "tratamente.cui": {
+    "text": "Cui",
+    "sens": "Eticheta: cui i se dă (tot porumbarul, un grup, porumbei aleși)."
+  },
+  "tratamente.se_repeta": {
+    "text": "Se repetă",
+    "sens": "Eticheta repetării tratamentului."
+  },
+  "tratamente.vezi_urmatorul": {
+    "text": "Vezi tratamentul următor",
+    "sens": "Legătura către tratamentul următor din repetare, deja planificat."
+  },
+  "tratamente.modifica": {
+    "text": "Modifică",
+    "sens": "Butonul care deschide fișa tratamentului ca să fie schimbată."
+  },
+  "tratamente.modifica_titlu": {
+    "text": "Modifică tratamentul",
+    "sens": "Titlul fișei când omul schimbă un tratament."
+  },
+  "tratamente.opreste": {
+    "text": "Oprește tratamentul",
+    "sens": "Butonul care oprește azi un tratament în curs (intrările din jurnal rămân)."
+  },
+  "tratamente.sterge": {
+    "text": "Șterge tratamentul",
+    "sens": "Butonul care șterge tratamentul cu tot cu intrările lui din jurnal."
+  },
+  "tratamente.porumbeii": {
+    "text": "Porumbeii",
+    "sens": "Titlul listei cu porumbeii care primesc tratamentul."
+  },
+  "tratamente.lista_se_fixeaza": {
+    "text": "Lista se fixează în ziua de început, după starea porumbeilor din ziua aceea.",
+    "sens": "Sub porumbeii unui tratament care n-a început (dat unui grup): lista de acum se poate schimba până atunci."
+  },
+  "tratamente.fara_porumbei": {
+    "text": "Niciun porumbel.",
+    "sens": "Lista porumbeilor unui tratament e goală."
+  },
+  "tratamente.opreste_titlu": {
+    "text": "Oprești tratamentul azi?",
+    "sens": "Titlul confirmării înainte de oprirea unui tratament în curs."
+  },
+  "tratamente.opreste_text": {
+    "text": "Intrările din jurnal rămân, cu „oprit pe {zi}”.",
+    "sens": "Rând în confirmarea opririi. {zi} = data de azi."
+  },
+  "tratamente.opreste_urmatorul": {
+    "text": "Tratamentul următor, planificat din repetare, se șterge.",
+    "sens": "Rând în confirmarea opririi, când tratamentul are deja planificat următorul."
+  },
+  "tratamente.opreste_da": {
+    "text": "Da, oprește",
+    "sens": "Butonul de confirmare a opririi tratamentului."
+  },
+  "tratamente.sterge_titlu": {
+    "text": "Ștergi tratamentul?",
+    "sens": "Titlul confirmării înainte de ștergerea unui tratament."
+  },
+  "tratamente.sterge_jurnal": {
+    "text": "Se șterg și intrările lui din jurnalul porumbeilor.",
+    "sens": "Rând în confirmarea ștergerii unui tratament început."
+  },
+  "tratamente.sterge_urmatorul": {
+    "text": "Se șterge și tratamentul următor, planificat din repetare.",
+    "sens": "Rând în confirmarea ștergerii, când tratamentul are deja planificat următorul."
+  },
+  "tratamente.oprit_nu_se_modifica": {
+    "text": "Un tratament oprit nu se mai modifică. Îl poți doar șterge.",
+    "sens": "Când omul deschide „Modifică” la un tratament oprit."
+  },
+  "tratamente.vezi_tratamentul": {
+    "text": "Vezi tratamentul",
+    "sens": "Legătura către tratament (de ex. la intrarea din jurnal scrisă de un tratament, în locul lui „Șterge”)."
+  },
+  "tratamente.ce_dai": {
+    "text": "Ce dai",
+    "sens": "Eticheta: boala / vaccinul (din listă) sau numele scris de om."
+  },
+  "tratamente.alege_din_lista": {
+    "text": "Alege din listă…",
+    "sens": "Primul rând, gol, al listei „Ce dai”."
+  },
+  "tratamente.altul": {
+    "text": "Altul… (scriu eu)",
+    "sens": "Ultimul rând al listei „Ce dai”: omul scrie singur numele."
+  },
+  "tratamente.scrie_ce_dai": {
+    "text": "Scrie ce dai",
+    "sens": "Câmpul cu numele scris de om, după „Altul…”."
+  },
+  "tratamente.exemplu_nume": {
+    "text": "de ex. Ronidazol 10%",
+    "sens": "Exemplul din câmpul cu numele scris de om."
+  },
+  "tratamente.aleg_eu": {
+    "text": "Aleg eu porumbeii",
+    "sens": "Al cincilea răspuns la „Cui”: omul bifează porumbeii."
+  },
+  "tratamente.alesi_n": {
+    "one": "Ai ales {count} porumbel",
+    "few": "Ai ales {count} porumbei",
+    "other": "Ai ales {count} de porumbei",
+    "sens": "Sub „Cui”, la „Aleg eu”: câți porumbei sunt bifați."
+  },
+  "tratamente.cauta_porumbei": {
+    "text": "Caută după inel sau nume",
+    "sens": "Câmpul de căutare deasupra porumbeilor de bifat."
+  },
+  "tratamente.fara_porumbei_vii": {
+    "text": "Nu ai porumbei în porumbar.",
+    "sens": "La „Aleg eu”, când contul n-are porumbei proprii vii."
+  },
+  "tratamente.niciun_porumbel_gasit": {
+    "text": "Niciun porumbel nu se potrivește.",
+    "sens": "La „Aleg eu”, când căutarea nu găsește nimic."
+  },
+  "tratamente.incepe": {
+    "text": "Începe",
+    "sens": "Eticheta primei zile a tratamentului."
+  },
+  "tratamente.cate_zile": {
+    "text": "Câte zile",
+    "sens": "Eticheta: câte zile se dă tratamentul."
+  },
+  "tratamente.zile_interval": {
+    "text": "de la 1 la 60",
+    "sens": "Ajutor sub „Câte zile”."
+  },
+  "tratamente.zile_gresit": {
+    "text": "La „Câte zile” scrie un număr de la 1 la 60.",
+    "sens": "Când numărul de zile nu e bun."
+  },
+  "tratamente.o_zi": {
+    "text": "O singură zi: {data}.",
+    "sens": "Sub „Câte zile”, la un tratament de o zi. {data} = ziua."
+  },
+  "tratamente.se_termina": {
+    "text": "Se termină pe {data}.",
+    "sens": "Sub „Câte zile”: ultima zi, socotită. {data} = ultima zi."
+  },
+  "tratamente.repeta_dupa_zile": {
+    "text": "Peste un număr de zile",
+    "sens": "Răspuns la „Se repetă”: următorul începe după atâtea zile (omul scrie numărul)."
+  },
+  "tratamente.repeta_an": {
+    "text": "Peste 1 an, în aceeași zi",
+    "sens": "Răspuns la „Se repetă”: următorul e peste un an, în aceeași zi și lună."
+  },
+  "tratamente.peste_cate_zile": {
+    "text": "Peste câte zile de la început",
+    "sens": "Câmpul cu numărul de zile până la următorul tratament."
+  },
+  "tratamente.repetare_interval": {
+    "text": "de la 1 la 365",
+    "sens": "Ajutor sub „Peste câte zile”."
+  },
+  "tratamente.repetare_gresita": {
+    "text": "La „Peste câte zile” scrie un număr de la 1 la 365.",
+    "sens": "Când numărul de zile până la repetare nu e bun."
+  },
+  "tratamente.urmatorul_pe": {
+    "text": "Următorul începe pe {data}.",
+    "sens": "Sub „Se repetă”: când începe tratamentul următor. {data} = prima lui zi."
+  },
+  "tratamente.nota_hint": {
+    "text": "doza sau ce vrei să ții minte; nu e obligatoriu",
+    "sens": "Ajutor lângă câmpul Notă din fișa tratamentului."
+  },
+  "tratamente.salveaza": {
+    "text": "Salvează tratamentul",
+    "sens": "Butonul care salvează fișa tratamentului."
+  },
+  "tratamente.salvezi_titlu": {
+    "text": "Salvezi schimbările?",
+    "sens": "Titlul confirmării înainte de salvarea unui tratament schimbat (dedesubt, lista schimbărilor)."
+  },
+  "tratamente.salvezi_da": {
+    "text": "Da, salvează",
+    "sens": "Butonul de confirmare a schimbărilor la un tratament."
+  },
+  "tratamente.jurnal_se_rescrie": {
+    "text": "Intrările din jurnalul porumbeilor se pun la zi.",
+    "sens": "Rând în confirmarea schimbării unui tratament început."
+  },
+  "tratamente.banda_in_curs": {
+    "text": "În curs: {nume}, ziua {zi} din {zile}",
+    "sens": "Rândul de pe Panou pentru un tratament în curs. {nume} = boala / vaccinul, {zi} = ziua de azi, {zile} = câte zile are."
+  },
+  "tratamente.banda_in_curs_azi": {
+    "text": "În curs: {nume}, azi",
+    "sens": "Rândul de pe Panou pentru un tratament de o singură zi, dat azi. {nume} = boala / vaccinul."
+  },
+  "tratamente.banda_urmeaza": {
+    "text": "Urmează: {nume}, pe {data}",
+    "sens": "Rândul de pe Panou pentru un tratament care începe în următoarele 30 de zile. {nume} = boala / vaccinul, {data} = prima zi."
+  },
+  "tratamente.toate": {
+    "text": "Toate tratamentele",
+    "sens": "Legătura de pe Panou către pagina Tratamente."
+  },
+  "cuib.titlu": {
+    "text": "Cuiburile",
+    "sens": "Titlul benzii de pe Panou cu ce e de făcut la cuiburi azi și în următoarele zile (al doilea ou, mirarea ouălor, ieșirea puilor, inelarea)."
+  },
+  "cuib.intarziate": {
+    "text": "Întârziate",
+    "sens": "Secțiunea din banda „Cuiburile” de pe Panou cu ce trebuia făcut deja (de ex. puii de inelat după ultima zi). Apare prima, cu roșu."
+  },
+  "cuib.azi": {
+    "text": "Azi",
+    "sens": "Secțiunea din banda „Cuiburile” de pe Panou cu ce e de făcut azi."
+  },
+  "cuib.maine": {
+    "text": "Mâine",
+    "sens": "Secțiunea din banda „Cuiburile” de pe Panou cu ce e de făcut mâine."
+  },
+  "cuib.urmatoarele": {
+    "text": "Următoarele zile",
+    "sens": "Secțiunea din banda „Cuiburile” de pe Panou cu ce urmează peste 2–3 zile; fiecare rând are data la capăt."
+  },
+  "cuib.cuibul": {
+    "text": "Cuibul {n}",
+    "sens": "Începutul unui rând din banda „Cuiburile” de pe Panou, când perechea are numărul cuibului pus. {n} = numărul cuibului (de ex. „7”). Fără număr, rândul începe cu perechea („Fulger × Vânta”)."
+  },
+  "cuib.doica": {
+    "text": "ouă de la {pereche}",
+    "sens": "Pe un rând din bandă: ouăle din cuib sunt ale altei perechi (cuibul e al doicii, care le clocește). {pereche} = „cuibul 3” sau „Fulger × Vânta”."
+  },
+  "cuib.ou2": {
+    "text": "al doilea ou",
+    "sens": "Ce e de făcut pe un rând din bandă: e așteptat al doilea ou (se scrie după „Cuibul 7 · ”)."
+  },
+  "cuib.ou2_intrebare": {
+    "text": "doar un ou?",
+    "sens": "Al doilea ou n-a venit nici după 4 zile de la primul: poate ponta are doar un ou."
+  },
+  "cuib.mirare": {
+    "text": "mirarea ouălor (la lumină)",
+    "sens": "Ce e de făcut pe un rând din bandă: ouăle se privesc la lumină, să se vadă care sunt limpezi (nefecundate)."
+  },
+  "cuib.eclozare": {
+    "text": "pot ieși puii (până pe {pana})",
+    "sens": "Ce e de făcut pe un rând din bandă: zilele în care pot ieși puii din ouă. {pana} = ultima zi așteptată (ziua 19 de la primul ou)."
+  },
+  "cuib.eclozare_intrebare": {
+    "text": "au ieșit puii?",
+    "sens": "A trecut ziua 19 de la primul ou și ieșirea puilor nu e trecută."
+  },
+  "cuib.inelare": {
+    "one": "inelează {count} pui",
+    "few": "inelează {count} pui",
+    "other": "inelează {count} de pui",
+    "sens": "Ce e de făcut pe un rând din bandă: puii ieșiți care încă n-au inel. {count} = câți."
+  },
+  "cuib.ultima_zi": {
+    "text": "ultima zi!",
+    "sens": "Azi e ultima zi în care puii se mai pot inela (ziua 8 de la ieșire); scris cu roșu."
+  },
+  "cuib.intarziat": {
+    "text": "întârziat",
+    "sens": "Eticheta roșie pe un rând din bandă: zilele momentului au trecut și nu e trecut nimic."
+  },
+  "cuib.a_venit_azi": {
+    "text": "A venit azi",
+    "sens": "Buton: al doilea ou a venit azi (se scrie data de azi; se poate schimba pe fișa perechii)."
+  },
+  "cuib.doar_unul": {
+    "text": "Doar unul",
+    "sens": "Buton: ponta are doar un ou (al doilea nu mai vine)."
+  },
+  "cuib.toate_bune": {
+    "text": "Toate bune",
+    "sens": "Buton după mirare: toate ouăle sunt bune (fecundate)."
+  },
+  "cuib.limpezi": {
+    "text": "Limpezi…",
+    "sens": "Buton după mirare: unele ouă sunt limpezi (nefecundate); deschide alegerea numărului."
+  },
+  "cuib.limpezi_n": {
+    "text": "Limpezi: {n}",
+    "sens": "Buton după mirare: {n} ouă limpezi (când e un singur ou de ales, se apasă direct)."
+  },
+  "cuib.cate_limpezi": {
+    "text": "Câte ouă sunt limpezi?",
+    "sens": "Întrebarea de deasupra butoanelor cu numere (1, 2 …), după „Limpezi…”."
+  },
+  "cuib.au_iesit": {
+    "text": "Au ieșit puii…",
+    "sens": "Buton: au ieșit puii azi; deschide alegerea numărului."
+  },
+  "cuib.au_iesit_n": {
+    "text": "Au ieșit: {n}",
+    "sens": "Buton: azi au ieșit {n} pui (când e un singur ou bun, se apasă direct)."
+  },
+  "cuib.cati_pui": {
+    "text": "Câți pui au ieșit?",
+    "sens": "Întrebarea de deasupra butoanelor cu numere (1, 2 …), după „Au ieșit puii…”."
+  },
+  "cuib.n_au_iesit": {
+    "text": "N-au ieșit",
+    "sens": "Buton: puii n-au ieșit; ouăle rămase se trec ca limpezi și ieșirea puilor nu mai e așteptată."
+  },
+  "cuib.n_au_iesit_titlu": {
+    "text": "N-au ieșit puii?",
+    "sens": "Titlul ferestrei de confirmare după „N-au ieșit”."
+  },
+  "cuib.n_au_iesit_text": {
+    "one": "Oul rămas se trece ca limpede (din el n-a ieșit pui). Se poate schimba pe fișa perechii.",
+    "few": "Cele {count} ouă rămase se trec ca limpezi (din ele n-au ieșit pui). Se poate schimba pe fișa perechii.",
+    "other": "Cele {count} de ouă rămase se trec ca limpezi (din ele n-au ieșit pui). Se poate schimba pe fișa perechii.",
+    "sens": "Explicația din fereastra de confirmare „N-au ieșit”. {count} = câte ouă au rămas."
+  },
+  "cuib.n_au_iesit_da": {
+    "text": "Da, n-au ieșit",
+    "sens": "Butonul de confirmare din fereastra „N-au ieșit puii?”."
+  },
+  "cuib.ineleaza": {
+    "text": "Inelează",
+    "sens": "Buton: deschide inelarea puilor pe fișa perechii, cu inelul următor propus."
+  },
+  "cuib.nu_inelez": {
+    "text": "Nu inelez",
+    "sens": "Buton: puii rămași nu se mai inelează (de ex. au murit)."
+  },
+  "cuib.nu_inelez_titlu": {
+    "text": "Nu mai inelezi puii?",
+    "sens": "Titlul ferestrei de confirmare după „Nu inelez”."
+  },
+  "cuib.nu_inelez_text": {
+    "text": "Puii neinelați se scot din pontă (de ex. au murit) și inelarea nu mai apare în bandă. Se poate schimba pe fișa perechii.",
+    "sens": "Explicația din fereastra de confirmare „Nu inelez”."
+  },
+  "cuib.nu_inelez_da": {
+    "text": "Da, nu-i inelez",
+    "sens": "Butonul de confirmare din fereastra „Nu mai inelezi puii?”."
+  },
+  "cuib.nu_mai_urmari": {
+    "text": "Nu mai urmări",
+    "sens": "Buton mic pe fiecare rând din bandă: ponta nu mai apare în bandă, fără să se scrie altceva pe ea. Pe fișa perechii se poate da „Urmărește din nou”."
+  },
+  "cuib.nu_mai_urmari_titlu": {
+    "text": "Nu mai urmărești ponta?",
+    "sens": "Titlul ferestrei de confirmare după „Nu mai urmări” din banda de cuiburi."
+  },
+  "cuib.nu_mai_urmari_text": {
+    "text": "Ponta iese din bandă și notificările ei se opresc, inclusiv ultima zi de inelare. Pe fișa perechii se poate da oricând „Urmărește din nou”.",
+    "sens": "Explicația din fereastra de confirmare „Nu mai urmărești ponta?”. „Urmărește din nou” e butonul de pe fișa perechii care pornește la loc urmărirea."
+  },
+  "cuib.nu_mai_urmari_da": {
+    "text": "Da, nu mai urmări",
+    "sens": "Butonul de confirmare din fereastra „Nu mai urmărești ponta?”."
+  },
+  "cont.sub_amintiri": {
+    "text": "Notificări",
+    "sens": "Eticheta din banda Cont: setările pentru amintiri (notificări pe telefon și email)."
+  },
+  "amintiri.titlu": {
+    "text": "Notificări",
+    "sens": "Titlul secțiunii din Cont."
+  },
+  "amintiri.explicatie": {
+    "text": "Primești o notificare când urmează un tratament sau un vaccin.",
+    "sens": "Explicația de sub titlul secțiunii Amintiri."
+  },
+  "amintiri.porneste": {
+    "text": "Primesc notificări pe telefonul ăsta",
+    "sens": "Butonul mare; la apăsare telefonul întreabă dacă are voie să trimită notificări."
+  },
+  "amintiri.telefon_activ": {
+    "text": "Telefonul ăsta primește notificări.",
+    "sens": "Stare: notificările sunt pornite pe acest telefon."
+  },
+  "amintiri.proba": {
+    "text": "Trimite o probă",
+    "sens": "Buton: trimite o notificare de probă pe acest telefon."
+  },
+  "amintiri.opreste": {
+    "text": "Opresc pe telefonul ăsta",
+    "sens": "Buton: telefonul nu mai primește notificări."
+  },
+  "amintiri.proba_ok": {
+    "text": "Ți-am trimis o probă. Ar trebui să apară în câteva secunde.",
+    "sens": "Mesaj după ce s-a trimis notificarea de probă."
+  },
+  "amintiri.proba_expirat": {
+    "text": "Telefonul nu mai primește notificări. Apasă din nou pe „Primesc notificări pe telefonul ăsta”.",
+    "sens": "Mesaj când notificarea de probă nu mai ajunge la telefon (abonamentul a expirat)."
+  },
+  "amintiri.proba_eroare": {
+    "text": "Nu a mers acum. Mai încearcă peste un minut.",
+    "sens": "Mesaj când notificarea de probă n-a putut fi trimisă."
+  },
+  "amintiri.eroare_pornire": {
+    "text": "Nu am putut porni notificările pe telefon. Mai încearcă puțin mai târziu.",
+    "sens": "Mesaj când abonarea la notificări a eșuat."
+  },
+  "amintiri.permisiune_neacordata": {
+    "text": "Telefonul n-a primit voie să trimită notificări. Apasă din nou butonul și alege „Permite”.",
+    "sens": "Când omul a închis fereastra telefonului care întreabă de notificări fără să aleagă „Permite” (nici n-a blocat)."
+  },
+  "amintiri.ios_titlu": {
+    "text": "Pe iPhone, notificările merg doar din iconița de pe ecranul principal. Fă așa:",
+    "sens": "Titlul pașilor pentru iPhone, când aplicația e deschisă în Safari."
+  },
+  "amintiri.ios_pas1": {
+    "text": "Apasă butonul „Partajează” din Safari (pătratul cu săgeată în sus).",
+    "sens": "Pasul 1 pentru iPhone."
+  },
+  "amintiri.ios_pas2": {
+    "text": "Alege „Adaugă pe ecranul principal”.",
+    "sens": "Pasul 2 pentru iPhone (cum se numește în iOS în română)."
+  },
+  "amintiri.ios_pas3": {
+    "text": "Deschide Pigeonrama din iconița nouă și revino aici.",
+    "sens": "Pasul 3 pentru iPhone."
+  },
+  "amintiri.nesuportat": {
+    "text": "Telefonul acesta nu primește notificări. Ce urmează vezi pe Panou, în aplicație.",
+    "sens": "Când browserul nu poate primi notificări."
+  },
+  "amintiri.refuzat": {
+    "text": "Ai blocat notificările pentru Pigeonrama. Le repornești din setările telefonului (la Notificări, sau în setările site-ului din browser), apoi deschizi din nou pagina asta.",
+    "sens": "Când omul a refuzat permisiunea pentru notificări."
+  },
+  "amintiri.telefoane": {
+    "one": "Notificările merg pe {count} telefon.",
+    "few": "Notificările merg pe {count} telefoane.",
+    "other": "Notificările merg pe {count} de telefoane.",
+    "sens": "{count} = câte telefoane sunt abonate în total."
+  },
+  "amintiri.email": {
+    "text": "Primesc notificări pe email",
+    "sens": "Bifa pentru rezumatul de seară trimis pe email."
+  },
+  "amintiri.email_explicatie": {
+    "text": "Un rezumat seara, cu ce urmează.",
+    "sens": "Explicația bifei pentru email."
+  },
+  "eroare.import_randuri": {
+    "text": "Tabelul trebuie să aibă cel puțin un rând și cel mult {max} de rânduri.",
+    "sens": "Importul din Excel: tabel gol sau prea mare. {max} = numărul maxim de rânduri (3000)."
+  },
+  "eroare.import_fara_anulare": {
+    "text": "Nu mai e niciun import de anulat. Se poate anula doar ultimul import din Excel, cel mult 7 zile.",
+    "sens": "Importul din Excel: „Anulează importul” când ultimul import a fost deja anulat, e mai vechi de 7 zile sau nu există."
+  },
+  "import_excel.fara_inel": {
+    "text": "Rândul nu are inel. Porumbelul îl poți adăuga de mână.",
+    "sens": "Rezumatul importului din Excel: rând sărit pentru că nu are inel."
+  },
+  "import_excel.inel_necitit": {
+    "text": "Inelul {inel} nu poate fi citit. Am sărit rândul.",
+    "sens": "Rezumatul importului din Excel: inelul nu se citește și nici nu se poate păstra cum e scris. {inel} = textul din celulă."
+  },
+  "import_excel.inel_necitit_pus": {
+    "text": "Inelul {inel} nu poate fi citit. L-am trecut așa cum e scris.",
+    "sens": "Rezumatul importului din Excel: inelul nu se citește, dar porumbelul s-a adăugat cu inelul scris ca în tabel."
+  },
+  "import_excel.inel_hu_asociatie": {
+    "text": "La inelul unguresc {inel} lipsește numărul asociației (de ex. HU-2024-29-12345). Am sărit rândul.",
+    "sens": "Rezumatul importului din Excel: inel maghiar fără numărul organizatorului regional (cifrele după an)."
+  },
+  "import_excel.dublura": {
+    "text": "Inelul {inel} apare deja în tabel, pe rândul {rand}. Am păstrat primul rând.",
+    "sens": "Rezumatul importului din Excel: același inel de două ori în tabel. {rand} = numărul rândului din Excel unde apare prima dată."
+  },
+  "import_excel.parinte_necitit_tata": {
+    "text": "Inelul tatălui, {parinte}, nu poate fi citit. Nu l-am legat.",
+    "sens": "Rezumatul importului din Excel: inelul din coloana Tată nu se citește. {parinte} = textul din celulă."
+  },
+  "import_excel.parinte_necitit_mama": {
+    "text": "Inelul mamei, {parinte}, nu poate fi citit. Nu l-am legat.",
+    "sens": "Rezumatul importului din Excel: inelul din coloana Mamă nu se citește. {parinte} = textul din celulă."
+  },
+  "import_excel.conflict_sex_mascul": {
+    "text": "{inel} e în program mascul, iar în tabel scrie altfel. Am păstrat ce era.",
+    "sens": "Rezumatul importului din Excel: sexul din tabel diferă de cel din program."
+  },
+  "import_excel.conflict_sex_femela": {
+    "text": "{inel} e în program femelă, iar în tabel scrie altfel. Am păstrat ce era.",
+    "sens": "Rezumatul importului din Excel: sexul din tabel diferă de cel din program."
+  },
+  "import_excel.conflict_alt_tata": {
+    "text": "La {inel} programul are deja tată {are}, iar în tabel scrie {tabel}. Am păstrat ce era.",
+    "sens": "Rezumatul importului din Excel: porumbelul are deja alt tată. {are} = inelul tatălui din program, {tabel} = inelul din tabel."
+  },
+  "import_excel.conflict_alta_mama": {
+    "text": "La {inel} programul are deja mamă {are}, iar în tabel scrie {tabel}. Am păstrat ce era.",
+    "sens": "Rezumatul importului din Excel: porumbelul are deja altă mamă. {are} = inelul mamei din program, {tabel} = inelul din tabel."
+  },
+  "import_excel.conflict_ciclu": {
+    "text": "{parinte} nu poate fi părintele lui {copil}: ar ajunge propriul lui strămoș. Nu l-am legat.",
+    "sens": "Rezumatul importului din Excel: legătura ar face un cerc în arbore (un porumbel strămoș al lui însuși)."
+  },
+  "import_excel.rand_refuzat": {
+    "text": "Rândul nu a putut fi adăugat: {motiv}",
+    "sens": "Rezumatul importului din Excel: fișa porumbelului a fost refuzată. {motiv} = mesajul de eroare al fișei."
+  },
+  "titlu.excel": {
+    "text": "Adu porumbeii din Excel · Pigeonrama",
+    "sens": "Titlul ferestrei pe pagina de import din Excel."
+  },
+  "excel.intro": {
+    "text": "Ai porumbeii într-un tabel Excel sau în alt program? Adu-i aici pe toți odată. Inelele pe care le ai deja nu se dublează, iar arborele se leagă singur după tată și mamă.",
+    "sens": "Rândul de sub titlul Panoului pe pagina „Adu porumbeii din Excel”."
+  },
+  "excel.pas1": {
+    "text": "1. Tabelul",
+    "sens": "Importul din Excel, titlul pasului 1 (alegerea fișierului sau lipirea tabelului)."
+  },
+  "excel.alege_fisier": {
+    "text": "Alege fișierul (.xlsx, .xls, .csv)",
+    "sens": "Butonul mare care deschide alegerea fișierului Excel / CSV."
+  },
+  "excel.fisier_ajutor": {
+    "text": "Fișierul se citește aici, pe telefonul sau calculatorul tău, și nu se trimite nicăieri.",
+    "sens": "Sub butonul de alegere a fișierului: liniștește omul că fișierul nu pleacă de pe dispozitiv."
+  },
+  "excel.se_citeste": {
+    "text": "Citesc fișierul…",
+    "sens": "Butonul de alegere a fișierului cât timp se citește fișierul."
+  },
+  "excel.sau_lipeste": {
+    "text": "sau lipește aici tabelul copiat din Excel",
+    "sens": "Eticheta casetei în care omul lipește tabelul copiat (varianta de pe calculator)."
+  },
+  "excel.lipeste_ph": {
+    "text": "Selectează tabelul în Excel, copiază-l (Ctrl+C) și lipește-l aici (Ctrl+V).",
+    "sens": "Textul gri din caseta goală de lipire."
+  },
+  "excel.mai_departe": {
+    "text": "Mai departe",
+    "sens": "Butonul care trece la pasul următor al importului din Excel."
+  },
+  "excel.inapoi": {
+    "text": "Înapoi",
+    "sens": "Butonul care se întoarce la pasul de dinainte al importului din Excel."
+  },
+  "excel.fisier_mare": {
+    "text": "Fișierul e prea mare (cel mult 10 MB). Salvează în Excel doar foaia cu porumbeii și încearcă din nou.",
+    "sens": "Eroare: fișierul ales are peste 10 MB."
+  },
+  "excel.fisier_necitit": {
+    "text": "Nu am putut citi fișierul. Încearcă un fișier .xlsx, .xls sau .csv, sau copiază tabelul din Excel și lipește-l aici.",
+    "sens": "Eroare: fișierul ales nu se poate citi ca tabel."
+  },
+  "excel.tabel_gol": {
+    "text": "Nu am găsit niciun rând cu porumbei în tabel.",
+    "sens": "Eroare: tabelul lipit sau foaia aleasă nu are rânduri cu date."
+  },
+  "excel.prea_multe_randuri": {
+    "text": "Tabelul are {n} rânduri; se pot aduce cel mult {max} odată. Împarte-l în mai multe bucăți.",
+    "sens": "Eroare: prea multe rânduri. {n} = câte are tabelul, {max} = limita (3.000)."
+  },
+  "excel.pas2": {
+    "text": "2. Ce este în fiecare coloană",
+    "sens": "Importul din Excel, titlul pasului 2 (alegerea coloanelor)."
+  },
+  "excel.pas2_ajutor": {
+    "text": "Am ghicit ce e în fiecare coloană. Verifică și schimbă unde nu e bine.",
+    "sens": "Explicația pasului 2: programul a ghicit coloanele, omul le verifică."
+  },
+  "excel.foaia": {
+    "text": "Foaia din fișier",
+    "sens": "Lista foilor, când fișierul Excel are mai multe foi."
+  },
+  "excel.sursa_lipit": {
+    "text": "Tabelul lipit",
+    "sens": "În locul numelui fișierului, când omul a lipit tabelul."
+  },
+  "excel.randuri": {
+    "one": "{count} rând",
+    "few": "{count} rânduri",
+    "other": "{count} de rânduri",
+    "sens": "Câte rânduri cu date are tabelul (fără titlu)."
+  },
+  "excel.primul_rand_titlu": {
+    "text": "Primul rând e titlu",
+    "sens": "Bifa: primul rând din tabel are numele coloanelor, nu un porumbel."
+  },
+  "excel.rand_titlu": {
+    "text": "Rândul {n} e titlu",
+    "sens": "Bifa: rândul {n} din tabel (numărul din Excel) are numele coloanelor; rândurile de deasupra lui (titlul tabelului) nu se iau."
+  },
+  "excel.coloana": {
+    "text": "Coloana {litera}",
+    "sens": "Pe cardul unei coloane: litera coloanei ca în Excel (A, B, C …)."
+  },
+  "excel.goala": {
+    "text": "(goală)",
+    "sens": "Pe cardul unei coloane fără nicio valoare."
+  },
+  "excel.ce_este": {
+    "text": "Ce este",
+    "sens": "Eticheta listei din care omul alege ce conține coloana."
+  },
+  "excel.doar_20": {
+    "text": "Am luat doar primele {max} coloane.",
+    "sens": "Avertisment: tabelul are mai mult de 20 de coloane. {max} = 20."
+  },
+  "excel.tara_fara": {
+    "text": "Inelele fără țară sunt din:",
+    "sens": "Lista de țări: apare când inelele din tabel nu au țara scrisă (de ex. 24-0117345)."
+  },
+  "excel.tara_ajutor": {
+    "text": "Pun țara doar la inelele care nu se citesc altfel.",
+    "sens": "Sub lista de țări: inelele care au deja țara rămân neatinse."
+  },
+  "excel.lipseste_inel": {
+    "text": "Alege la o coloană „Inelul (întreg)” sau „Inel – numărul” ca să poți merge mai departe.",
+    "sens": "Pasul 2: fără coloana inelului butonul „Mai departe” nu merge. Numele din ghilimele sunt cele din „excel.camp.inel” și „excel.camp.inel_numar”."
+  },
+  "excel.camp.inel": {
+    "text": "Inelul (întreg)",
+    "sens": "Ce conține coloana: inelul scris întreg (de ex. RO-24-0117345)."
+  },
+  "excel.camp.inel_tara": {
+    "text": "Inel – țara",
+    "sens": "Ce conține coloana: doar țara inelului (inelul scris în bucăți)."
+  },
+  "excel.camp.inel_an": {
+    "text": "Inel – anul",
+    "sens": "Ce conține coloana: doar anul inelului."
+  },
+  "excel.camp.inel_club": {
+    "text": "Inel – asociația / clubul",
+    "sens": "Ce conține coloana: doar asociația sau clubul din inel."
+  },
+  "excel.camp.inel_numar": {
+    "text": "Inel – numărul",
+    "sens": "Ce conține coloana: doar numărul inelului."
+  },
+  "excel.camp.nume": {
+    "text": "Nume",
+    "sens": "Ce conține coloana: numele porumbelului."
+  },
+  "excel.camp.sex": {
+    "text": "Sex",
+    "sens": "Ce conține coloana: sexul."
+  },
+  "excel.camp.culoare": {
+    "text": "Culoare",
+    "sens": "Ce conține coloana: culoarea penajului."
+  },
+  "excel.camp.ochi": {
+    "text": "Culoarea ochilor",
+    "sens": "Ce conține coloana: culoarea ochilor."
+  },
+  "excel.camp.rasa": {
+    "text": "Rasă",
+    "sens": "Ce conține coloana: rasa."
+  },
+  "excel.camp.linii": {
+    "text": "Linii",
+    "sens": "Ce conține coloana: liniile de sânge."
+  },
+  "excel.camp.eclozare": {
+    "text": "Data eclozării",
+    "sens": "Ce conține coloana: data eclozării."
+  },
+  "excel.camp.crescator": {
+    "text": "Crescător",
+    "sens": "Ce conține coloana: crescătorul (de unde vine porumbelul)."
+  },
+  "excel.camp.stare": {
+    "text": "Stare",
+    "sens": "Ce conține coloana: starea porumbelului (activ, vândut …)."
+  },
+  "excel.camp.tata": {
+    "text": "Tată (inelul)",
+    "sens": "Ce conține coloana: inelul tatălui."
+  },
+  "excel.camp.mama": {
+    "text": "Mamă (inelul)",
+    "sens": "Ce conține coloana: inelul mamei."
+  },
+  "excel.camp.observatii": {
+    "text": "Observații",
+    "sens": "Ce conține coloana: observații (merg în textul de pe fișă)."
+  },
+  "excel.camp.ignor": {
+    "text": "Nu iau coloana",
+    "sens": "Coloana nu se aduce în program."
+  },
+  "excel.pas3": {
+    "text": "3. Ce se va întâmpla",
+    "sens": "Importul din Excel, titlul pasului 3 (rezumatul exact înainte de salvare)."
+  },
+  "excel.se_verifica": {
+    "text": "Verific tabelul…",
+    "sens": "Cât timp serverul face rezumatul."
+  },
+  "excel.noi": {
+    "one": "{count} porumbel nou",
+    "few": "{count} porumbei noi",
+    "other": "{count} de porumbei noi",
+    "sens": "Rezumat: câți porumbei noi se vor adăuga."
+  },
+  "excel.exista": {
+    "one": "{count} porumbel există deja (completez doar ce lipsește)",
+    "few": "{count} porumbei există deja (completez doar ce lipsește)",
+    "other": "{count} de porumbei există deja (completez doar ce lipsește)",
+    "sens": "Rezumat: porumbei care sunt deja în cont; la ei se completează doar câmpurile goale."
+  },
+  "excel.stramosi": {
+    "one": "{count} părinte care nu e în tabel → îl trec ca strămoș",
+    "few": "{count} părinți care nu sunt în tabel → îi trec ca strămoși",
+    "other": "{count} de părinți care nu sunt în tabel → îi trec ca strămoși",
+    "sens": "Rezumat: părinții din coloanele Tată / Mamă care nu sunt nici în tabel, nici în cont, devin strămoși („din alt porumbar”)."
+  },
+  "excel.pb.fara_inel": {
+    "one": "{count} rând fără inel (îl sar)",
+    "few": "{count} rânduri fără inel (le sar)",
+    "other": "{count} de rânduri fără inel (le sar)",
+    "sens": "Rezumat: rânduri sărite pentru că nu au inel."
+  },
+  "excel.pb.inel_necitit": {
+    "one": "{count} rând cu inel necitit",
+    "few": "{count} rânduri cu inel necitit",
+    "other": "{count} de rânduri cu inel necitit",
+    "sens": "Rezumat: rânduri al căror inel nu poate fi citit."
+  },
+  "excel.pb.dublura": {
+    "one": "{count} inel scris de două ori (iau primul rând)",
+    "few": "{count} inele scrise de două ori (iau primul rând)",
+    "other": "{count} de inele scrise de două ori (iau primul rând)",
+    "sens": "Rezumat: același inel apare de mai multe ori în tabel; contează primul rând."
+  },
+  "excel.pb.conflict": {
+    "one": "{count} nepotrivire (nu schimb nimic la ea)",
+    "few": "{count} nepotriviri (nu schimb nimic la ele)",
+    "other": "{count} de nepotriviri (nu schimb nimic la ele)",
+    "sens": "Rezumat: tabelul spune altceva decât programul (alt părinte, alt sex); programul păstrează ce era."
+  },
+  "excel.pb.parinte_necitit": {
+    "one": "{count} părinte cu inel necitit (nu-l leg)",
+    "few": "{count} părinți cu inel necitit (nu-i leg)",
+    "other": "{count} de părinți cu inel necitit (nu-i leg)",
+    "sens": "Rezumat: inelul din coloana Tată / Mamă nu se citește, deci părintele nu se leagă."
+  },
+  "excel.pb.total": {
+    "one": "{count} rând cu probleme",
+    "few": "{count} rânduri cu probleme",
+    "other": "{count} de rânduri cu probleme",
+    "sens": "Rezumat: totalul rândurilor cu probleme, când sunt mai mult de 100 (atunci nu le mai numărăm pe feluri)."
+  },
+  "excel.probleme_titlu": {
+    "text": "Rândurile cu probleme",
+    "sens": "Titlul listei de rânduri cu probleme din rezumat."
+  },
+  "excel.rand_n": {
+    "text": "Rândul {n}",
+    "sens": "În lista de probleme: numărul rândului, ca în Excel."
+  },
+  "excel.arata_toate": {
+    "text": "Arată toate ({n})",
+    "sens": "Butonul care arată toată lista de probleme (la început se văd primele 10)."
+  },
+  "excel.lista_primele": {
+    "text": "Lista arată primele {n} din {total}.",
+    "sens": "Sub lista de probleme, când sunt mai mult de 100: {n} = câte se văd, {total} = câte sunt."
+  },
+  "excel.nimic_de_adaugat": {
+    "text": "Din acest tabel nu e nimic de adăugat.",
+    "sens": "Rezumat: niciun porumbel nou, existent sau strămoș."
+  },
+  "excel.adauga": {
+    "text": "Adaugă porumbeii",
+    "sens": "Butonul mare care salvează importul după rezumat."
+  },
+  "excel.se_adauga": {
+    "text": "Adaug porumbeii…",
+    "sens": "Butonul „Adaugă porumbeii” cât timp se salvează."
+  },
+  "excel.gata": {
+    "one": "Gata: am adus {count} porumbel",
+    "few": "Gata: am adus {count} porumbei",
+    "other": "Gata: am adus {count} de porumbei",
+    "sens": "Titlul ecranului de după salvare: câți porumbei noi din tabel au intrat."
+  },
+  "excel.gata_stramosi": {
+    "one": "Am trecut și {count} strămoș (un părinte care nu era în tabel).",
+    "few": "Am trecut și {count} strămoși (părinți care nu erau în tabel).",
+    "other": "Am trecut și {count} de strămoși (părinți care nu erau în tabel).",
+    "sens": "După salvare: câți strămoși noi s-au făcut din coloanele Tată / Mamă."
+  },
+  "excel.gata_existau": {
+    "one": "{count} porumbel era deja în program; la el am completat doar ce lipsea.",
+    "few": "{count} porumbei erau deja în program; la ei am completat doar ce lipsea.",
+    "other": "{count} de porumbei erau deja în program; la ei am completat doar ce lipsea.",
+    "sens": "După salvare: porumbeii care existau și la care s-au completat doar câmpurile goale."
+  },
+  "excel.vezi_porumbeii": {
+    "text": "Vezi porumbeii",
+    "sens": "După salvare: duce la lista porumbeilor."
+  },
+  "excel.alt_tabel": {
+    "text": "Alt tabel",
+    "sens": "După salvare: o ia de la capăt cu alt tabel."
+  },
+  "excel.anuleaza": {
+    "text": "Anulează importul",
+    "sens": "Butonul care anulează ultimul import din Excel (7 zile)."
+  },
+  "excel.se_anuleaza": {
+    "text": "Anulez…",
+    "sens": "Butonul „Anulează importul” cât timp se anulează."
+  },
+  "excel.banda": {
+    "one": "Ultimul import din Excel ({data}): {count} porumbel adus.",
+    "few": "Ultimul import din Excel ({data}): {count} porumbei aduși.",
+    "other": "Ultimul import din Excel ({data}): {count} de porumbei aduși.",
+    "sens": "Banda de sus a paginii de import: ultimul import care se mai poate anula. {data} = ziua și ora importului."
+  },
+  "excel.banda_pana": {
+    "text": "Îl poți anula până pe {data}.",
+    "sens": "Banda de sus: până când se poate anula importul (7 zile). {data} = ziua și ora."
+  },
+  "excel.anulezi_titlu": {
+    "text": "Anulezi ultimul import din Excel?",
+    "sens": "Întrebarea de confirmare înainte de anularea importului."
+  },
+  "excel.anulezi_text": {
+    "text": "Șterg porumbeii aduși atunci, dacă nu i-ai schimbat și nu i-ai folosit între timp, și golesc ce a completat importul. Ce ai scris tu rămâne.",
+    "sens": "Confirmarea anulării: ce se șterge și ce rămâne."
+  },
+  "excel.anulezi_da": {
+    "text": "Da, anulează importul",
+    "sens": "Butonul care confirmă anularea importului."
+  },
+  "excel.anulat": {
+    "one": "Am anulat importul: am șters {count} porumbel.",
+    "few": "Am anulat importul: am șters {count} porumbei.",
+    "other": "Am anulat importul: am șters {count} de porumbei.",
+    "sens": "După anulare: câți porumbei s-au șters (cu tot cu strămoșii făcuți de import)."
+  },
+  "excel.anulat_ramas": {
+    "one": "{count} porumbel a rămas, pentru că l-ai folosit după import.",
+    "few": "{count} porumbei au rămas, pentru că i-ai folosit după import.",
+    "other": "{count} de porumbei au rămas, pentru că i-ai folosit după import.",
+    "sens": "După anulare: porumbeii păstrați pentru că omul i-a schimbat sau folosit după import (jurnal, rezultate, perechi …)."
+  },
+  "instalare.titlu": {
+    "text": "Aplicația pe telefon",
+    "sens": "Titlul cardului cu instalarea aplicației pe ecranul telefonului."
+  },
+  "instalare.explicatie": {
+    "text": "Pune Pigeonrama pe ecranul telefonului, ca pe o aplicație: se deschide cu o atingere, iar notificările vin cu numele Pigeonrama.",
+    "sens": "De ce să instaleze aplicația. Numele Pigeonrama nu se traduce și nu primește terminații."
+  },
+  "instalare.buton": {
+    "text": "Instalează aplicația",
+    "sens": "Butonul care deschide fereastra de instalare a telefonului."
+  },
+  "instalare.gata": {
+    "text": "Gata: Pigeonrama e pe ecranul telefonului. De acum deschide-o de acolo.",
+    "sens": "După ce omul a instalat aplicația."
+  },
+  "instalare.manual": {
+    "text": "Din meniul browserului (cele trei puncte ⋮ sau liniuțele ☰) alege „Instalează aplicația” sau „Adaugă pe ecranul de pornire”.",
+    "sens": "Pe Android, când browserul nu oferă butonul de instalare: pașii din meniul browserului."
+  },
+  "eroare.doar_citire_neconfirmat": {
+    "text": "Confirmă-ți emailul (am trimis un link la înregistrare) ca să poți adăuga și schimba porumbei. Până atunci poți doar să vezi.",
+    "sens": "Cont nou, emailul încă neconfirmat: doar citire, cu pasul de urmat."
+  },
+  "eroare.doar_citire_proba": {
+    "text": "Proba s-a terminat, așa că acum poți doar să vezi porumbeii: nu poți adăuga, schimba sau tipări nimic.{activare}",
+    "sens": "Proba de 30 de zile s-a terminat. {activare} = fraza despre plată sau activare (începe cu spațiu)."
+  },
+  "eroare.termeni_necesari": "Ca să-ți faci cont, trebuie să fii de acord cu termenii și condițiile.",
+  "eroare.email_unica_folosinta": "Adresele de email de unică folosință nu sunt acceptate. Folosește emailul tău obișnuit.",
+  "mail.confirmare.subiect": "Confirmă adresa de email pentru contul tău Pigeonrama",
+  "mail.confirmare.text": {
+    "text": "Bună ziua, {nume},\n\nÎți mulțumim că ți-ai creat un cont Pigeonrama.\n\nPentru a activa contul și a începe perioada de probă gratuită de 30 de zile, te rugăm să îți confirmi adresa de email accesând linkul de mai jos:\n\n{link}\n\nLinkul este valabil 7 zile.\n\nDacă nu ai creat tu acest cont, poți ignora acest mesaj; contul nu va fi activat.\n\nCu stimă,\nEchipa Pigeonrama\nwww.pigeonrama.com\n",
+    "sens": "Mailul de confirmare a emailului, trimis la înscriere; confirmarea pornește proba de 30 de zile."
+  },
+  "cont_nou.termeni_bifa": {
+    "text": "Am citit și am înțeles ",
+    "sens": "Înainte de linkul „termenii”, la bifa din formularul de cont nou (cu spațiul de la final)."
+  },
+  "cont_nou.termeni_link": {
+    "text": "termenii și condițiile",
+    "sens": "Linkul către termenii și condițiile, după „Am citit și am înțeles ”."
+  },
+  "cont_nou.trimis_titlu": "Ți-am trimis un email",
+  "cont_nou.trimis_text": {
+    "text": "Am trimis un link la {email}. Deschide-l ca să-ți pornești proba de 30 de zile. Dacă nu-l găsești, uită-te și în Spam.",
+    "sens": "{email} = adresa pusă de om la înregistrare."
+  },
+  "cont_nou.spre_panou": "Intră în program",
+  "confirma.titlu": "Confirmarea emailului",
+  "confirma.se_confirma": "Se confirmă emailul…",
+  "confirma.proba_pornita": {
+    "text": "Proba a pornit: 30 de zile",
+    "sens": "După confirmarea emailului începe proba gratuită de 30 de zile."
+  },
+  "confirma.confirmat": "Emailul e confirmat.",
+  "confirma.la_panou": "Spre Panou",
+  "confirma.trimite_din_nou": "Trimite din nou linkul",
+  "confirma.trimis": "Ți-am trimis un link nou. Uită-te în email.",
+  "confirma.intra": "Intră în cont ca să ceri un link nou",
+  "banda.neconfirmat": {
+    "text": "Confirmă-ți emailul ca să înceapă proba de 30 de zile: ți-am trimis un link.",
+    "sens": "Banda de sus pentru un cont nou, cu emailul neconfirmat."
+  },
+  "banda.trimite_din_nou": {
+    "text": "Trimite din nou",
+    "sens": "Buton: se trimite din nou emailul cu linkul de confirmare."
+  },
+  "banda.trimis": "Ți-am trimis linkul din nou.",
+  "banda.proba": {
+    "one": "Ești în proba gratuită până pe {data} (a mai rămas {count} zi). Poți folosi aproape tot; pedigree-ul tipărit și codul QR merg pentru un singur porumbel, iar vânzarea merge cu abonamentul plătit.",
+    "few": "Ești în proba gratuită până pe {data} (au mai rămas {count} zile). Poți folosi aproape tot; pedigree-ul tipărit și codul QR merg pentru un singur porumbel, iar vânzarea merge cu abonamentul plătit.",
+    "other": "Ești în proba gratuită până pe {data} (au mai rămas {count} de zile). Poți folosi aproape tot; pedigree-ul tipărit și codul QR merg pentru un singur porumbel, iar vânzarea merge cu abonamentul plătit.",
+    "sens": "Banda de sus, în timpul probei gratuite de 30 de zile. {data} = ultima zi a probei."
+  },
+  "banda.proba_scurt": {
+    "text": "Probă gratuită până pe {data}",
+    "sens": "Pe telefon, banda de probă scurtă (un rând), urmată de butonul „Detalii” care deschide textul întreg banda.proba."
+  },
+  "banda.detalii": "Detalii",
+  "banda.mai_putin": "Mai puțin",
+  "banda.proba_gata": {
+    "text": "Proba s-a terminat: poți vedea porumbeii, dar nu poți adăuga, schimba sau tipări nimic.{activare}",
+    "sens": "{activare} = fraza despre activare (începe cu spațiu); goală când se poate plăti online."
+  },
+  "cont.proba_pana": {
+    "text": "Probă gratuită până pe {data}",
+    "sens": "Starea din Cont → Abonament în timpul probei."
+  },
+  "cont.neconfirmat": "Emailul nu e confirmat încă. Proba de 30 de zile pornește după ce deschizi linkul din email.",
+  "cont.proba_gata": {
+    "text": "Proba s-a terminat pe {data}. Acum poți doar să vezi porumbeii.",
+    "sens": "{data} = ziua în care s-a terminat proba."
+  },
+  "eroare.tipar_fara_abonament": {
+    "text": "Pedigree-ul tipărit, PDF-ul și codul QR merg cu abonamentul plătit. Porumbeii îi vezi în continuare.{activare}",
+    "sens": "Contul fără abonament (proba s-a terminat) nu mai scoate pedigree-uri din aplicație. {activare} = fraza despre activare (începe cu spațiu)."
+  },
+  "eroare.proba_alege_porumbel": {
+    "text": "În proba de 30 de zile poți tipări pedigree-ul și pune codul QR pentru un singur porumbel. Deschide porumbelul ales și apasă „Tipărește pedigree-ul”.",
+    "sens": "În probă: încă n-a ales porumbelul (de ex. a încercat să tipărească mai mulți deodată)."
+  },
+  "eroare.proba_un_porumbel": {
+    "text": "În proba de 30 de zile poți tipări pedigree-ul și pune codul QR doar pentru porumbelul ales: {inel}. Cu abonamentul plătit îi poți scoate pe toți.",
+    "sens": "{inel} = inelul (sau numele) porumbelului ales pentru probă."
+  },
+  "eroare.proba_inel_schimbat": {
+    "text": "Inelul porumbelului ales pentru probă s-a schimbat, așa că pedigree-ul lui nu mai poate fi tipărit în probă. Dacă ai corectat o greșeală de scriere, sună-ne și îl deblocăm.",
+    "sens": "Porumbelul ales în probă a primit alt inel (ca să nu fie rescris în alt porumbel)."
+  },
+  "eroare.vanzare_fara_abonament": {
+    "text": "Vânzarea porumbeilor (trimiterea în contul cumpărătorului) merge cu abonamentul plătit, nu și în proba de 30 de zile.{activare}",
+    "sens": "{activare} = fraza despre activare (începe cu spațiu)."
+  },
+  "vanzare.doar_cu_abonament": "Vânzarea porumbeilor (trimiterea în contul cumpărătorului) merge cu abonamentul plătit, nu și în proba de 30 de zile.",
+  "eroare.telefon_tara": "Alege țara numărului de telefon (prefixul din stânga).",
+  "eroare.telefon_invalid_fara_tara": "Numărul de telefon nu pare corect. Verifică cifrele.",
+  "eroare.telefon_scurt": {
+    "text": "Numărul are prea puține cifre pentru {tara} ({prefix}). Verifică dacă le-ai scris pe toate.",
+    "sens": "{tara} = numele țării numărului, {prefix} = prefixul ei, de ex. +40."
+  },
+  "eroare.telefon_lung": {
+    "text": "Numărul are prea multe cifre pentru {tara} ({prefix}). Verifică dacă n-ai scris vreo cifră de două ori.",
+    "sens": "{tara} = numele țării numărului, {prefix} = prefixul ei, de ex. +40."
+  },
+  "eroare.telefon_invalid": {
+    "text": "Numărul nu pare un număr de telefon din {tara} ({prefix}). Verifică cifrele sau alege altă țară din stânga.",
+    "sens": "Lungimea e bună, dar numărul nu există în țara aleasă. {tara}, {prefix} ca mai sus."
+  },
+  "cont_nou.prefix_tara": {
+    "text": "Țara numărului de telefon",
+    "sens": "Eticheta (pentru cititorul de ecran) a selectorului mic de prefix (RO +40) din fața numărului."
+  },
+  "eroare.plata_indisponibila": "Plata online nu e pornită încă.",
+  "eroare.plata_nu_acum": "Abonamentul tău e plătit. Îl poți prelungi cu 30 de zile înainte să se termine.",
+  "eroare.plata_polar_jos": "Pagina de plată nu s-a putut deschide acum. Încearcă din nou peste câteva minute.",
+  "plata.plateste": {
+    "text": "Plătește 1 an",
+    "sens": "Butonul care duce la pagina de plată (Polar)."
+  },
+  "plata.se_deschide": "Se deschide plata…",
+  "plata.titlu": "Plata",
+  "plata.gata": {
+    "text": "Gata! Contul tău e activ până pe {data}.",
+    "sens": "După plată. {data} = ultima zi a abonamentului."
+  },
+  "plata.chitanta": "Chitanța și factura vin pe email de la Polar, vânzătorul autorizat al Pigeonrama.",
+  "plata.se_activeaza": "Se activează contul… durează câteva secunde.",
+  "plata.dureaza": "Plata a ajuns, dar activarea mai durează puțin. Contul se activează singur în câteva minute; chitanța vine pe email de la Polar.",
+  "plata.spre_panou": "Spre Panou",
+  "titlu.plata": "Plata · Pigeonrama",
+  "cont.plata_online": "Plătești cu cardul, pe pagina Polar (vânzătorul autorizat al Pigeonrama). Chitanța și factura vin pe email. Abonamentul nu se reînnoiește singur.",
+  "cont.abonament_activ": {
+    "text": "Abonamentul tău este activ de pe {de} până pe {pana}",
+    "sens": "Cont → Abonament, cu abonament plătit. {de}, {pana} = datele."
+  },
+  "cont.abonament_expirat": {
+    "text": "Abonamentul tău a fost activ de pe {de} până pe {pana}.",
+    "sens": "Cont → Abonament, abonamentul a expirat."
+  },
+  "cont.citiri_primele": {
+    "text": "în primele 14 zile (perioada în care poți renunța la abonament): {folosite}/{total}",
+    "sens": "Rând din lista citirilor din poze; {folosite}/{total} = câte a folosit din câte are."
+  },
+  "cont.citiri_dupa": {
+    "text": "după primele 14 zile: {folosite}/{total} (se aplică limita de 20 pe zi)",
+    "sens": "Rând din lista citirilor din poze, pentru restul anului de abonament."
+  },
+  "cont.citiri_proba": {
+    "text": "în proba de 30 de zile: {folosite}/{total}",
+    "sens": "Rând din lista citirilor din poze, în probă."
+  },
+  "hartie.alege": "De unde aduci pedigree-ul?",
+  "hartie.card_poza": "Dintr-o poză sau un PDF",
+  "hartie.card_poza_text": "Faci o poză foii sau încarci un PDF. Programul citește inelele și numele, tu verifici.",
+  "hartie.card_qr": "Scanează un cod QR",
+  "hartie.card_qr_text": "De pe pedigree-ul tipărit de alt crescător cu Pigeonrama: îl preiei cu toți strămoșii.",
+  "hartie.card_excel": "Dintr-un Excel",
+  "hartie.card_excel_text": "Lista porumbeilor tăi, cu tatăl și mama: se leagă singuri în pedigree-uri.",
+  "hartie.card_manual": "Scrie pedigree-ul de mână",
+  "hartie.card_manual_text": "Completezi căsuțele, generație cu generație.",
+  "hartie.alte_variante": "Alte variante",
+  "hartie.verifica_citirea": {
+    "text": "Verifică ce s-a citit și corectează înainte să salvezi",
+    "sens": "Titlul căsuțelor de sub citirea din poză, după citire."
+  },
+  "form.pas_pedigree": "1. Adaugă pedigree",
+  "form.pas_detalii": "2. Adaugă alte detalii",
+  "proba.alege_titlu": "Alegi acest porumbel pentru pedigree-ul din probă?",
+  "proba.alege_titlu_inel": {
+    "text": "Alegi porumbelul {inel} pentru pedigree-ul din probă?",
+    "sens": "{inel} = inelul (sau numele) porumbelului."
+  },
+  "proba.alege_rand1": "În proba de 30 de zile poți tipări pedigree-ul (și PDF-ul) și pune codul QR pentru un singur porumbel.",
+  "proba.alege_rand2": "După ce îl alegi, nu-l mai poți schimba. Cu abonamentul plătit scoți pedigree-urile tuturor porumbeilor.",
+  "proba.alege_da": {
+    "text": "Da, îl aleg",
+    "sens": "Butonul care confirmă porumbelul ales pentru probă."
+  },
+  "cont.proba_limita": "În probă poți tipări pedigree-ul și pune codul QR pentru un singur porumbel, ales de tine. Vânzarea și pedigree-urile celorlalți porumbei merg cu abonamentul plătit.",
+  "titlu.confirma": "Confirmarea emailului · Pigeonrama",
+  "cont_nou.tara": {
+    "text": "Țara",
+    "sens": "Câmpul cu lista țărilor, la înscriere."
+  },
+  "cont_nou.parola_din_nou": {
+    "text": "Parola, încă o dată",
+    "sens": "Al doilea câmp de parolă, la înscriere (să nu fie o greșeală de tastare)."
+  },
+  "eroare.parole_diferite": {
+    "text": "Cele două parole nu sunt la fel.",
+    "sens": "La înscriere, când parola și „încă o dată” diferă."
+  },
+  "eroare.tara_lipsa": {
+    "text": "Alege țara din listă.",
+    "sens": "La înscriere, fără țară sau cu un cod necunoscut."
+  },
+  "camp.localitate": {
+    "text": "localitate",
+    "sens": "Numele câmpului localității, în mesajele de eroare (de ex. „Câmpul „localitate” e obligatoriu”)."
+  },
+  "cont_nou.telefon": {
+    "text": "Telefonul",
+    "sens": "Câmpul telefonului, la înscriere (obligatoriu; apare pe fișă după bifele omului)."
+  },
+  "cont_nou.localitate": {
+    "text": "Localitatea",
+    "sens": "Câmpul localității, la înscriere (obligatoriu; devine adresa de pe fișă)."
+  },
+  "cont_nou.obligatorii": {
+    "text": "Câmpurile cu * sunt obligatorii.",
+    "sens": "Nota de sus din formularul de cont nou."
+  },
+  "cont_nou.verifica": {
+    "text": "Verifică câmpurile marcate cu roșu.",
+    "sens": "Sub butonul „Fă contul”, când lipsește ceva."
+  },
+  "cont_nou.lipsa_nume": {
+    "text": "Scrie-ți numele (sau al porumbarului).",
+    "sens": "Sub câmpul numelui, gol."
+  },
+  "cont_nou.lipsa_email": {
+    "text": "Scrie adresa ta de email, de exemplu ion.popescu@gmail.com.",
+    "sens": "Sub câmpul emailului, gol."
+  },
+  "cont_nou.lipsa_telefon": {
+    "text": "Scrie numărul de telefon, de exemplu 0722 123 456.",
+    "sens": "Sub câmpul telefonului, gol."
+  },
+  "cont_nou.lipsa_localitate": {
+    "text": "Scrie localitatea, de exemplu Sibiu.",
+    "sens": "Sub câmpul localității, gol."
+  },
+  "cont_nou.lipsa_parola": {
+    "text": "Alege o parolă de cel puțin 10 caractere.",
+    "sens": "Sub câmpul parolei, gol sau prea scurtă."
+  },
+  "cont_nou.lipsa_parola2": {
+    "text": "Scrie aceeași parolă încă o dată.",
+    "sens": "Sub al doilea câmp de parolă, gol."
+  },
+  "cont_nou.gol_nume": {
+    "text": "Scrie-ți numele",
+    "sens": "În câmpul gol al numelui, cu roșu (scurt, să încapă pe telefon)."
+  },
+  "cont_nou.gol_email": {
+    "text": "ex. ion.popescu@gmail.com",
+    "sens": "În câmpul gol al emailului, cu roșu (un exemplu scurt)."
+  },
+  "cont_nou.gol_telefon": {
+    "text": "ex. 0722 123 456",
+    "sens": "În câmpul gol al telefonului, cu roșu (un exemplu scurt)."
+  },
+  "cont_nou.gol_localitate": {
+    "text": "ex. Sibiu",
+    "sens": "În câmpul gol al localității, cu roșu (un exemplu scurt)."
+  },
+  "cont_nou.gol_parola": {
+    "text": "Cel puțin 10 caractere",
+    "sens": "În câmpul gol al parolei, cu roșu."
+  },
+  "cont_nou.gol_parola2": {
+    "text": "Aceeași parolă, încă o dată",
+    "sens": "În al doilea câmp de parolă, gol, cu roșu."
+  },
+  "cont_nou.email_folosit_ajutor": {
+    "text": "Dacă e adresa ta: ",
+    "sens": "Sub emailul deja folosit, înainte de linkurile „Intră” și „Am uitat parola”."
+  },
+  "eroare.email_neconfirmat": {
+    "text": "Adresa de email nu a fost încă confirmată. Pentru a intra în cont, deschide linkul de confirmare primit pe email. Dacă nu îl găsești, verifică și folderul Spam sau cere un link nou.",
+    "sens": "La intrare (sau cu o sesiune veche), când contul nu și-a confirmat încă emailul."
+  },
+  "eroare.poza_nu_e_jpeg": "Poza nu a ajuns întreagă. Încearcă din nou.",
+  "eroare.poza_prea_mare": "Poza e prea mare. Alege alta sau încearcă din nou.",
+  "eroare.prea_multe_poze": "Ai deja {max} de poze în cont, cât se poate. Șterge din cele vechi ca să pui altele."
 }

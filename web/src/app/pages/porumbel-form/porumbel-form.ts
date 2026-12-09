@@ -4,50 +4,19 @@ import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { Api, errorMessage } from '../../core/api';
 import { CatalogService, percent, ringText } from '../../core/catalog';
-import { CoiResult, Kind, Pigeon, PigeonSummary, Sex, lockedNow } from '../../core/models';
+import { CoiResult, LookupResult, Pigeon, PigeonSummary, lockedNow } from '../../core/models';
 import { AuthService } from '../../core/auth';
 import { RingInput } from '../../shared/ring-input';
 import { Breadcrumbs, Crumb } from '../../shared/breadcrumbs';
 import { PigeonPicker } from '../../shared/pigeon-picker';
-import { ConfirmService, changes } from '../../core/confirm';
-import { TPipe, t } from '../../core/i18n';
+import { ConfirmService } from '../../core/confirm';
+import { Draft, draftBody, draftChanges, draftOf, emptyDraft } from './pigeon-draft';
+import { TPipe, t, GluePipe } from '../../core/i18n';
+import { ImportChoices } from '../../shared/import-choices';
+import { DateField } from '../../shared/date-field';
 
-interface Draft {
-  kind: Kind;
-  ring: string;
-  sex: Sex | '';
-  name: string;
-  breed: string;
-  lines: string;
-  color: string;
-  colorPa: boolean;
-  colorText: string;
-  eyeColor: string;
-  status: string;
-  hatchedOn: string;
-  breederText: string;
-  pedigreeText: string;
-  scores: Record<string, number | null>;
-  calitati: string;
-  deDorit: string;
-  defecte: string;
-  /** Doar la porumbel nou: părinții aleși înainte de salvare. */
-  father?: PigeonSummary | null;
-  mother?: PigeonSummary | null;
-}
-
-const empty = (): Draft => ({
-  kind: 'own', ring: '', sex: '', name: '', breed: 'voiajor', lines: '', color: '', colorPa: false, colorText: '', eyeColor: '',
-  status: '', hatchedOn: '', breederText: '', pedigreeText: '', scores: {}, calitati: '', deDorit: '', defecte: '',
-});
-
-const fromPigeon = (p: Pigeon): Draft => ({
-  kind: p.kind, ring: p.ring?.raw ?? '', sex: p.sex ?? '', name: p.name ?? '', breed: p.breed, lines: p.lines.join(', '),
-  color: p.color ?? '', colorPa: p.colorPa, colorText: p.colorText ?? '', eyeColor: p.eyeColor ?? '', status: p.status ?? '',
-  hatchedOn: p.hatchedOn ?? '', breederText: p.breederText ?? '', pedigreeText: p.pedigreeText ?? '',
-  scores: { ...(p.evaluation.scores ?? {}) }, calitati: p.evaluation.calitati ?? '', deDorit: p.evaluation.deDorit ?? '',
-  defecte: p.evaluation.defecte ?? '',
-});
+const empty = emptyDraft;
+const fromPigeon = draftOf;
 
 /** Ciorna rămâne pe telefon până la salvare: o cădere scurtă a internetului nu pierde ce ai scris. */
 const DRAFT_KEY = (id: string | undefined) => `porumbar.ciorna.${id ?? 'nou'}`;
@@ -70,20 +39,19 @@ function writeDraft(id: string | undefined, d: Draft | null) {
 
 @Component({
   selector: 'app-porumbel-form',
-  imports: [FormsModule, RouterLink, RingInput, Breadcrumbs, PigeonPicker, TPipe],
+  imports: [DateField, FormsModule, RouterLink, RingInput, Breadcrumbs, PigeonPicker, TPipe, GluePipe, ImportChoices],
   template: `
     <app-breadcrumbs [items]="crumbs()" />
     <h1>{{ (id() ? 'form.titlu_editeaza' : 'porumbel.nou') | t }}</h1>
+    <!-- Porumbel nou: doi pași. 1 = cele patru căi de a aduce un pedigree; 2 = formularul. -->
     @if (!id()) {
-      <a class="paper card" routerLink="/porumbei/pedigree">
-        <strong>{{ 'form.import_titlu' | t }}</strong>
-        <span class="muted">{{ 'form.import_text' | t }}</span>
-      </a>
-      <a class="paper card" routerLink="/scaneaza">
-        <strong>{{ 'form.qr_titlu' | t }}</strong>
-        <span class="muted">{{ 'form.qr_text' | t }}</span>
-      </a>
+      <section class="step">
+        <h2>{{ 'form.pas_pedigree' | t }}</h2>
+        <app-import-choices [compact]="true" />
+      </section>
     }
+    <div [class.step]="!id()">
+    @if (!id()) { <h2>{{ 'form.pas_detalii' | t }}</h2> }
     @if (restored()) {
       <div class="notice row" role="status">
         {{ 'form.ciorna_pastrata' | t }}
@@ -102,8 +70,7 @@ function writeDraft(id: string | undefined, d: Draft | null) {
           @if (pairCoi(); as c) {
             <div [class]="c.coi >= 0.125 ? 'warning' : 'notice'" role="status">
               @if (c.coi > 0) {
-                {{ 'form.coi_pui' | t }} <strong>{{ pct(c.coi) }}</strong> {{ 'form.coi_stramosi' | t }}
-                @for (x of c.common; track x.pigeon.id; let last = $last) {<strong class="mono">{{ ring(x.pigeon) }}</strong>{{ last ? '' : ', ' }}}).
+                <span class="flow">{{ 'form.coi_pui' | t }}{{ ' ' | glue }}<strong>{{ pct(c.coi) }}</strong>{{ ' ' | glue }}{{ 'form.coi_stramosi' | t }}{{ ' ' | glue }}@for (x of c.common; track x.pigeon.id; let last = $last) {<strong class="mono">{{ ring(x.pigeon) }}</strong>{{ last ? '' : (', ' | glue) }}}{{ ').' | glue }}</span>
               } @else {
                 {{ 'form.coi_zero' | t }}
               }
@@ -125,7 +92,16 @@ function writeDraft(id: string | undefined, d: Draft | null) {
               <span class="hint">{{ 'blocat.inel_form' | t }}</span>
             </div>
           } @else {
-            <app-ring-input [(value)]="f.ring" [required]="f.kind === 'own'" />
+          <app-ring-input [value]="f.ring" (valueChange)="f.ring = $event; ringTyped($event)" [required]="f.kind === 'own'" />
+          <!-- Porumbel nou cu un inel pe care îl ai deja (de ex. din pedigree-ul citit sau din Excel): nu se adaugă a doua
+               oară, ci se completează din fișa lui. Strămoșul „nu e al meu” devine al tău la salvare, cu ce are deja. -->
+          @if (!id() && existing(); as e) {
+            <div class="warning stack already" role="status">
+              <strong>{{ (e.kind === 'own' ? 'form.inel_il_ai' : 'form.inel_e_stramos') | t: { inel: e.ring } }}</strong>
+              <span>{{ (e.kind === 'external' && f.kind === 'own' ? 'form.inel_devine_al_tau' : 'form.inel_completeaza_in_fisa') | t }}</span>
+              <a class="btn primary" [routerLink]="['/porumbei', e.id]" (click)="openExisting()">{{ 'actiune.deschide_fisa' | t }}</a>
+            </div>
+          }
           }
           <fieldset class="row sexes">
             <legend>{{ 'porumbel.sexul' | t }}</legend>
@@ -133,13 +109,13 @@ function writeDraft(id: string | undefined, d: Draft | null) {
             <label class="check"><input type="radio" name="sex" value="F" [(ngModel)]="f.sex" /> {{ 'sex.femela' | t }}</label>
             <label class="check"><input type="radio" name="sex" value="" [(ngModel)]="f.sex" /> {{ 'form.sex_nu_stiu' | t }}</label>
           </fieldset>
-          <label class="field">{{ 'form.nume' | t }} <span class="hint">{{ 'text.de_exemplu' | t: { exemplu: '„DE 546”, „Super Velden”' } }}</span>
+          <label class="field">{{ 'form.nume' | t }} <span class="hint">{{ 'text.de_exemplu' | t: { exemplu: ('„' | glue) + 'DE 546' + ('”, „' | glue) + 'Super Velden' + ('”' | glue) } }}</span>
             <input name="name" [(ngModel)]="f.name" />
           </label>
           <label class="field">{{ 'camp.data_eclozarii' | t }} <span class="hint">{{ 'text.optional' | t }}</span>
-            <input type="date" name="hatchedOn" [(ngModel)]="f.hatchedOn" />
+            <app-date name="hatchedOn" [(ngModel)]="f.hatchedOn" />
           </label>
-          <label class="field">{{ 'form.crescator_origine' | t }} <span class="hint">{{ 'text.de_exemplu' | t: { exemplu: '„Van Heteren”, „Comb. Den Haan”' } }}</span>
+          <label class="field">{{ 'form.crescator_origine' | t }} <span class="hint">{{ 'text.de_exemplu' | t: { exemplu: ('„' | glue) + 'Van Heteren' + ('”, „' | glue) + 'Comb. Den Haan' + ('”' | glue) } }}</span>
             <input name="breederText" [(ngModel)]="f.breederText" />
           </label>
           <label class="field">{{ 'porumbel.starea' | t }}
@@ -157,7 +133,7 @@ function writeDraft(id: string | undefined, d: Draft | null) {
               @for (b of cat()?.breeds ?? []; track b.code) { <option [value]="b.code">{{ b.label }}</option> }
             </select>
           </label>
-          <label class="field">{{ 'form.liniile' | t }} <span class="hint">{{ 'form.liniile_ajutor' | t: { exemplu: '„Janssen, Van Heteren”' } }}</span>
+          <label class="field">{{ 'form.liniile' | t }} <span class="hint">{{ 'form.liniile_ajutor' | t: { exemplu: ('„' | glue) + 'Janssen, Van Heteren' + ('”' | glue) } }}</span>
             <input name="lines" [(ngModel)]="f.lines" />
           </label>
         </section>
@@ -215,12 +191,14 @@ function writeDraft(id: string | undefined, d: Draft | null) {
         </div>
       </form>
     }
+    </div>
   `,
   styles: `
     .ring-locked { display: flex; flex-direction: column; gap: 4px; }
     .ring-locked .mono { font-size: 1.15rem; font-weight: 700; }
-    .paper { display: flex; flex-direction: column; gap: 4px; text-decoration: none; color: var(--text); border: 2px dashed var(--accent); margin-bottom: 16px; }
-    .paper:hover { background: var(--accent-soft); }
+    /* Pașii de pe „Adaugă” (1. pedigree, 2. alte detalii): fără chenar, doar titlul și spațiu între ei. */
+    .step { margin-bottom: 28px; }
+    .step > h2 { margin: 0 0 14px; }
     section h2 { margin-top: 0; }
     fieldset { border: 0; padding: 0; margin: 0; }
     legend { font-weight: 600; margin-bottom: 6px; }
@@ -229,6 +207,8 @@ function writeDraft(id: string | undefined, d: Draft | null) {
     .score-buttons { display: flex; gap: 6px; }
     .score-buttons button { width: 48px; padding: 0; }
     .score-buttons button.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .already { gap: 8px; }
+    .already .btn { align-self: flex-start; }
     .actions { display: flex; gap: 12px; position: sticky; bottom: 0; padding: 12px 0; background: var(--bg); }
     .actions > * { flex: 1; }
     @media (max-width: 767px) { .actions { bottom: 76px; } }
@@ -260,6 +240,10 @@ export default class PorumbelForm implements OnInit {
   private original: Draft = empty();
   readonly busy = signal(false);
   readonly error = signal('');
+  /** Porumbelul din cont cu inelul scris (cel propriu înaintea strămoșului), doar la porumbel nou. */
+  readonly existing = signal<{ id: number; kind: 'own' | 'external'; ring: string } | null>(null);
+  private ringTimer: ReturnType<typeof setTimeout> | undefined;
+  private ringSeq = 0;
 
   async ngOnInit() {
     const draft = readDraft(this.id());
@@ -272,6 +256,7 @@ export default class PorumbelForm implements OnInit {
       // O ciornă veche nu poate schimba inelul blocat.
       this.d.set(this.ringLocked() && draft ? { ...draft, ring: base.ring } : (draft ?? base));
       this.restored.set(!!draft);
+      if (!saved && draft?.ring) this.ringTyped(draft.ring);
     } catch (e) {
       this.error.set(errorMessage(e));
       this.d.set(draft ?? empty());
@@ -302,34 +287,31 @@ export default class PorumbelForm implements OnInit {
 
   /** Ce s-a schimbat față de fișa salvată, pe înțelesul omului („Starea: Tânăr → Reproducător”). */
   private diff(): string[] {
-    const a = this.original;
     const b = this.d();
-    if (!b) return [];
-    const L = (list: 'breeds' | 'colors' | 'eyeColors' | 'statuses', code: string) => this.catalog.label(list, code);
-    const sex = (x: string) => (x === 'M' ? t('sex.mascul') : x === 'F' ? t('sex.femela') : '');
-    const kind = (x: string) => t(x === 'own' ? 'porumbel.din_porumbarul_meu' : 'porumbel.nu_e_al_meu');
-    const yesNo = (x: boolean) => t(x ? 'text.da' : 'text.nu');
-    const crit = this.catalog.catalog()?.evalCriteria ?? [];
-    return changes([
-      { label: t('form.dif_al_cui'), before: kind(a.kind), after: kind(b.kind) },
-      { label: t('form.dif_inelul'), before: a.ring.trim(), after: b.ring.trim() },
-      { label: t('porumbel.sexul'), before: sex(a.sex), after: sex(b.sex) },
-      { label: t('form.dif_numele'), before: a.name.trim(), after: b.name.trim() },
-      { label: t('camp.data_eclozarii'), before: a.hatchedOn, after: b.hatchedOn },
-      { label: t('form.dif_crescatorul'), before: a.breederText.trim(), after: b.breederText.trim() },
-      { label: t('porumbel.starea'), before: L('statuses', a.status), after: L('statuses', b.status) },
-      { label: t('porumbel.rasa'), before: L('breeds', a.breed), after: L('breeds', b.breed) },
-      { label: t('form.liniile'), before: a.lines.trim(), after: b.lines.trim() },
-      { label: t('form.dif_culoarea'), before: L('colors', a.color), after: L('colors', b.color) },
-      { label: t('form.dif_pene_albe'), before: yesNo(a.colorPa), after: yesNo(b.colorPa) },
-      { label: t('form.dif_culoarea_text'), before: a.colorText.trim(), after: b.colorText.trim() },
-      { label: t('form.dif_ochii'), before: L('eyeColors', a.eyeColor), after: L('eyeColors', b.eyeColor) },
-      ...crit.map((c) => ({ label: t('form.dif_nota_la', { criteriu: c.label.toLowerCase() }), before: a.scores[c.code] ?? '', after: b.scores[c.code] ?? '' })),
-      { label: t('porumbel.calitati'), before: a.calitati.trim(), after: b.calitati.trim() },
-      { label: t('porumbel.de_dorit'), before: a.deDorit.trim(), after: b.deDorit.trim() },
-      { label: t('porumbel.defecte'), before: a.defecte.trim(), after: b.defecte.trim() },
-      { label: t('form.dif_text_pedigree'), before: a.pedigreeText.trim(), after: b.pedigreeText.trim() },
-    ]);
+    return b ? draftChanges(this.original, b, this.catalog) : [];
+  }
+
+  /** Inelul scris la porumbel nou: după o scurtă pauză, caută dacă îl ai deja în cont. */
+  ringTyped(ring: string) {
+    if (this.id()) return;
+    clearTimeout(this.ringTimer);
+    const seq = ++this.ringSeq;
+    if (!ring.trim()) return this.existing.set(null);
+    this.ringTimer = setTimeout(async () => {
+      try {
+        const r = await this.api.get<LookupResult>(`/pigeons/lookup?ring=${encodeURIComponent(ring.trim())}`);
+        if (seq !== this.ringSeq) return; // între timp s-a scris alt inel
+        const m = r.matches.find((x) => x.pigeon.kind === 'own') ?? r.matches[0];
+        this.existing.set(m ? { id: m.pigeon.id, kind: m.pigeon.kind, ring: ringText(m.pigeon) } : null);
+      } catch {
+        /* fără căutare: salvarea spune oricum dacă inelul e deja în porumbar */
+      }
+    }, 400);
+  }
+
+  /** Spre fișa porumbelului pe care îl ai deja: ce s-a scris aici pentru „porumbel nou” nu mai trebuie. */
+  openExisting() {
+    writeDraft(undefined, null);
   }
 
   /** Alege un părinte; liniile puiului se propun din liniile părinților, dacă n-ai scris altele. */
@@ -371,24 +353,7 @@ export default class PorumbelForm implements OnInit {
     }
     this.busy.set(true);
     this.error.set('');
-    const scores = Object.fromEntries(Object.entries(f.scores).filter(([, v]) => v != null));
-    const body = {
-      kind: f.kind,
-      ring: f.ring.trim() || null,
-      sex: f.sex || null,
-      name: f.name.trim() || null,
-      breed: f.breed,
-      lines: f.lines.split(',').map((s) => s.trim()).filter(Boolean),
-      color: f.color || null,
-      colorPa: f.colorPa,
-      colorText: f.colorText.trim() || null,
-      eyeColor: f.eyeColor || null,
-      status: f.status || null,
-      hatchedOn: f.hatchedOn || null,
-      breederText: f.breederText.trim() || null,
-      pedigreeText: f.pedigreeText.trim() || null,
-      evaluation: { scores, calitati: f.calitati || null, deDorit: f.deDorit || null, defecte: f.defecte || null },
-    };
+    const body = draftBody(f);
     try {
       const r = this.id()
         ? await this.api.patch<{ pigeon: Pigeon }>(`/pigeons/${this.id()}`, body)

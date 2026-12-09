@@ -6,7 +6,7 @@ import { Component, input } from '@angular/core';
  */
 export type IconName =
   | 'panou' | 'retea' | 'plus' | 'cont' | 'lista' | 'cautare' | 'editeaza' | 'arbore' | 'jurnal' | 'poze' | 'rude'
-  | 'fisa' | 'minus' | 'ramificare' | 'rotire' | 'mutare' | 'iesire' | 'sterge' | 'inainte' | 'inapoi' | 'alerta' | 'porumbel' | 'inchide' | 'bifa' | 'copac' | 'qr' | 'tipar' | 'trimite' | 'ordonare' | 'grupare' | 'filtru' | 'jos' | 'copie' | 'vinde' | 'cupa' | 'ou';
+  | 'fisa' | 'minus' | 'ramificare' | 'rotire' | 'mutare' | 'iesire' | 'sterge' | 'inainte' | 'inapoi' | 'alerta' | 'porumbel' | 'inchide' | 'bifa' | 'copac' | 'qr' | 'tipar' | 'trimite' | 'ordonare' | 'grupare' | 'filtru' | 'jos' | 'copie' | 'vinde' | 'semnal' | 'cupa' | 'ou' | 'calendar' | 'tratament' | 'vaccin' | 'clopot' | 'tabel' | 'cuib';
 
 @Component({
   selector: 'app-icon',
@@ -15,7 +15,8 @@ export type IconName =
          [attr.width]="size()" [attr.height]="size()" aria-hidden="true" focusable="false">
       @switch (name()) {
         @case ('panou') { <rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /> }
-        @case ('retea') { <circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4" /> }
+        @case ('retea') { <circle cx="5" cy="6" r="2.5" /><circle cx="19" cy="6" r="2.5" /><circle cx="12" cy="18" r="2.5" /><path d="M7.5 6h9M6.3 8.2l4.4 7.6M17.7 8.2l-4.4 7.6" /> }
+        @case ('calendar') { <rect x="3" y="4" width="18" height="18" rx="2" /><path d="M16 2v4M8 2v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01M16 18h.01" /> }
         @case ('plus') { <path d="M5 12h14M12 5v14" /> }
         @case ('minus') { <path d="M5 12h14" /> }
         @case ('rotire') { <path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5" /> }
@@ -50,7 +51,16 @@ export type IconName =
         @case ('copie') { <rect width="14" height="14" x="8" y="8" rx="2" /><path d="M4 16a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2" /> }
         @case ('ou') { <path d="M12 22c6.2 0 7.9-5.6 7.5-10-.4-4.3-3.9-10-7.5-10S4.9 7.7 4.5 12c-.4 4.4 1.3 10 7.5 10z" /> }
         @case ('cupa') { <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.7V17c0 .6-.5 1-1 1.2C7.9 18.8 7 20.2 7 22M14 14.7V17c0 .6.5 1 1 1.2 1.1.6 2 2 2 3.8" /><path d="M18 2H6v7a6 6 0 0 0 12 0z" /> }
+        <!-- Tratamentul (picurătoare) și vaccinul (seringă): două desene diferite, ca să se deosebească dintr-o privire. -->
+        @case ('tratament') { <path d="m12 9-8.4 8.4A2 2 0 0 0 3 18.8v1.4a2 2 0 0 1-.6 1.4A2 2 0 0 1 3.8 21h1.4a2 2 0 0 0 1.4-.6L15 12" /><path d="m18 9 .4.4a1 1 0 1 1-3 3l-3.8-3.8a1 1 0 1 1 3-3l.4.4 3.4-3.4a1 1 0 1 1 3 3z" /><path d="m2 22 .4-.4" /> }
+        @case ('vaccin') { <path d="m18 2 4 4M17 7l3-3M19 9 8.7 19.3c-.9.9-2.5.9-3.4 0l-.6-.6c-.9-.9-.9-2.5 0-3.4L15 5M9 11l4 4M5 19l-3 3M14 4l6 6" /> }
+        @case ('clopot') { <path d="M10.3 21a1.9 1.9 0 0 0 3.4 0M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" /> }
+        <!-- Tabelul (foaia Excel): chenar cu rânduri și coloane. -->
+        @case ('tabel') { <rect x="3" y="3" width="18" height="18" rx="2" /><path d="M3 9h18M3 15h18M9 9v12M15 9v12" /> }
+        <!-- Cuibul: un culcuș rotund, cu două ouă în el. -->
+        @case ('cuib') { <ellipse cx="9.5" cy="8" rx="2.6" ry="3.4" /><ellipse cx="14.7" cy="8.6" rx="2.6" ry="3.4" /><path d="M2 12h20a10 7.5 0 0 1-20 0z" /><path d="M5.5 15.2l4.5 1.3M18.5 15.2 14 16.5M8.5 18.6h7" /> }
         @case ('vinde') { <path d="M12.6 2.6A2 2 0 0 0 11.2 2H4a2 2 0 0 0-2 2v7.2a2 2 0 0 0 .6 1.4l8.7 8.7a2.4 2.4 0 0 0 3.4 0l6.6-6.6a2.4 2.4 0 0 0 0-3.4z" /><circle cx="7.5" cy="7.5" r=".5" /> }
+        @case ('semnal') { <path d="M12 20h.01M8.5 16.4a5 5 0 0 1 7 0M5 12.9a10 10 0 0 1 5.2-2.7M19 12.9a10 10 0 0 0-2-1.5M2 8.8a15 15 0 0 1 4.2-2.6M22 8.8a15 15 0 0 0-11.3-3.8M2 2l20 20" /> }
       }
     </svg>
   `,

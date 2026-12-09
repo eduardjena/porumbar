@@ -1,5 +1,5 @@
 import { BoardPigeon, Catalog } from '../../core/models';
-import { formatNumber, localeOf, t } from '../../core/i18n';
+import { formatNumber, localeOf, t, glue } from '../../core/i18n';
 
 /*
  * Bara panoului: cum se ordonează, se grupează și se filtrează porumbeii. Totul se face pe telefon, din datele panoului
@@ -55,7 +55,7 @@ export const GROUPS: ViewOption<GroupKey>[] = (
 
 const BAND_RANGE: Record<number, string> = { 5: '80–100', 4: '60–79', 3: '40–59', 2: '20–39' };
 const bandLabel = (band: number) =>
-  BAND_RANGE[band] ? t('panou.grupa.nota', { interval: BAND_RANGE[band] }) : band === 1 ? t('panou.grupa.nota_sub20') : t('panou.grupa.fara_nota');
+  BAND_RANGE[band] ? t('panou.grupa.nota', { interval: glue(BAND_RANGE[band]) }) : band === 1 ? t('panou.grupa.nota_sub20') : t('panou.grupa.fara_nota');
 
 export interface Group {
   key: string;
@@ -73,7 +73,7 @@ export function filterCount(v: ViewState): number {
   return (v.sex ? 1 : 0) + [v.young, v.prizes, v.breeding, v.todo].filter(Boolean).length + v.statuses.length + v.years.length;
 }
 
-function matches(p: BoardPigeon, v: ViewState): boolean {
+export function matches(p: BoardPigeon, v: ViewState): boolean {
   if (v.sex && p.sex !== v.sex) return false;
   if (v.young && p.year !== currentYear()) return false;
   if (v.prizes && !p.facts.results?.prizes) return false;
@@ -89,7 +89,8 @@ function matches(p: BoardPigeon, v: ViewState): boolean {
   if (qr && (ring.includes(qr) || ring.includes(qr.replace(/^0+/, '')))) return true;
   if (/^(19|20)\d\d$/.test(q) && p.year === Number(q)) return true;
   const text = fold([p.name, p.facts.colorLabel, p.facts.breeder, ...p.facts.lines].filter(Boolean).join(' | '));
-  return q.split(/\s+/).every((w) => text.includes(w));
+  // Și fără spații: „DE546” găsește numele „DE 546”.
+  return q.split(/\s+/).every((w) => text.includes(w)) || (!!qr && text.replace(/[\s/.-]+/g, '').includes(qr));
 }
 
 const ringNumber = (p: BoardPigeon) => Number((p.ring?.number ?? '').replace(/\D/g, '')) || Number.MAX_SAFE_INTEGER;
@@ -228,3 +229,16 @@ export function saveView(v: ViewState) {
     /* fără memorie în browser: alegerea ține doar cât e pagina deschisă */
   }
 }
+
+/** Rândul de sub titlu, la Grilă și la Listă: câți porumbei, câți se văd, cum sunt ordonați și grupați. */
+export function countLine(total: number, shown: number, v: ViewState): string {
+  const sort = SORTS.find((s) => s.key === v.sort);
+  const parts = [t('panou.numar_porumbei', { count: total })];
+  if (shown !== total) parts.push(t('panou.numar_afisati', { count: shown }));
+  parts.push(v.sort === 'nota' ? t('panou.ordonare.nota_ajutor') : t('panou.dupa', { ordonare: sort?.label.toLowerCase() }));
+  if (v.group !== 'none') parts.push(t('panou.grupati', { grupare: GROUPS.find((g) => g.key === v.group)?.label.toLowerCase() }));
+  return parts.join(' · ');
+}
+
+/** Rândul de jos arată rezultatele când ordonarea sau gruparea e după ele (la Grilă și la Listă). */
+export const showsResults = (v: ViewState) => ['loc', 'premii', 'coef'].includes(v.sort) || ['rezultate', 'categorie'].includes(v.group);

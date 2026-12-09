@@ -17,11 +17,22 @@ export interface Account {
   isAdmin?: boolean;
   sellerContact?: string | null;
   subscription?: Subscription;
+  /** În probă: porumbelul ales, singurul al cărui pedigree / QR iese din aplicație. */
+  trialPigeonId?: number | null;
   /** Creditul pentru citirea pozelor, în dolari. */
   /** Citirile din poze în anul de abonament (doar la /auth/me). */
   reads?: { used: number; allowed: number; perYear: number; fullFrom: string | null };
+  /** Codul de crescător de pe clasamente (de ex. VL9001), pentru lipirea clasamentului. */
+  breederCode?: string | null;
   /** Limba contului (o pune vânzătorul). */
   lang: string;
+  /** Primește rezumatul de seară și pe email. */
+  reminderEmail?: boolean;
+  reminderEmailsOn?: boolean;
+  /** Câte telefoane primesc amintirile (doar la /auth/me). */
+  pushDevices?: number;
+  /** Țara de la înscriere (cod ISO, de ex. RO). */
+  country?: string | null;
   /** Până când a deblocat vânzătorul pedigree-urile importate (pentru o greșeală de citire). */
   pedigreesUnlockedUntil?: string | null;
 }
@@ -39,9 +50,13 @@ export function lockedNow(p: { pedigreeLock?: PedigreeLock | null } | null | und
 export interface Subscription {
   start: string | null;
   end: string | null;
-  status: 'pending' | 'active' | 'expiring' | 'expired';
+  /** unconfirmed = emailul neconfirmat; trial = proba de 30 de zile; trial-ended = proba s-a terminat; apoi abonamentul plătit. */
+  status: 'unconfirmed' | 'trial' | 'trial-ended' | 'active' | 'expiring' | 'expired';
   daysLeft: number | null;
   active: boolean;
+  /** Ziua de sfârșit a probei și câte zile mai are (fără abonament plătit). */
+  trialEnd?: string | null;
+  trialDaysLeft?: number | null;
 }
 
 export interface CodeLabel {
@@ -57,6 +72,10 @@ export interface Catalog {
   evalCriteria: CodeLabel[];
   journalTypes: CodeLabel[];
   raceCategories: CodeLabel[];
+  raceLevels: CodeLabel[];
+  treatmentMethods: CodeLabel[];
+  treatmentTargets: CodeLabel[];
+  treatmentSuggestions: CodeLabel[];
 }
 
 export interface Ring {
@@ -110,6 +129,8 @@ export interface BoardFacts {
   breeding: boolean;
   /** Generația în porumbar: 1 = adus din afară, 2 = puii lor… */
   loftGen: number;
+  /** În vânzare: trimis unui cumpărător care încă nu l-a primit. */
+  forSale: boolean;
   /** Ce e de completat: sex, culoare, parinti / tata / mama. */
   missing: string[];
 }
@@ -136,6 +157,8 @@ export interface Network {
   nodes: NetworkNode[];
   edges: { from: number; to: number; role: 'father' | 'mother' }[];
   truncated: boolean;
+  /** Strămoșii „T+M”: și la tată, și la mamă (doar cu rădăcină). */
+  common: number[];
 }
 
 export interface Evaluation {
@@ -187,6 +210,8 @@ export interface TreeNode {
   father: TreeNode | null;
   mother: TreeNode | null;
   repeat: number | null;
+  /** Apare și la tată, și la mamă (cel mai apropiat): „T+M”. */
+  both: boolean;
 }
 
 export interface CoiResult {
@@ -199,6 +224,45 @@ export interface JournalEntry {
   date: string;
   type: string;
   text: string;
+  /** Intrarea scrisă de un tratament (nu se șterge separat, trimite la tratament). */
+  treatmentId: number | null;
+}
+
+/** Repetarea unui tratament: peste N zile (de la începutul lui) sau peste 1 an (aceeași zi și lună). */
+export type TreatmentRepeat = { kind: 'zile'; days: number } | { kind: 'an' };
+
+/** Un tratament sau vaccin dat odată unui grup de porumbei (GET /api/treatments). */
+export interface Treatment {
+  id: number;
+  /** Codul sugestiei (de ex. `tricomonaza`) sau textul omului. */
+  name: string;
+  /** Numele de afișat, în limba contului. */
+  label: string;
+  kind: 'tratament' | 'vaccin';
+  method: string;
+  startDate: string;
+  endDate: string;
+  days: number;
+  note: string | null;
+  target: 'toti' | 'concurenti' | 'reproducatori' | 'tineret' | 'alesi';
+  repeat: TreatmentRepeat | null;
+  cancelledOn: string | null;
+  status: 'urmeaza' | 'in_curs' | 'gata' | 'anulat';
+  /** Ziua de azi a tratamentului (1 = prima), doar „în curs”. */
+  day: number | null;
+  /** Câți porumbei: fixați de la început, sau (încă neînceput) numărul de acum al grupului. */
+  count: number;
+  /** Următorul din lanțul repetărilor, dacă e planificat. */
+  nextId: number | null;
+  /** Următorul există și n-a început încă: doar pe acesta îl șterg oprirea și ștergerea. */
+  nextPlanned: boolean;
+}
+
+export interface TreatmentPigeon {
+  id: number;
+  ring: Ring | null;
+  name: string | null;
+  status: string | null;
 }
 
 
@@ -223,6 +287,8 @@ export interface PedigreeV1Node {
   results?: string[];
   father: PedigreeV1Node | null;
   mother: PedigreeV1Node | null;
+  /** Doar la rădăcină și doar cu bifa „Pozele apar pe pedigree”: adresele pozelor (porumbel, ochi, aripă). */
+  photos?: Partial<Record<'bird' | 'eye' | 'wing', string>>;
 }
 export interface PedigreeV1 {
   format: 'porumbar-pedigree';
@@ -242,6 +308,10 @@ export interface Race {
   releasePlace: string;
   releaseTime: string | null;
   entered: number | null;
+  /** Clasamentul: club, filiala, zona, national, altul (null la rezultatele vechi). */
+  level: string | null;
+  /** Doar în lista de concursuri: distanța ultimului rezultat (același loc de lansare, aceeași distanță). */
+  distanceM?: number | null;
 }
 
 /** Rezultatul unui porumbel la un concurs; viteza, penalizarea și rândul scurt sunt calculate de server. */
@@ -256,8 +326,14 @@ export interface RaceResult {
   /** Viteza scrisă de om (null = calculată de program). */
   speedEntered: number | null;
   speed: number | null;
+  /** Din ziua a 2-a viteza nu se calculează: se scrie din clasament. */
+  speedFromSheet: boolean;
   penalty: number | null;
+  /** Coeficientul FCI: cel scris de om (fciEntered) sau calculat de program. */
   fci: number | null;
+  fciEntered: number | null;
+  /** În primii 20% din porumbeii angajați (null dacă nu se știu angajații). */
+  prized: boolean | null;
   onPedigree: boolean;
   short: string;
 }
@@ -286,6 +362,8 @@ export interface Clutch {
   egg1On: string;
   egg2On: string | null;
   eggs: number;
+  /** Ziua mirării (ouăle privite la lumină). */
+  candledOn: string | null;
   infertile: number;
   broken: number;
   hatchedOn: string | null;
@@ -293,10 +371,42 @@ export interface Clutch {
   fosterPairId: number | null;
   foster: Pair | null;
   note: string | null;
+  /** Ziua în care omul a apăsat „Nu mai urmări”: ponta nu mai apare în banda „Cuiburile”. */
+  calendarClosedOn: string | null;
   expectedHatch: { from: string; to: string } | null;
   ringFrom: string | null;
   ringTo: string | null;
   young: PigeonSummary[];
+}
+
+/** Un moment din banda „Cuiburile” (`GET /api/breeding/calendar`). */
+export interface CalendarItem {
+  clutchId: number;
+  /** Perechea la al cărei cuib stau ouăle (doica, dacă e). */
+  pairId: number;
+  /** Perechea pontei: pe fișa ei se inelează puii. */
+  ownPairId: number;
+  /** Numărul cuibului sau, fără el, „mascul × femelă”. */
+  label: string;
+  nest: string | null;
+  /** Perechea proprie, când ouăle sunt la doică. */
+  fosterLabel: string | null;
+  fosterNest: string | null;
+  kind: 'ou2' | 'mirare' | 'eclozare' | 'inelare';
+  from: string;
+  to: string | null;
+  state: 'viitor' | 'azi' | 'intarziat';
+  /** Ultima zi de inelare. */
+  last?: boolean;
+  /** „Doar un ou?” la al doilea ou. */
+  question?: boolean;
+  eggs: number;
+  eggsLeft: number;
+  infertile: number;
+  broken: number;
+  hatched: number | null;
+  /** Câți pui sunt deja inelați din pontă. */
+  young: number;
 }
 
 export interface RingSeries {
@@ -305,4 +415,39 @@ export interface RingSeries {
   first: string;
   last: string;
   count: number;
+}
+
+/** „Adu porumbeii din Excel”: un rând cu probleme din rezumat (mesajul vine tradus de server). */
+export interface ImportProblem {
+  line: number;
+  ring: string;
+  kind: 'fara_inel' | 'inel_necitit' | 'dublura' | 'conflict' | 'parinte_necitit';
+  message: string;
+}
+
+/** Rezumatul importului din Excel (la previzualizare și la salvare; `importId` doar la salvare). */
+export interface ImportSummary {
+  created: number;
+  existing: number;
+  ancestors: number;
+  /** Cel mult 100; câte sunt de fapt: `problemCount`. */
+  problems: ImportProblem[];
+  problemCount: number;
+  importId?: number;
+}
+
+/** Ultimul import din Excel care se mai poate anula (`created` = doar rândurile tabelului, fără strămoși). */
+export interface LastImport {
+  id: number;
+  createdAt: string;
+  created: number;
+  undoUntil: string;
+}
+
+/** Ce a făcut „Anulează importul”: `deleted` cu tot cu strămoșii noi; `kept` = porumbei folosiți după import. */
+export interface ImportUndo {
+  deleted: number;
+  kept: number;
+  cleared: number;
+  reverted: number;
 }

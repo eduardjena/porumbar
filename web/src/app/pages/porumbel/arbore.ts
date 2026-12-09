@@ -7,12 +7,14 @@ import { AuthService } from '../../core/auth';
 import { Icon } from '../../shared/icon';
 import { ShareButton } from '../../shared/share-button';
 import { PigeonPicker } from '../../shared/pigeon-picker';
-import { TPipe, formatDate, t } from '../../core/i18n';
+import { TPipe, GluePipe, formatDate, t } from '../../core/i18n';
 import { ConfirmService } from '../../core/confirm';
 import { roleName } from '../retea/arbore-data';
 
 // Culori deschise pentru strămoșii care se repetă (textul negru rămâne lizibil pe toate).
 const REPEAT_COLORS = ['#ffe08a', '#b9e4ff', '#ffc9de', '#c8f0c2', '#e2d3ff', '#ffd6b0'];
+// Aceleași nuanțe, închise, pentru chenare (contrast cel puțin 3:1 pe alb și pe fundalul paginii; pastelul ar avea ~1,3:1).
+const REPEAT_BORDERS = ['#9a6f00', '#2b5a86', '#8c357f', '#567a28', '#6d4bb3', '#d92132'];
 
 interface Cell {
   key: string;
@@ -61,11 +63,11 @@ const pathOf = (i: number): ('F' | 'M')[] => {
  */
 @Component({
   selector: 'app-arbore',
-  imports: [RouterLink, Icon, ShareButton, PigeonPicker, TPipe],
+  imports: [RouterLink, Icon, ShareButton, PigeonPicker, TPipe, GluePipe],
   template: `
     <div class="bar row">
       <button type="button" (click)="setGen(gen() - 1)" [disabled]="gen() <= 1">{{ 'arbore.mai_putine' | t }}</button>
-      <span><strong>{{ gen() + 1 }}</strong> {{ 'arbore.generatii' | t }}</span>
+      <span><strong>{{ gen() + 1 }}</strong>{{ ' ' | glue }}{{ 'arbore.generatii' | t }}</span>
       <button type="button" (click)="setGen(gen() + 1)" [disabled]="gen() >= 5">{{ 'arbore.mai_multe' | t }}</button>
       <!-- Tipărirea pedigree-ului direct de aici (pagina de tipar, foaia A4 cu 5 generații). -->
       <a class="btn print" [routerLink]="['/porumbei', pigeonId(), 'tiparire']" [queryParams]="{ inapoi: 'arbore' }"><app-icon name="tipar" />{{ 'actiune.tipareste' | t }}</a>
@@ -73,10 +75,10 @@ const pathOf = (i: number): ('F' | 'M')[] => {
     </div>
     @if (coi(); as c) {
       <div [class]="c.coi >= 0.125 ? 'warning' : 'notice'">
-        {{ 'arbore.consangvinizare' | t }} <strong>{{ pct(c.coi) }}</strong>
+        <span class="flow">{{ 'arbore.consangvinizare' | t }}{{ ' ' | glue }}<strong>{{ pct(c.coi) }}</strong>
         @if (c.common.length) {
-          {{ 'arbore.stramosi_comuni' | t }} @for (x of c.common; track x.pigeon.id; let last = $last) {<span class="mono">{{ ring(x.pigeon) }}</span>{{ last ? '' : ', ' }}}
-        }
+          <ng-container>{{ ' ' | glue }}{{ 'arbore.stramosi_comuni' | t }}{{ ' ' | glue }}</ng-container>@for (x of c.common; track x.pigeon.id; let last = $last) {<span class="mono">{{ ring(x.pigeon) }}</span>{{ last ? '' : (', ' | glue) }}}
+        }</span>
       </div>
     }
     @if (error()) { <div class="error">{{ error() }}</div> }
@@ -97,7 +99,8 @@ const pathOf = (i: number): ('F' | 'M')[] => {
                  [style.grid-column]="c.depth + 1" [style.grid-row]="c.row">
               @if (c.node; as node) {
                 <!-- Un strămoș: apăsat (oriunde în afară de inel, care e link) deschide fereastra cu „Deschide fișa” / „Scoate-l”. -->
-                <div class="box" [class]="'box g' + (c.depth > 5 ? 5 : c.depth)" [class.tap]="c.depth > 0" [style.background]="node.repeat ? color(node.repeat) : null"
+                <div class="box" [class]="'box g' + (c.depth > 5 ? 5 : c.depth)" [class.tap]="c.depth > 0" [style.background]="node.repeat && node.both ? color(node.repeat) : null"
+                     [style.border]="node.repeat ? '2px solid ' + border(node.repeat) : null"
                      [attr.role]="c.depth > 0 ? 'button' : null" [attr.tabindex]="c.depth > 0 ? 0 : null"
                      [attr.title]="c.depth > 0 ? ('arbore.apasa_casuta' | t) : null"
                      [attr.aria-label]="c.depth > 0 ? c.role + ': ' + (pigeons()[node.id]?.ring?.display ?? '') : null"
@@ -106,8 +109,9 @@ const pathOf = (i: number): ('F' | 'M')[] => {
                     <div class="line1">
                       @if (p.sex) { <span class="sx" [class]="'sx s' + p.sex">{{ sex(p.sex) }}</span> }
                       <a [routerLink]="['/porumbei', p.id]" class="mono ring">{{ ring(p) }}</a>
+                      @if (node.both) { <span class="tm" [title]="'arbore.tm_lung' | t">{{ 'arbore.tm' | t }}</span> }
                     </div>
-                    @if (p.name) { <div class="nm">„{{ p.name }}”</div> }
+                    @if (p.name) { <div class="nm">{{ '„' | glue }}{{ p.name }}{{ '”' | glue }}</div> }
                     @if (p.sheet?.color; as col) { <div class="meta">{{ col }}</div> }
                     @if (p.sheet?.breeder; as br) { <div class="meta br">{{ br }}</div> }
                     @if (p.sheet?.text; as tx) { <div class="txt">{{ tx }}</div> }
@@ -126,7 +130,10 @@ const pathOf = (i: number): ('F' | 'M')[] => {
       @if (legend().length) {
         <p class="muted legend">
           @for (l of legend(); track l.group) {
-            <span class="swatch" [style.background]="color(l.group)"></span><span class="mono">{{ l.ring }}</span> {{ 'arbore.apare_de' | t: { count: l.count } }}
+            <span class="item">
+              <span class="swatch" [style.background]="l.both ? color(l.group) : null" [style.border]="'2px solid ' + border(l.group)"></span><span class="mono">{{ l.ring }}</span>
+              {{ 'arbore.apare_de' | t: { count: l.count } }}@if (l.both) { · <span class="tm">{{ 'arbore.tm' | t }}</span> {{ 'arbore.tm_lung' | t }}}
+            </span>
           }
         </p>
       }
@@ -137,7 +144,7 @@ const pathOf = (i: number): ('F' | 'M')[] => {
       @if (menu(); as m) {
         <div class="add-body stack">
           <h2 id="menu-title">{{ m.role }}</h2>
-          <p class="who"><strong class="mono">{{ m.ring }}</strong>@if (m.name) { „{{ m.name }}” }</p>
+          <p class="who"><strong class="mono">{{ m.ring }}</strong>@if (m.name) {<span>{{ ' „' | glue }}{{ m.name }}{{ '”' | glue }}</span>}</p>
           <button type="button" (click)="openPigeon(m.id)"><app-icon name="fisa" />{{ 'actiune.deschide_fisa' | t }}</button>
           @if (isLocked(m.child)) {
             <p class="notice" role="note">{{ 'blocat.banner_' + pigeons()[m.child.id].pedigreeLock | t }}</p>
@@ -190,18 +197,20 @@ const pathOf = (i: number): ('F' | 'M')[] => {
     .cell.m::before { top: 0; height: 50%; border-left: 2px solid #c995be; border-bottom: 2px solid #c995be; border-bottom-left-radius: 5px; }
     .box {
       flex: 1; min-width: 0; overflow: hidden; display: flex; flex-direction: column; text-align: left;
-      padding: 3px 6px; border-radius: 6px; border: 1px solid #8f8476; background: #fff; box-shadow: 2px 2px 0 #3a3129;
-      color: #2b2117; font-size: 0.74rem; line-height: 1.25;
+      padding: 3px 6px; border-radius: 6px; border: 1px solid #8a929c; background: #fff; box-shadow: 2px 2px 0 #263343;
+      color: #263343; font-size: 0.74rem; line-height: 1.25;
     }
-    .box.g0 { font-size: 0.95rem; border: 2px solid #a33d1c; padding: 6px 8px; }
+    .box.g0 { font-size: 0.95rem; border: 2px solid #d92132; padding: 6px 8px; }
     .box.g1 { font-size: 0.85rem; }
     .box.g2 { font-size: 0.8rem; }
     .box.g5 { font-size: 0.7rem; }
     .line1 { display: flex; align-items: flex-start; gap: 4px; min-width: 0; }
-    .ring { font-weight: 700; color: #a33d1c; overflow-wrap: anywhere; }
+    .ring { font-weight: 700; color: #d92132; overflow-wrap: anywhere; }
     .sx { flex: none; width: 1.3em; height: 1.3em; margin-top: 0.05em; border-radius: 50%; display: grid; place-items: center; font-size: 0.75em; font-weight: 700; color: #fff; background: var(--muted); }
     .sx.sM { background: var(--male); }
     .sx.sF { background: var(--female); }
+    /* „T+M”: nu se micșorează și nu acoperă inelul; semnul nu e doar culoare. */
+    .tm { flex: none; margin-left: auto; font-weight: 700; font-size: 0.85em; color: #263343; border: 1px solid #263343; border-radius: 4px; padding: 0 3px; line-height: 1.2; }
     .nm { font-weight: 700; }
     .txt { overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
     .g0 .txt { -webkit-line-clamp: 10; }
@@ -215,6 +224,8 @@ const pathOf = (i: number): ('F' | 'M')[] => {
       font-weight: 400; min-height: 34px; justify-content: center; align-items: flex-start; font-size: 0.8rem;
     }
     .legend { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; }
+    /* Un grup pe element: textul curge și se rupe pe rânduri înăuntru (la 320 px nu iese în lateral). */
+    .legend .item { min-width: 0; }
     .swatch { display: inline-block; width: 18px; height: 18px; border-radius: 4px; border: 1px solid var(--border); vertical-align: middle; margin-right: 4px; }
     dialog.add {
       border: 0; border-radius: 20px; padding: 0; width: min(560px, calc(100vw - 24px)); max-height: calc(100dvh - 24px);
@@ -266,12 +277,13 @@ export class Arbore {
   readonly tree = signal<TreeNode | null>(null);
   readonly pigeons = signal<Record<number, PigeonSummary>>({});
   readonly coi = signal<CoiResult | null>(null);
-  readonly legend = signal<{ group: number; ring: string; count: number }[]>([]);
+  readonly legend = signal<{ group: number; ring: string; count: number; both: boolean }[]>([]);
   readonly error = signal('');
   protected readonly pct = percent;
   protected readonly ring = ringText;
   protected readonly sex = sexShort;
   protected readonly color = (g: number) => REPEAT_COLORS[(g - 1) % REPEAT_COLORS.length];
+  protected readonly border = (g: number) => REPEAT_BORDERS[(g - 1) % REPEAT_BORDERS.length];
 
   /** Câte rânduri are grila: câți strămoși încap în ultima generație. */
   protected readonly rows = computed(() => 2 ** this.gen());
@@ -405,19 +417,21 @@ export class Arbore {
       this.pigeons.set(t.pigeons);
       this.tree.set(t.tree);
       this.coi.set(c);
-      const counts = new Map<number, { group: number; ring: string; count: number }>();
+      const counts = new Map<number, { group: number; ring: string; count: number; both: boolean }>();
       const walk = (n: TreeNode | null) => {
         if (!n) return;
         if (n.repeat) {
-          const e = counts.get(n.repeat) ?? { group: n.repeat, ring: ringText(t.pigeons[n.id]), count: 0 };
+          const e = counts.get(n.repeat) ?? { group: n.repeat, ring: ringText(t.pigeons[n.id]), count: 0, both: false };
           e.count++;
+          if (n.both) e.both = true;
           counts.set(n.repeat, e);
         }
         walk(n.father);
         walk(n.mother);
       };
       walk(t.tree);
-      this.legend.set([...counts.values()]);
+      // Cele „T+M” primele (sortare stabilă: restul rămân în ordinea de azi).
+      this.legend.set([...counts.values()].sort((a, b) => Number(b.both) - Number(a.both)));
       this.error.set('');
     } catch (e) {
       this.error.set(errorMessage(e));

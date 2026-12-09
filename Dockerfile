@@ -1,4 +1,4 @@
-# Porumbar pe un singur serviciu: Express servește API-ul și interfața Angular (web/dist), baza de date e separată.
+# Pigeonrama pe un singur serviciu: Express servește API-ul și interfața Angular (web/dist), baza de date e separată.
 
 # 1. Interfața
 FROM node:24-slim AS web
@@ -8,6 +8,8 @@ RUN npm ci --no-audit --no-fund
 COPY web/ ./
 # Dicționarele (i18n/) le citește și interfața la build (ro.json intră în pachet).
 COPY i18n/ /app/i18n/
+# Regulile inelelor și zonele de timp sunt aceleași în telefon și pe server: interfața importă src/rings.js și src/zones.js (tipurile în *.d.ts).
+COPY src/rings.js src/rings.d.ts src/zones.js src/zones.d.ts /app/src/
 RUN npm run build
 
 # 2. Serverul

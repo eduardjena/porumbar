@@ -4,7 +4,7 @@ import { ancestorIds } from './genealogy.js';
 import { badRequest } from './http.js';
 import { COLORS, matchColor } from './catalog.js';
 import { LOCK_SOURCES, createPigeon, getPigeonRow, isLocked, loadNodes, updatePigeon } from './pigeons.js';
-import { formatRing, parseRing, ringKey } from './rings.js';
+import { fallbackKey, formatRing, localRingText, parseRing, ringKey } from './rings.js';
 
 /*
  * Importul unui pedigree întreg dintr-un singur pas („Importă pedigree”, apoi citirea din poză / PDF): rădăcina
@@ -26,37 +26,45 @@ const str = (v, max) => {
   return s ? s.slice(0, max) : null;
 };
 
-/** Nodul curățat; aruncă 400 pentru forme greșite sau prea multe generații. */
-function readNode(raw, depth) {
+/**
+ * Nodul curățat; aruncă 400 pentru forme greșite sau prea multe generații. `lang` = limba contului, doar la pedigree-ul
+ * adus de om (citit din poză / scris pe hârtie): la `ja`, inelele japoneze fără „JPN” primesc „JPN ” în față.
+ */
+function readNode(raw, depth, lang) {
   if (raw == null) return null;
   if (typeof raw !== 'object' || Array.isArray(raw)) throw badRequest('eroare.pedigree_forma');
   if (depth >= MAX_GENERATIONS) throw badRequest('eroare.pedigree_generatii', { numar: MAX_GENERATIONS });
-  const ring = str(raw.ring, 80);
+  const written = str(raw.ring, 80);
+  const ring = written ? localRingText(written, lang) : written;
   const node = {
     ring,
     parsed: ring ? parseRing(ring) : null,
     sex: raw.sex === 'M' || raw.sex === 'F' ? raw.sex : null,
+    lang,
     name: str(raw.name, 80),
     color: str(raw.color, 120),
     colorCode: typeof raw.colorCode === 'string' && COLORS.some((c) => c.code === raw.colorCode) ? raw.colorCode : null,
     colorPa: raw.colorPa === true,
     text: str(raw.text, MAX_TEXT),
     breeder: str(raw.breeder, 200),
-    father: readNode(raw.father, depth + 1),
-    mother: readNode(raw.mother, depth + 1),
+    father: readNode(raw.father, depth + 1, lang),
+    mother: readNode(raw.mother, depth + 1, lang),
   };
   // O căsuță goală (fără inel și fără nimic scris) nu e un porumbel.
   const empty = !ring && !node.name && !node.text && !node.color && !node.breeder && !node.father && !node.mother;
   return empty ? null : node;
 }
 
-const keyOf = (node) => (node.parsed?.ok && !node.parsed.unringed ? ringKey(node.parsed) : null);
+// Strămoșii cu inel nerecunoscut nu se leagă singuri de alții (ca înainte); porumbelul propriu din rădăcină se regăsește
+// și după cheia de rezervă, ca importul repetat să nu dea o dublură.
+const keyOf = (node, own = false) =>
+  node.parsed?.ok && !node.parsed.unringed ? ringKey(node.parsed) : own && node.parsed ? fallbackKey(node.parsed) : null;
 const label = (node) => (node.parsed?.ok && !node.parsed.unringed ? formatRing(node.parsed) : node.ring || tr('text.fara_inel'));
 
 /** Câmpurile fișei din căsuță (pentru un porumbel nou). */
 function fields(node, kind, sex) {
   // Culoarea din listă venită ca cod (preluare / vânzare): se păstrează codul, fără textul în română.
-  const color = node.colorCode ? { code: node.colorCode, pa: node.colorPa } : node.color ? matchColor(node.color) : null;
+  const color = node.colorCode ? { code: node.colorCode, pa: node.colorPa } : node.color ? matchColor(node.color, { lang: node.lang }) : null;
   return {
     kind,
     ring: node.ring,
@@ -86,13 +94,15 @@ function missing(row, node, sex) {
 /**
  * Pune pedigree-ul în cont. Întoarce { pigeonId, created, reused, conflicts: [{ ring, message }] }.
  * rootKind: 'own' (porumbelul meu) sau 'external' (de ex. un porumbel împrumutat pentru pui).
- * lock: de unde vine pedigree-ul ('poza' | 'link' | 'vanzare'): rădăcina și strămoșii creați acum se blochează, ca să
+ * `lang`: limba contului, dată doar de importul omului (/api/pedigrees/import); copiile (vânzare, „Preia”) păstrează
+ * inelele cum sunt scrise.
+ * `lock`: de unde vine pedigree-ul ('poza' | 'link' | 'vanzare'): rădăcina și strămoșii creați acum se blochează, ca să
  * rămână ca fișa originală (cel scris de mână, fără lock, rămâne liber).
  */
-export async function importPedigree(accountId, rawRoot, rootKind = 'own', { lock = null } = {}) {
+export async function importPedigree(accountId, rawRoot, rootKind = 'own', { lang = null, lock = null } = {}) {
   if (rootKind !== 'own' && rootKind !== 'external') throw badRequest('eroare.tip_porumbel');
   if (lock != null && !LOCK_SOURCES.includes(lock)) throw badRequest('eroare.pedigree_forma');
-  const root = readNode(rawRoot, 0);
+  const root = readNode(rawRoot, 0, lang);
   if (!root) throw badRequest('eroare.scrie_inelul');
   const stats = { created: 0, reused: 0, conflicts: [] };
 
@@ -108,7 +118,7 @@ export async function importPedigree(accountId, rawRoot, rootKind = 'own', { loc
 
     /** Așază căsuța: găsește sau creează porumbelul, apoi părinții lui. `existingId` = părintele deja legat în program. */
     const place = async (node, kind, sex, existingId = null) => {
-      let row = existingId ? await getPigeonRow(accountId, existingId) : await byKey(keyOf(node));
+      let row = existingId ? await getPigeonRow(accountId, existingId) : await byKey(keyOf(node, kind === 'own'));
       const isRoot = !existingId && node === root;
       if (!row) {
         const p = await createPigeon(accountId, fields(node, kind, sex));

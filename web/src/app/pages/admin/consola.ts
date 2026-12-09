@@ -1,12 +1,14 @@
 import { UpperCasePipe } from '@angular/common';
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, OnInit, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Api, errorMessage } from '../../core/api';
 import { ConfirmService } from '../../core/confirm';
 import { Icon } from '../../shared/icon';
 import { IdentityFields, IdentityForm, emptyIdentity, identityBody } from './identity-fields';
+import { DateField } from '../../shared/date-field';
+import { TermeniDialog, TermsText } from '../../shared/termeni-dialog';
 
-type Status = 'pending' | 'active' | 'expiring' | 'expired';
+type Status = 'unconfirmed' | 'trial' | 'trial-ended' | 'active' | 'expiring' | 'expired';
 interface Row {
   lang?: string;
   id: number;
@@ -27,6 +29,11 @@ interface Row {
   subscriptionEnd: string | null;
   status: Status;
   daysLeft: number | null;
+  /** Sfârșitul probei de 30 de zile (fără abonament plătit) și țara de la înscriere. */
+  trialEnd?: string | null;
+  country?: string | null;
+  /** În probă: porumbelul ales pentru fișă / QR (inelul sau numele). */
+  trialPigeon?: string | null;
   pigeons: number;
   /** Citirile din poze în anul curent de abonament: folosite / limită, costul lor în dolari. */
   reads: { used: number; allowed: number; perYear: number; costUsd: number; fullFrom: string | null };
@@ -37,7 +44,7 @@ interface Row {
   invited: boolean;
 }
 interface Event {
-  kind: 'subscription' | 'credit' | 'password-link' | 'reminder' | 'created' | 'identity' | 'reads' | 'unlock';
+  kind: 'subscription' | 'credit' | 'password-link' | 'reminder' | 'created' | 'identity' | 'reads' | 'confirmed' | 'payment' | 'unlock';
   amount: number | null;
   note: string | null;
   createdAt: string;
@@ -47,14 +54,48 @@ type Counts = Record<'all' | Status, number>;
 const FILTERS: { id: '' | Status; label: string }[] = [
   { id: '', label: 'Toți' },
   { id: 'expiring', label: 'Expiră curând' },
-  { id: 'pending', label: 'Neactivați' },
+  { id: 'trial', label: 'În probă' },
+  { id: 'trial-ended', label: 'Proba terminată' },
+  { id: 'unconfirmed', label: 'Neconfirmați' },
   { id: 'active', label: 'Activi' },
   { id: 'expired', label: 'Expirați' },
 ];
-const STATUS_LABEL: Record<Status, string> = { pending: 'Neactivat', active: 'Activ', expiring: 'Expiră curând', expired: 'Expirat' };
-const EVENT_LABEL: Record<Event['kind'], string> = {
-  subscription: 'Abonament', credit: 'Credit', 'password-link': 'Link parolă nouă', reminder: 'Memento trimis', created: 'Cont făcut', identity: 'Date pe fișă', reads: 'Citiri în plus', unlock: 'Pedigree-uri deblocate',
+const STATUS_LABEL: Record<Status, string> = {
+  unconfirmed: 'Neconfirmat', trial: 'În probă', 'trial-ended': 'Proba terminată', active: 'Activ', expiring: 'Expiră curând', expired: 'Expirat',
 };
+const EVENT_LABEL: Record<Event['kind'], string> = {
+  subscription: 'Abonament', credit: 'Credit', 'password-link': 'Link parolă nouă', reminder: 'Memento trimis', created: 'Cont făcut', identity: 'Date pe fișă', reads: 'Citiri în plus', confirmed: 'Email confirmat', payment: 'Plată', unlock: 'Pedigree-uri deblocate',
+};
+
+/** O plată venită de la Polar (sumele în unități mici: bani / cenți). */
+interface Payment {
+  id: number;
+  order: string;
+  date: string;
+  amount: number | null;
+  refunded: number;
+  currency: string | null;
+  country: string | null;
+  periodStart: string | null;
+  periodEnd: string | null;
+  status: 'applied' | 'unmatched' | 'refunded' | 'partially_refunded';
+  accountId: number | null;
+  accountName?: string;
+  accountEmail?: string;
+}
+const PAYMENT_STATUS: Record<Payment['status'], string> = {
+  applied: 'aplicată', unmatched: 'fără cont', refunded: 'rambursată', partially_refunded: 'rambursată parțial',
+};
+
+/** O acceptare a termenilor (dovada): versiunea, limba, momentul, IP-ul și browserul; textHash = textul exact arătat. */
+interface TermsAcceptance {
+  version: string;
+  lang: string | null;
+  textHash: string | null;
+  acceptedAt: string;
+  ip: string | null;
+  userAgent: string | null;
+}
 
 const iso = (d: Date) => d.toISOString().slice(0, 10);
 function plusOneYear(start: string) {
@@ -71,13 +112,34 @@ function plusOneYear(start: string) {
  */
 @Component({
   selector: 'app-consola',
-  imports: [FormsModule, Icon, IdentityFields, UpperCasePipe],
+  imports: [DateField, FormsModule, Icon, IdentityFields, TermeniDialog, UpperCasePipe],
   template: `
     <div class="wide">
       <div class="title-row">
         <h1>Consola vânzătorului</h1>
-        <button type="button" class="primary" (click)="toggleNew()" [attr.aria-expanded]="showNew()"><app-icon name="plus" />Crescător nou</button>
+        <div class="row">
+          <button type="button" (click)="showBackup.set(!showBackup())" [attr.aria-expanded]="showBackup()"><app-icon name="jos" />Copie de siguranță</button>
+          <button type="button" class="primary" (click)="toggleNew()" [attr.aria-expanded]="showNew()"><app-icon name="plus" />Crescător nou</button>
+        </div>
       </div>
+
+      @if (showBackup()) {
+        <section class="card stack new">
+          <h2>Copie de siguranță</h2>
+          <p class="muted">Toată baza de date (crescătorii, porumbeii, plățile, istoricul), într-un fișier criptat cu parola copiilor (BACKUP_PASSPHRASE de pe Railway). Fără acea parolă fișierul nu se poate deschide. Ține-l doar pe calculatoarele tale și păstrează ultimele câteva copii; pe cele vechi șterge-le. La fiecare descărcare primești un email.</p>
+          @if (backupReady() === false) {
+            <p class="warning">Mai întâi pune parola copiilor pe Railway: variabila <strong>BACKUP_PASSPHRASE</strong>, cel puțin 12 caractere.</p>
+          } @else {
+            <form class="row" (ngSubmit)="downloadBackup()">
+              <label class="field">Parola ta de vânzător (din nou)
+                <input type="password" name="backupPassword" autocomplete="current-password" [(ngModel)]="backupPassword" required />
+              </label>
+              <button type="submit" class="primary" [disabled]="backupBusy() || !backupPassword"><app-icon name="jos" />{{ backupBusy() ? 'Se pregătește…' : 'Descarcă copia' }}</button>
+            </form>
+            @if (backupDone()) { <p class="ok">Copia s-a descărcat: {{ backupDone() }}. Restaurarea pe calculator: <span class="mono">node scripts/restaurare.mjs</span> (pașii sunt în README).</p> }
+          }
+        </section>
+      }
 
       @if (showNew()) {
         <section class="card stack new">
@@ -91,7 +153,7 @@ function plusOneYear(start: string) {
           <label class="check"><input type="checkbox" [(ngModel)]="nb.activate" name="nbAct" /> A plătit deja: activează abonamentul</label>
           @if (nb.activate) {
             <div class="row">
-              <label class="field">Începe pe <input type="date" [(ngModel)]="nb.start" name="nbStart" /></label>
+              <label class="field">Începe pe <app-date [(ngModel)]="nb.start" name="nbStart" /></label>
               <span class="muted">→ ține până pe <strong>{{ nb.start ? date(endFor(nb.start)) : '—' }}</strong></span>
             </div>
           }
@@ -115,7 +177,7 @@ function plusOneYear(start: string) {
         </section>
       }
       @if (mailConfigured() === false) {
-        <p class="warning">Emailurile nu pleacă încă (lipsește setarea SMTP_URL pe server): memento-urile și linkurile de parolă apar doar aici, în consolă. Linkurile le poți trimite tu pe telefon.</p>
+        <p class="warning">Emailurile nu pleacă încă (lipsește setarea SMTP_HOST pe server): memento-urile și linkurile de parolă apar doar aici, în consolă. Linkurile le poți trimite tu pe telefon.</p>
       }
       <div class="tiles" role="tablist" aria-label="Filtre">
         @for (f of filters; track f.id) {
@@ -134,6 +196,28 @@ function plusOneYear(start: string) {
       </label>
       @if (error()) { <div class="error" role="alert"><app-icon name="alerta" />{{ error() }}</div> }
 
+      @if (unmatched().length || refunds().length) {
+        <section class="card stack box pay-alerts">
+          @if (unmatched().length) {
+            <h3>Plăți fără cont ({{ unmatched().length }})</h3>
+            <p class="muted">Plătitorul n-a venit din aplicație sau contul lui nu mai există. Deschide contul crescătorului din listă, apoi „Leagă de contul deschis”.</p>
+            @for (p of unmatched(); track p.id) {
+              <div class="row between pay">
+                <span>{{ date(p.date) }} · <strong>{{ sum(p.amount, p.currency) }}</strong>@if (p.country) { · {{ p.country }} } · <span class="mono">{{ p.order }}</span></span>
+                <button type="button" [disabled]="!detail()" (click)="linkPayment(p)">Leagă de contul deschis</button>
+              </div>
+            }
+          }
+          @if (refunds().length) {
+            <h3>Rambursări ({{ refunds().length }})</h3>
+            <p class="muted">Polar a dat banii înapoi, dar anul plătit e încă pe cont. Hotărăști tu: îl lași sau schimbi data de sfârșit din „Abonament”.</p>
+            @for (p of refunds(); track p.id) {
+              <div class="pay"><strong>{{ p.accountName }}</strong> · {{ paymentStatus[p.status] }} {{ sum(p.refunded, p.currency) }} din {{ sum(p.amount, p.currency) }} · anul {{ p.periodStart ? date(p.periodStart) : '' }} → {{ p.periodEnd ? date(p.periodEnd) : '' }}</div>
+            }
+          }
+        </section>
+      }
+
       <div class="layout">
         <div class="list">
           <div class="thead" aria-hidden="true"><span>Crescător</span><span>Abonament</span><span>Ultima intrare</span><span>Citiri</span><span>Cost</span><span>Porumbei</span></div>
@@ -143,6 +227,8 @@ function plusOneYear(start: string) {
               <span class="sub">
                 <span class="st" [class]="'st ' + r.status">{{ statusLabel[r.status] }}@if (r.invited) { <span class="inv">· n-a intrat încă</span> }</span>
                 @if (r.subscriptionEnd) { <span class="muted">până pe {{ date(r.subscriptionEnd) }}@if (r.status === 'expiring') { ({{ r.daysLeft }} zile) }</span> }
+                @else if (r.trialEnd && (r.status === 'trial' || r.status === 'trial-ended')) { <span class="muted">probă până pe {{ date(r.trialEnd) }}</span> }
+                @if (r.country) { <span class="muted">· {{ r.country }}</span> }
               </span>
               <span class="seen" [title]="r.lastLoginAt ? 'Ultima intrare: ' + when(r.lastLoginAt) : 'Nu a intrat încă'">{{ ago(r.lastLoginAt) }}</span>
               <span class="mono" [class.full]="r.reads.used >= r.reads.allowed" [title]="'Citiri din poze în anul de abonament: ' + r.reads.used + ' din ' + r.reads.allowed">{{ r.reads.used }} / {{ r.reads.allowed }}</span>
@@ -190,8 +276,14 @@ function plusOneYear(start: string) {
             <section class="stack box">
               <h3>Abonament <span class="st" [class]="'st ' + d.status">{{ statusLabel[d.status] }}</span></h3>
               @if (d.subscriptionStart) { <p>De pe {{ date(d.subscriptionStart) }} până pe {{ date(d.subscriptionEnd!) }}.@if (d.reminderSentAt) { Memento trimis pe {{ date(d.reminderSentAt) }}. }</p> }
+              @if (!d.subscriptionStart && (d.status === 'trial' || d.status === 'trial-ended')) {
+                <p class="row">
+                  <span>Fișa din probă (un singur porumbel): <strong>{{ d.trialPigeon ?? 'încă nealeasă' }}</strong></span>
+                  @if (d.trialPigeon && d.status === 'trial') { <button type="button" (click)="releaseTrialPigeon(d)">Eliberează</button> }
+                </p>
+              }
               <div class="row">
-                <label class="field">Începe pe <input type="date" [(ngModel)]="startDate" name="start" /></label>
+                <label class="field">Începe pe <app-date [(ngModel)]="startDate" name="start" /></label>
                 <span class="muted">→ ține până pe <strong>{{ startDate ? date(endFor(startDate)) : '—' }}</strong></span>
               </div>
               <label class="field">Notă (opțional) <input [(ngModel)]="subNote" name="subNote" placeholder="de ex. plătit cash, 150 lei" /></label>
@@ -227,6 +319,32 @@ function plusOneYear(start: string) {
                 </div>
               }
             </section>
+
+            @if (payments().length) {
+              <section class="stack box">
+                <h3>Plăți Polar</h3>
+                @for (p of payments(); track p.id) {
+                  <div class="pay">{{ date(p.date) }} · <strong>{{ sum(p.amount, p.currency) }}</strong>@if (p.country) { · {{ p.country }} } · {{ paymentStatus[p.status] }}@if (p.refunded) { ({{ sum(p.refunded, p.currency) }}) }@if (p.periodEnd) { · anul {{ date(p.periodStart!) }} → {{ date(p.periodEnd) }} }</div>
+                }
+              </section>
+            }
+
+            <section class="stack box">
+              <h3>Termeni acceptați</h3>
+              @for (t of terms(); track $index) {
+                <div class="terms">
+                  <div><strong>Versiunea {{ t.version }}</strong>@if (t.lang) { · {{ t.lang | uppercase }} } · {{ when(t.acceptedAt) }}</div>
+                  @if (t.ip || t.userAgent) { <div class="muted small">@if (t.ip) { IP {{ t.ip }} }@if (t.ip && t.userAgent) { · }@if (t.userAgent) { {{ t.userAgent }} }</div> }
+                  @if (t.textHash) {
+                    <button type="button" (click)="showTerms(t.textHash)"><app-icon name="fisa" />Vezi textul acceptat</button>
+                  } @else {
+                    <span class="muted small">Acceptat înainte să păstrăm textul: e versiunea {{ t.version }} de pe sit.</span>
+                  }
+                </div>
+              } @empty { <p class="muted">Nicio acceptare înregistrată.</p> }
+              @if (termsError()) { <p class="error">{{ termsError() }}</p> }
+            </section>
+            <app-termeni-dialog />
 
             <section class="stack">
               <h3>Istoric</h3>
@@ -274,7 +392,8 @@ function plusOneYear(start: string) {
     .st.active { color: var(--ok); }
     .st.expiring { color: var(--accent-strong); }
     .st.expired { color: var(--danger); }
-    .st.pending { color: var(--muted); }
+    .st.unconfirmed, .st.trial-ended { color: var(--muted); }
+    .st.trial { color: var(--accent-strong); }
     .pad { padding: 16px; }
     .detail { position: sticky; top: 84px; max-height: calc(100dvh - 100px); overflow-y: auto; }
     .detail h2, .detail h3 { margin: 0; }
@@ -286,7 +405,13 @@ function plusOneYear(start: string) {
     .icon-btn { width: 48px; padding: 0; }
     .link { word-break: break-all; background: var(--surface-2); padding: 8px 10px; border-radius: 10px; font-size: 0.85rem; }
     .ev { font-size: 0.92rem; }
-    .sheet { display: flex; flex-direction: column; padding: 10px 12px; border: 1px dashed var(--border); border-radius: 10px; background: #fff; color: #2b2117; line-height: 1.35; }
+    .pay { font-size: 0.95rem; padding: 4px 0; }
+    .terms { display: grid; gap: 4px; justify-items: start; padding: 6px 0; border-bottom: 1px solid var(--border); }
+    .terms:last-of-type { border-bottom: 0; }
+    .small { font-size: 0.85rem; overflow-wrap: anywhere; }
+    .ok { color: var(--ok); font-weight: 700; }
+    .pay-alerts { margin-bottom: 16px; border-color: var(--danger); }
+    .sheet { display: flex; flex-direction: column; padding: 10px 12px; border: 1px dashed var(--border); border-radius: 10px; background: #fff; color: #263343; line-height: 1.35; }
     .sheet strong { font-size: 1.1rem; }
     .sheet .addr { white-space: pre-line; }
     @media (max-width: 1000px) {
@@ -306,6 +431,13 @@ export default class Consola implements OnInit {
   protected readonly filters = FILTERS;
   protected readonly statusLabel = STATUS_LABEL;
   protected readonly eventLabel = EVENT_LABEL;
+  protected readonly paymentStatus = PAYMENT_STATUS;
+  /** Plățile contului deschis, plățile fără cont și rambursările cu anul încă pe cont. */
+  readonly payments = signal<Payment[]>([]);
+  readonly unmatched = signal<Payment[]>([]);
+  readonly refunds = signal<Payment[]>([]);
+  protected readonly sum = (minor: number | null, currency: string | null) =>
+    minor == null ? '—' : `${(minor / (currency === 'JPY' ? 1 : 100)).toLocaleString('ro-RO', { maximumFractionDigits: 2 })} ${currency ?? ''}`.trim();
   readonly rows = signal<Row[]>([]);
   readonly counts = signal<Counts | null>(null);
   readonly mailConfigured = signal<boolean | null>(null);
@@ -313,8 +445,18 @@ export default class Consola implements OnInit {
   readonly q = signal('');
   readonly loaded = signal(false);
   readonly error = signal('');
+  /** Copia de siguranță: formularul, parola de vânzător cerută din nou, dacă serverul are parola copiilor. */
+  readonly showBackup = signal(false);
+  readonly backupReady = signal<boolean | null>(null);
+  readonly backupBusy = signal(false);
+  readonly backupDone = signal('');
+  backupPassword = '';
   readonly selectedId = signal<number | null>(null);
   readonly events = signal<Event[]>([]);
+  /** Dovada acceptării termenilor (cea mai nouă sus). */
+  readonly terms = signal<TermsAcceptance[]>([]);
+  readonly termsError = signal('');
+  private readonly termsDialog = viewChild(TermeniDialog);
   readonly link = signal<{ link: string; emailed: boolean } | null>(null);
   readonly copied = signal(false);
   readonly showNew = signal(false);
@@ -355,6 +497,7 @@ export default class Consola implements OnInit {
 
   ngOnInit() {
     this.load();
+    this.api.get<{ ready: boolean }>('/admin/backup').then((r) => this.backupReady.set(r.ready)).catch(() => this.backupReady.set(null));
   }
 
   async setFilter(f: '' | Status) {
@@ -362,7 +505,91 @@ export default class Consola implements OnInit {
     await this.load();
   }
 
+  /** Istoricul și plățile contului deschis. */
+  private async loadDetail(id: number) {
+    const r = await this.api.get<{ events: Event[]; payments: Payment[]; terms?: TermsAcceptance[] }>(`/admin/accounts/${id}`);
+    this.events.set(r.events);
+    this.terms.set(r.terms ?? []);
+    this.termsError.set('');
+    this.payments.set(r.payments ?? []);
+  }
+
+  /** Textul exact pe care l-a acceptat omul (păstrat la înscriere), în aceeași fereastră ca la înscriere, fără „Accept”. */
+  async showTerms(hash: string) {
+    this.termsError.set('');
+    try {
+      const r = await this.api.get<{ text: TermsText }>(`/admin/terms-texts/${encodeURIComponent(hash)}`);
+      this.termsDialog()?.showText(r.text);
+    } catch (e) {
+      this.termsError.set(errorMessage(e));
+    }
+  }
+
+  /** Plățile fără cont și rambursările (deasupra listei). */
+  private async loadPayments() {
+    try {
+      const [u, r] = await Promise.all([
+        this.api.get<{ payments: Payment[] }>('/admin/payments?status=unmatched'),
+        this.api.get<{ refunds: Payment[] }>('/admin/refunds'),
+      ]);
+      this.unmatched.set(u.payments);
+      this.refunds.set(r.refunds);
+    } catch {
+      /* consola merge și fără ele */
+    }
+  }
+
+  async linkPayment(p: Payment) {
+    const d = this.detail();
+    if (!d) return;
+    const ok = await this.confirm.ask({
+      title: `Legi plata de ${this.sum(p.amount, p.currency)} de contul lui ${d.name}?`,
+      lines: [`Contul primește un an plătit (după probă sau după abonamentul de acum). Se poate face o singură dată.`, `Comanda Polar: ${p.order}`],
+      confirmLabel: 'Da, leagă',
+    });
+    if (!ok) return;
+    try {
+      await this.api.post(`/admin/payments/${p.id}/link`, { accountId: d.id });
+      await this.refresh(d.id);
+    } catch (e) {
+      this.error.set(errorMessage(e));
+    }
+  }
+
+  async downloadBackup() {
+    this.backupBusy.set(true);
+    this.backupDone.set('');
+    this.error.set('');
+    try {
+      const res = await fetch('/api/admin/backup', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password: this.backupPassword }),
+      });
+      if (!res.ok) {
+        const data = await res.json().catch(() => null);
+        throw new Error(data?.error ?? `Eroare ${res.status}`);
+      }
+      const name = /filename="([^"]+)"/.exec(res.headers.get('content-disposition') ?? '')?.[1] ?? 'pigeonrama-copie.pgrb';
+      const url = URL.createObjectURL(await res.blob());
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = name;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 10_000);
+      this.backupDone.set(name);
+      this.backupPassword = '';
+    } catch (e) {
+      this.error.set(errorMessage(e));
+    } finally {
+      this.backupBusy.set(false);
+    }
+  }
+
   private async load() {
+    void this.loadPayments();
     try {
       const r = await this.api.get<{ accounts: Row[]; counts: Counts; mailConfigured: boolean }>(`/admin/accounts${this.filter() ? `?filter=${this.filter()}` : ''}`);
       this.rows.set(r.accounts);
@@ -387,7 +614,7 @@ export default class Consola implements OnInit {
     this.extraReads = 50;
     this.readsNote = '';
     try {
-      this.events.set((await this.api.get<{ events: Event[] }>(`/admin/accounts/${id}`)).events);
+      await this.loadDetail(id);
     } catch (e) {
       this.error.set(errorMessage(e));
     }
@@ -396,12 +623,12 @@ export default class Consola implements OnInit {
   private async refresh(id: number) {
     await this.load();
     if (this.rows().some((r) => r.id === id)) {
-      this.events.set((await this.api.get<{ events: Event[] }>(`/admin/accounts/${id}`)).events);
+      await this.loadDetail(id);
     } else {
       // A ieșit din filtrul curent (de ex. din „Neactivați” după activare): arătăm tot.
       this.filter.set('');
       await this.load();
-      this.events.set((await this.api.get<{ events: Event[] }>(`/admin/accounts/${id}`)).events);
+      await this.loadDetail(id);
     }
   }
 
@@ -412,7 +639,7 @@ export default class Consola implements OnInit {
 
   /** Mesajul pentru WhatsApp; cu telefon, direct în conversația lui (07xx → +407xx). */
   protected whatsapp(iv: { name: string; phone: string | null; link: string }) {
-    const text = `Bună ziua, ${iv.name}! V-am făcut contul în Porumbar. Deschideți linkul, alegeți-vă o parolă și intrați: ${iv.link}`;
+    const text = `Bună ziua, ${iv.name}! V-am făcut contul în Pigeonrama. Deschideți linkul, alegeți-vă o parolă și intrați: ${iv.link}`;
     let digits = (iv.phone ?? '').replace(/\D/g, '');
     if (digits.startsWith('0')) digits = `40${digits.slice(1)}`;
     return `https://wa.me/${digits}?text=${encodeURIComponent(text)}`;
@@ -522,6 +749,21 @@ export default class Consola implements OnInit {
     }
   }
 
+  async releaseTrialPigeon(d: Row) {
+    const ok = await this.confirm.ask({
+      title: `Eliberezi porumbelul din probă al lui ${d.name}?`,
+      lines: [`Acum e ${d.trialPigeon}. După eliberare poate alege alt porumbel pentru fișă și codul QR (tot unul singur).`],
+      confirmLabel: 'Da, eliberează',
+    });
+    if (!ok) return;
+    try {
+      await this.api.delete(`/admin/accounts/${d.id}/trial-pigeon`);
+      await this.refresh(d.id);
+    } catch (e) {
+      this.error.set(errorMessage(e));
+    }
+  }
+
   async passwordLink(d: Row) {
     const ok = await this.confirm.ask({
       title: `Trimiți un link de parolă nouă lui ${d.name}?`,
@@ -531,7 +773,7 @@ export default class Consola implements OnInit {
     if (!ok) return;
     try {
       this.link.set(await this.api.post<{ link: string; emailed: boolean; hours: number }>(`/admin/accounts/${d.id}/password-link`));
-      this.events.set((await this.api.get<{ events: Event[] }>(`/admin/accounts/${d.id}`)).events);
+      await this.loadDetail(d.id);
     } catch (e) {
       this.error.set(errorMessage(e));
     }

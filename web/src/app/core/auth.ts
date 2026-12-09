@@ -2,6 +2,8 @@ import { Injectable, inject, signal } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
 import { Api } from './api';
 import { Account } from './models';
+import { PushService } from './push';
+import { clearOfflineData } from './offline';
 
 /** Ciornele formularelor (porumbar.ciorna.*) nu trebuie să rămână pentru următorul cont de pe același telefon. */
 export function clearDrafts() {
@@ -15,6 +17,7 @@ export function clearDrafts() {
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private readonly api = inject(Api);
+  private readonly push = inject(PushService);
   readonly account = signal<Account | null>(null);
   private loaded: Promise<void> | null = null;
 
@@ -35,27 +38,41 @@ export class AuthService {
 
   async login(email: string, password: string): Promise<void> {
     const r = await this.api.post<{ account: Account }>('/auth/login', { email, password });
+    // Alt cont pe același telefon: copia celui de dinainte (pentru fără semnal) pleacă.
+    await clearOfflineData();
     this.account.set(r.account);
+    // Telefonul își păstrează amintirile: abonamentul bun trece la contul intrat acum, altul se scoate (fără să țină intrarea în loc).
+    void this.push.keepOrDrop();
   }
 
-  async register(name: string, email: string, password: string, lang: string): Promise<void> {
-    const r = await this.api.post<{ account: Account }>('/auth/register', { name, email, password, lang });
-    this.account.set(r.account);
+  /**
+   * Contul se face neconfirmat; omul NU intră în cont până nu deschide linkul din email (atunci intră direct).
+   */
+  async register(data: { name: string; email: string; phone: string; phoneCountry: string; city: string; password: string; lang: string; country: string; acceptTerms: boolean; termsHash?: string | null; website: string }): Promise<void> {
+    // Fără intrare în cont: omul intră abia din linkul din email (telefonul rămâne în contul în care era).
+    await this.api.post<{ account: Account | null }>('/auth/register', data);
   }
 
   async resetPassword(token: string, password: string): Promise<void> {
     const r = await this.api.post<{ account: Account }>('/auth/reset', { token, password });
+    await clearOfflineData();
     this.account.set(r.account);
+    void this.push.keepOrDrop();
   }
 
   async update(data: Partial<Account>): Promise<void> {
     const r = await this.api.patch<{ account: Account }>('/auth/me', data);
-    this.account.set(r.account);
+    // Răspunsul la PATCH nu are numărul de telefoane abonate: îl păstrăm pe cel știut.
+    this.account.set({ ...r.account, pushDevices: r.account.pushDevices ?? this.account()?.pushDevices });
   }
 
   async logout(): Promise<void> {
+    // Abonamentul de notificări al telefonului se șterge întâi (cât mai e sesiunea), dar nu ținem ieșirea în loc mai mult de 3 secunde.
+    await Promise.race([this.push.unsubscribe(), new Promise<void>((done) => setTimeout(done, 3000))]).catch(() => undefined);
     await this.api.post('/auth/logout').catch(() => undefined);
     this.account.set(null);
+    // Datele contului păstrate pentru fără semnal pleacă de pe telefon.
+    await clearOfflineData();
     clearDrafts();
   }
 }

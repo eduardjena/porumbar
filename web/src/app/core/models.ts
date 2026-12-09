@@ -273,6 +273,8 @@ export interface PedigreeV1Node {
   results?: string[];
   father: PedigreeV1Node | null;
   mother: PedigreeV1Node | null;
+  /** Doar la rădăcină și doar cu bifa „Pozele apar pe pedigree”: adresele pozelor (porumbel, ochi, aripă). */
+  photos?: Partial<Record<'bird' | 'eye' | 'wing', string>>;
 }
 export interface PedigreeV1 {
   format: 'porumbar-pedigree';

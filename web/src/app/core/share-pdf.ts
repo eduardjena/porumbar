@@ -80,6 +80,8 @@ export class SharePdfService {
         if (!url || (qr && qr.width > 0)) break;
         await new Promise((r) => setTimeout(r, 50));
       }
+      // Pozele porumbelului (dacă are): desenate întâi, ca să intre în PDF (cele stricate se sar).
+      await Promise.all([...page.querySelectorAll('img')].map((img) => img.decode().catch(() => undefined)));
       await new Promise((r) => setTimeout(r, 50));
       const canvas = await toCanvas(page, {
         pixelRatio: 3,

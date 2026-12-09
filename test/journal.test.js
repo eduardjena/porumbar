@@ -36,11 +36,11 @@ test('alt cont nu vede jurnalul', async () => {
   assert.equal((await call(`/api/pigeons/${pigeon.id}/journal`, { method: 'POST', cookie: b, body: { date: '2026-04-01', type: 'nota', text: 'x' } })).status, 404);
 });
 
-test('pozele nu mai există pe server (cerut de utilizator: fără spațiu pentru poze)', async () => {
+test('pozele vechi (tabelul photos) rămân scoase; pozele noi vin doar ca JSON (test/poze.test.js)', async () => {
+  // Din 2026-12-09 porumbelul are iar poze (porumbel, ochi, aripă), în `pigeon_photos`, trimise ca JSON (base64).
   const png = Buffer.from('89504e470d0a1a0a0000000d4948445200000001', 'hex');
-  const up = await call(`/api/pigeons/${pigeon.id}/photos?kind=corp`, { method: 'POST', cookie: a, raw: png, headers: { 'Content-Type': 'image/png' } });
-  assert.equal(up.status, 415, 'încărcarea unei poze e refuzată ca orice cerere care nu e JSON');
-  assert.equal((await call(`/api/pigeons/${pigeon.id}/photos`, { cookie: a })).status, 404);
+  const up = await call(`/api/pigeons/${pigeon.id}/photos/bird`, { method: 'PUT', cookie: a, raw: png, headers: { 'Content-Type': 'image/png' } });
+  assert.equal(up.status, 415, 'o poză trimisă ca fișier (nu JSON) e refuzată ca orice cerere care nu e JSON');
   const { one } = await import('../src/db.js');
-  assert.equal((await one(`SELECT to_regclass('photos') AS t`)).t, null, 'tabelul pozelor a fost șters');
+  assert.equal((await one(`SELECT to_regclass('photos') AS t`)).t, null, 'tabelul vechi al pozelor a fost șters');
 });

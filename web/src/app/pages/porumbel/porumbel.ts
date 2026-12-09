@@ -12,6 +12,7 @@ import { Partajare } from './partajare';
 import RezultateToate from '../rezultate/rezultate-toate';
 import ConcursRezultate from '../concurs/concurs-rezultate';
 import { FisaEditabila } from './fisa-editabila';
+import { PozePorumbel } from './poze-porumbel';
 import { Breadcrumbs, Crumb } from '../../shared/breadcrumbs';
 import { ConfirmService } from '../../core/confirm';
 import { Icon, IconName } from '../../shared/icon';
@@ -31,7 +32,7 @@ const TABS: { id: Tab; label: string; icon: IconName }[] = [
 
 @Component({
   selector: 'app-porumbel',
-  imports: [DateField, FormsModule, RouterLink, PigeonChip, ParentsEditor, Arbore, Breadcrumbs, Partajare, RezultateToate, ConcursRezultate, FisaEditabila, Icon, TPipe, GluePipe],
+  imports: [DateField, FormsModule, RouterLink, PigeonChip, ParentsEditor, Arbore, Breadcrumbs, Partajare, RezultateToate, ConcursRezultate, FisaEditabila, PozePorumbel, Icon, TPipe, GluePipe],
   template: `
     @if (error()) { <div class="error" role="alert">{{ error() }}</div> }
     @if (p(); as p) {
@@ -61,6 +62,8 @@ const TABS: { id: Tab; label: string; icon: IconName }[] = [
         @case ('fisa') {
           <!-- Tot ce are fișa, pe secțiuni; fiecare secțiune se schimbă pe loc („Schimbă”). -->
           <app-fisa-editabila [pigeon]="p" (saved)="pigeonSaved($event)" />
+          <!-- Pozele: porumbelul, ochiul, aripa; și bifa „apar pe pedigree”. -->
+          <app-poze-porumbel [pigeonId]="p.id" />
           <h2>{{ 'porumbel.parintii' | t }}</h2>
           <app-parents-editor [pigeonId]="p.id" [initialFather]="family()?.father ?? null" [initialMother]="family()?.mother ?? null"
                               (saved)="parentsSaved($event)" />

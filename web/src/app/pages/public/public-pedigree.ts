@@ -49,6 +49,18 @@ import { sexLabel } from '../../core/catalog';
           <p class="notice no-print">{{ 'public.reclama' | t }}</p>
         }
         @if (error()) { <div class="error no-print" role="alert"><app-icon name="alerta" />{{ error() }}</div> }
+        <!-- Pozele porumbelului (dacă omul le arată pe pedigree): porumbelul, ochiul, aripa; atinse, se deschid mari. -->
+        @if (d.root.photos; as ph) {
+          <div class="pics">
+            @for (k of photoKinds; track k) {
+              @if (ph[k]; as src) {
+                <a [href]="src" target="_blank" rel="noopener" [class]="'pic ' + k" [attr.aria-label]="'poze.mareste' | t: { care: ('poze.' + k | t) }">
+                  <img [src]="src" [alt]="'poze.' + k | t" />
+                </a>
+              }
+            }
+          </div>
+        }
         <app-pedigree-sheet [root]="d.root" [lang]="lang()" />
         @if (hasTm()) { <p class="tm-note">{{ 'fisa.tm' | t }}</p> }
         <p class="muted foot">{{ 'public.generat' | t: { data: when(d.generatedAt) } }}</p>
@@ -70,6 +82,12 @@ import { sexLabel } from '../../core/catalog';
     h1 { margin: 2px 0; }
     .sub { margin: 0; }
     .acts { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pics { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 14px; }
+    .pic { display: block; height: 220px; max-width: 100%; border-radius: 12px; overflow: hidden; border: 1px solid var(--border); background: #fff; }
+    .pic img { display: block; height: 100%; width: auto; max-width: 100%; object-fit: contain; }
+    .pic.eye { width: 220px; border-radius: 50%; }
+    .pic.eye img { width: 100%; object-fit: cover; }
+    @media (max-width: 600px) { .pic { height: 150px; } .pic.eye { width: 150px; } }
     .tm-note { margin: 10px 0 0; }
     .foot { margin-top: 12px; font-size: 0.85rem; }
     .gone { max-width: 560px; }
@@ -91,6 +109,7 @@ export default class PublicPedigree {
   readonly busy = signal(false);
   readonly done = signal<number | null>(null);
   protected readonly lang = currentLang;
+  protected readonly photoKinds = ['bird', 'eye', 'wing'] as const;
   protected readonly when = (iso: string) => formatDate(iso);
   protected readonly sex = (s: string | null) => sexLabel(s);
   /** Pedigree-ul are strămoși „T+M”? Atunci sub foaie se explică semnul. */

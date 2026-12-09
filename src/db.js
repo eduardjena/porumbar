@@ -528,6 +528,25 @@ const MIGRATIONS = [
   INSERT INTO terms_acceptances (account_id, version, lang, accepted_at)
     SELECT id, terms_version, lang, terms_accepted_at FROM accounts WHERE terms_version IS NOT NULL AND terms_accepted_at IS NOT NULL;
   `,
+
+  // 31: pozele porumbelului (porumbelul, ochiul, aripa), cel mult una din fiecare; JPEG fără metadate, micșorat în
+  // telefon (src/photos.js). Pleacă odată cu porumbelul sau cu contul. `photos_on_pedigree` = bifa „Pozele apar pe
+  // pedigree” (fișa tipărită / PDF, linkul public / QR, „Preia”).
+  `
+  CREATE TABLE pigeon_photos (
+    pigeon_id  BIGINT NOT NULL REFERENCES pigeons(id) ON DELETE CASCADE,
+    account_id BIGINT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+    kind       TEXT NOT NULL CHECK (kind IN ('bird', 'eye', 'wing')),
+    data       BYTEA NOT NULL,
+    bytes      INTEGER NOT NULL,
+    width      INTEGER NOT NULL,
+    height     INTEGER NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    PRIMARY KEY (pigeon_id, kind)
+  );
+  CREATE INDEX ix_pigeon_photos_account ON pigeon_photos (account_id);
+  ALTER TABLE pigeons ADD COLUMN photos_on_pedigree BOOLEAN NOT NULL DEFAULT true;
+  `,
 ];
 
 export const SCHEMA_VERSION = MIGRATIONS.length;
